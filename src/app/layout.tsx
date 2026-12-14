@@ -1,35 +1,31 @@
-import { Footer } from '@Components/molecules/Footer/Footer'
-import { Header } from '@Components/molecules/Header/Header'
-import { LayoutScroll } from '@Components/molecules/LayoutScroll/LayoutScroll'
-import { Menu } from '@Components/molecules/Menu/Menu'
-import { HeaderProvider } from '@Context/index'
-import { firaCode, poppins } from '@Sources/fonts'
-import '@Styles/globals.css'
+import { readAppEnv } from '@shared/infrastructure/config'
+import { fontVariables } from '@shared/styles/fonts'
+import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import './globals.css'
+
 export const metadata: Metadata = {
-  title: 'Navike21 - Digital Solutions & Web Development',
+  metadataBase: readAppEnv().appUrl,
+  title: {
+    default: 'navike21 · Software, web y marketing digital',
+    template: '%s · navike21',
+  },
   description:
-    'Navike21 delivers modern web applications, custom software, and innovative digital solutions to boost your business with cutting-edge technology.'
+    'Desarrollamos webs, software, apps y estrategias digitales para empresas.',
 }
 
-interface RootLayoutProps {
-  children: ReactNode
+type RootLayoutProps = {
+  readonly children: ReactNode
 }
 
-export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="es">
-      <body
-        className={`${poppins.variable} ${firaCode.variable} antialiased transition-all ease-in-out duration-500 relative`}
-      >
-        <HeaderProvider>
-          <Header />
-          <Menu />
-          <LayoutScroll>{children}</LayoutScroll>
-        </HeaderProvider>
-        <Footer />
+    <html lang="es" className={fontVariables}>
+      <body>
+        {children}
+        <Analytics />
       </body>
     </html>
   )

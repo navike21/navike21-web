@@ -1,0 +1,50 @@
+name: Deploy to Vercel
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_CLI: vercel@69.1.0
+  VERCEL_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+  VERCEL_PROD_FLAG: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Pull Vercel settings
+        run: pnpm dlx "$VERCEL_CLI" pull --yes --environment="$VERCEL_ENVIRONMENT" --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Build
+        run: pnpm dlx "$VERCEL_CLI" build $VERCEL_PROD_FLAG --token="${{ secrets.VERCEL_TOKEN }}"
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Deploy
+        run: pnpm dlx "$VERCEL_CLI" deploy --prebuilt $VERCEL_PROD_FLAG --token="${{ secrets.VERCEL_TOKEN }}"
