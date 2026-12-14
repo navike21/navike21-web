@@ -1,1 +1,1 @@
-export { Logo } from './Logo'
+export { Isotype, Logo } from './Logo'
