@@ -1,6 +1,6 @@
 import type { User, UserRole, UserStatus } from '@modules/auth'
 
-export type NewInvitedUser = {
+type NewInvitedUser = {
   readonly email: string
   readonly name: string
   readonly role: UserRole
@@ -16,7 +16,7 @@ export interface UserRepository {
   updateStatus(id: string, status: UserStatus): Promise<void>
 }
 
-export type IssuedInvitation = {
+type IssuedInvitation = {
   readonly token: string
   readonly expiresAt: Date
 }
@@ -27,7 +27,7 @@ export interface AccountAccess {
   revokeSessions(userId: string): Promise<void>
 }
 
-export type InvitationEmail = {
+type InvitationEmail = {
   readonly to: string
   readonly name: string
   readonly invitedBy: string

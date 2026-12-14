@@ -1,0 +1,64 @@
+import 'server-only'
+import { systemClock } from '@shared/domain'
+import { readAppEnv, readSessionEnv } from '@shared/infrastructure/config'
+import { getDatabase } from '@shared/infrastructure/database'
+import { getMailer } from '@shared/infrastructure/mail'
+import {
+  generateToken,
+  hashToken,
+  hashWithSecret,
+} from '@shared/infrastructure/security'
+
+import {
+  issueAccountToken,
+  revokeSessions,
+  type AuthDeps,
+  type IssuedSession,
+} from './application/authUseCases'
+import {
+  createDrizzleAccountTokenRepository,
+  createDrizzleCredentialsRepository,
+  createDrizzleSessionRepository,
+  createDrizzleSignInAttemptRepository,
+} from './infrastructure/drizzleAuthRepositories'
+import { createPasswordResetSender } from './infrastructure/passwordResetEmail'
+import { hashPassword, verifyPassword } from './infrastructure/scrypt'
+
+export const ADMIN_ROUTES = {
+  signIn: '/admin/iniciar-sesion',
+  newPassword: '/admin/nueva-contrasena',
+  invitation: '/admin/invitacion',
+} as const
+
+const buildUrl = (path: string, token: string): URL => {
+  const url = new URL(path, readAppEnv().appUrl)
+  url.searchParams.set('token', token)
+  return url
+}
+
+export const getAuthDeps = (): AuthDeps => {
+  const db = getDatabase()
+  return {
+    credentials: createDrizzleCredentialsRepository(db),
+    hasher: { hash: hashPassword, verify: verifyPassword },
+    sessions: createDrizzleSessionRepository(db),
+    attempts: createDrizzleSignInAttemptRepository(db),
+    accountTokens: createDrizzleAccountTokenRepository(db),
+    tokens: { generate: generateToken, hash: hashToken },
+    resetEmails: createPasswordResetSender(getMailer),
+    resetUrl: (token) => buildUrl(ADMIN_ROUTES.newPassword, token),
+    clock: systemClock,
+  }
+}
+
+export const hashClientIp = (ip: string): string =>
+  hashWithSecret(ip, readSessionEnv().SESSION_SECRET)
+
+export const issueInvitationToken = (userId: string): Promise<IssuedSession> =>
+  issueAccountToken(getAuthDeps(), userId, 'invitation')
+
+export const buildInvitationUrl = (token: string): URL =>
+  buildUrl(ADMIN_ROUTES.invitation, token)
+
+export const revokeUserSessions = (userId: string): Promise<void> =>
+  revokeSessions(getAuthDeps(), userId)

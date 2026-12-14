@@ -17,7 +17,10 @@
     "test:coverage": "vitest run --coverage",
     "knip": "knip",
     "validate": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm knip && pnpm test",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file=.env.local ./node_modules/drizzle-kit/bin.cjs migrate",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",

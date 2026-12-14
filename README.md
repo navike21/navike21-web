@@ -18,6 +18,15 @@ cp .env.example .env.local
 pnpm dev
 ```
 
+## Database and first administrator
+
+1. Create a Neon database (Vercel → Storage → Neon) and copy `DATABASE_URL` into `.env.local`.
+2. Fill `SESSION_SECRET` (`openssl rand -base64 48`) and the SMTP variables.
+3. Apply the migrations: `pnpm db:migrate`.
+4. Create the first administrator: `pnpm admin:create "Full Name" you@navike21.com` (asks for the password).
+
+After a schema change, `pnpm db:generate` writes a new migration to `drizzle/`.
+
 ## Scripts
 
 | Script           | What it does                                |

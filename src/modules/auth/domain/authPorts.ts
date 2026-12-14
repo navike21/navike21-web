@@ -67,7 +67,7 @@ export interface TokenService {
   hash(token: string): string
 }
 
-export type PasswordResetEmail = {
+type PasswordResetEmail = {
   readonly to: string
   readonly name: string
   readonly link: URL
