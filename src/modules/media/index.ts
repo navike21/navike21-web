@@ -1,0 +1,8 @@
+export { syncMediaReferences } from './application/mediaUseCases'
+export type { MediaDeps } from './application/mediaUseCases'
+export { getMediaDeps, isMediaStorageConfigured } from './composition'
+export type { MediaAsset, MediaReference } from './domain/media'
+export type { OwnedReference } from './domain/mediaPorts'
+export { mediaAssetsTable } from './infrastructure/media.schema'
+export { MediaLibraryScreen } from './presentation/MediaLibraryScreen'
+export { handleMediaUpload } from './presentation/mediaUploadRoute'

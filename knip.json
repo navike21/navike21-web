@@ -1,9 +1,10 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/app/**/{page,layout,not-found,error,loading}.tsx",
+    "src/app/**/{page,layout,not-found,error,loading,route}.{ts,tsx}",
     "src/app/{robots,sitemap}.ts",
     "src/modules/*/index.ts",
+    "src/modules/*/schema.ts",
     "src/shared/**/index.ts",
     "scripts/*.ts"
   ],
