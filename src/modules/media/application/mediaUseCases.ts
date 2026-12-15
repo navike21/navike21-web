@@ -169,7 +169,7 @@ export const deleteMedia = async (
 
 /** Called by the modules that show images every time they save. */
 export const syncMediaReferences = async (
-  deps: MediaDeps,
+  deps: Pick<MediaDeps, 'media'>,
   owner: MediaOwner,
   references: readonly OwnedReference[],
 ): Promise<void> => {

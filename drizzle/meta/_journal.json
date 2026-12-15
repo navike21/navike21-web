@@ -15,6 +15,13 @@
       "when": 1797295656396,
       "tag": "0001_media_library",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797296523069,
+      "tag": "0002_projects",
+      "breakpoints": true
     }
   ]
 }

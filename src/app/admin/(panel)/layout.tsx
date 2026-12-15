@@ -47,7 +47,11 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
         >
           <AdminNavLink href="/admin" icon={<GridIcon />} label="Resumen" />
           <p className={groupTitleClassName}>Contenido</p>
-          <AdminNavPlaceholder icon={<FolderIcon />} label="Proyectos" />
+          <AdminNavLink
+            href="/admin/proyectos"
+            icon={<FolderIcon />}
+            label="Proyectos"
+          />
           <AdminNavPlaceholder icon={<BriefcaseIcon />} label="Servicios" />
           <AdminNavPlaceholder
             icon={<FileTextIcon />}

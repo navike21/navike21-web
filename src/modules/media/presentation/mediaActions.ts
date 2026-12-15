@@ -12,7 +12,11 @@ import {
   updateAltText,
 } from '../application/mediaUseCases'
 import { getMediaDeps } from '../composition'
-import { ALT_TEXT_MAX_LENGTH } from '../domain/media'
+import {
+  ALT_TEXT_MAX_LENGTH,
+  toMediaChoice,
+  type MediaChoice,
+} from '../domain/media'
 import type { MediaError } from '../domain/mediaErrors'
 
 const MEDIA_LIBRARY_PATH = '/admin/biblioteca'
@@ -32,6 +36,10 @@ export type UploadActionResult =
   | { readonly ok: true; readonly id: string }
   | { readonly ok: false; readonly message: string }
 
+export type RegisterActionResult =
+  | { readonly ok: true; readonly asset: MediaChoice }
+  | { readonly ok: false; readonly message: string }
+
 const uploadedFileSchema = z.object({
   url: z.url(),
   filename: z.string().min(1).max(255),
@@ -39,14 +47,14 @@ const uploadedFileSchema = z.object({
   height: z.number().int().positive(),
 })
 
-const INVALID_UPLOAD: UploadActionResult = {
+const INVALID_UPLOAD = {
   ok: false,
   message: MEDIA_ERROR_MESSAGES.UPLOAD_NOT_FOUND,
-}
+} as const
 
 export const registerUploadAction = async (
   input: z.input<typeof uploadedFileSchema>,
-): Promise<UploadActionResult> => {
+): Promise<RegisterActionResult> => {
   const user = await requireUser()
   const parsed = uploadedFileSchema.safeParse(input)
   if (!parsed.success) return INVALID_UPLOAD
@@ -56,7 +64,7 @@ export const registerUploadAction = async (
   })
   revalidatePath(MEDIA_LIBRARY_PATH)
   return result.ok
-    ? { ok: true, id: result.value.id }
+    ? { ok: true, asset: toMediaChoice(result.value) }
     : { ok: false, message: errorMessage(result.error) }
 }
 

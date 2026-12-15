@@ -39,6 +39,21 @@ export type MediaAsset = {
   readonly updatedAt: Date
 }
 
+/** What a picker needs to show and choose an image. */
+export type MediaChoice = Pick<
+  MediaAsset,
+  'id' | 'url' | 'filename' | 'altText' | 'width' | 'height'
+>
+
+export const toMediaChoice = (asset: MediaAsset): MediaChoice => ({
+  id: asset.id,
+  url: asset.url,
+  filename: asset.filename,
+  altText: asset.altText,
+  width: asset.width,
+  height: asset.height,
+})
+
 export const MEDIA_OWNER_TYPES = ['project'] as const
 
 export type MediaOwnerType = (typeof MEDIA_OWNER_TYPES)[number]

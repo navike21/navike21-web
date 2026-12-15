@@ -80,7 +80,17 @@ describe('media actions', () => {
     const result = await registerUploadAction(UPLOAD)
 
     // Assert
-    expect(result).toEqual({ ok: true, id: MEDIA_ID })
+    expect(result).toEqual({
+      ok: true,
+      asset: {
+        id: MEDIA_ID,
+        url: UPLOAD.url,
+        filename: 'a.webp',
+        altText: '',
+        width: 10,
+        height: 10,
+      },
+    })
     expect(mocks.useCases.registerUpload).toHaveBeenCalledWith(
       {},
       { ...UPLOAD, uploadedById: EDITOR.id },

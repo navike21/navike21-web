@@ -5,6 +5,7 @@
     "src/app/{robots,sitemap}.ts",
     "src/modules/*/index.ts",
     "src/modules/*/schema.ts",
+    "src/modules/*/client.ts",
     "src/shared/**/index.ts",
     "scripts/*.ts"
   ],
