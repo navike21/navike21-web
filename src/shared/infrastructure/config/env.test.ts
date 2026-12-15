@@ -55,6 +55,24 @@ describe('env', () => {
       expect(env.appUrl.href).toBe('https://navike21-web.vercel.app/')
     })
 
+    it('uses the branch URL on a Vercel preview', () => {
+      // Arrange
+      const source = {
+        VERCEL_ENV: 'preview',
+        VERCEL_BRANCH_URL:
+          'navike21-git-feature-admin-auth-navike21.vercel.app',
+        VERCEL_PROJECT_PRODUCTION_URL: 'navike21.com',
+      }
+
+      // Act
+      const env = readAppEnv(source)
+
+      // Assert
+      expect(env.appUrl.href).toBe(
+        'https://navike21-git-feature-admin-auth-navike21.vercel.app/',
+      )
+    })
+
     it('falls back to localhost when nothing is set', () => {
       // Arrange
       const source = {}

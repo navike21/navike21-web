@@ -8,6 +8,8 @@ const MIN_SECRET_LENGTH = 32
 
 const appEnvSchema = z.object({
   APP_URL: z.url().optional(),
+  VERCEL_ENV: z.string().optional(),
+  VERCEL_BRANCH_URL: z.string().min(1).optional(),
   VERCEL_PROJECT_PRODUCTION_URL: z.string().min(1).optional(),
 })
 
@@ -54,11 +56,13 @@ export const parseEnv = <TSchema extends z.ZodType>(
 
 export const readAppEnv = (source: EnvSource = process.env): AppEnv => {
   const env = parseEnv(appEnvSchema, source)
-  const productionUrl = env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined
+  const vercelHost =
+    env.VERCEL_ENV === 'preview'
+      ? env.VERCEL_BRANCH_URL
+      : env.VERCEL_PROJECT_PRODUCTION_URL
+  const vercelUrl = vercelHost ? `https://${vercelHost}` : undefined
 
-  return { appUrl: new URL(env.APP_URL ?? productionUrl ?? LOCAL_APP_URL) }
+  return { appUrl: new URL(env.APP_URL ?? vercelUrl ?? LOCAL_APP_URL) }
 }
 
 export const readDatabaseEnv = (source: EnvSource = process.env): DatabaseEnv =>
