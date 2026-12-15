@@ -20,7 +20,7 @@ export const createInvitationSender = (
       paragraphs: [
         `Hola, ${name}.`,
         `${invitedBy} te invitó a editar la web de navike21. Crea tu contraseña para entrar.`,
-        `La invitación vence el ${formatLimaDateTime(expiresAt)}.`,
+        `Tienes hasta el ${formatLimaDateTime(expiresAt)} para aceptar la invitación.`,
       ],
       action: { label: 'Crear mi contraseña', url: link },
       footnote: 'Si no esperabas esta invitación, puedes ignorar este correo.',

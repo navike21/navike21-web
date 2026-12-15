@@ -1,37 +1,14 @@
-import { NewPasswordForm } from '@modules/auth'
-import { AccessHeader, Alert } from '@shared/ui'
+import { AccountTokenScreen } from '@modules/auth'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Aceptar invitación' }
 
-type InvitationPageProps = {
+type PageProps = {
   readonly searchParams: Promise<{ token?: string }>
 }
 
-export default async function InvitationPage({
-  searchParams,
-}: InvitationPageProps) {
+/** Older links carried the token in the query string. */
+export default async function InvitationPage({ searchParams }: PageProps) {
   const { token } = await searchParams
-
-  return (
-    <>
-      <AccessHeader
-        eyebrow="Invitación"
-        title="Bienvenido al gestor"
-        description="Crea tu contraseña para entrar a editar la web de navike21."
-      />
-      {token ? (
-        <NewPasswordForm
-          token={token}
-          purpose="invitation"
-          submitLabel="Crear cuenta"
-        />
-      ) : (
-        <Alert tone="error">
-          Este enlace no está completo. Pide a un administrador que te reenvíe
-          la invitación.
-        </Alert>
-      )}
-    </>
-  )
+  return <AccountTokenScreen purpose="invitation" token={token} />
 }

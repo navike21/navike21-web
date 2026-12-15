@@ -1,37 +1,14 @@
-import { NewPasswordForm } from '@modules/auth'
-import { AccessHeader, Alert } from '@shared/ui'
+import { AccountTokenScreen } from '@modules/auth'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Nueva contraseña' }
 
-type NewPasswordPageProps = {
+type PageProps = {
   readonly searchParams: Promise<{ token?: string }>
 }
 
-export default async function NewPasswordPage({
-  searchParams,
-}: NewPasswordPageProps) {
+/** Older links carried the token in the query string. */
+export default async function NewPasswordPage({ searchParams }: PageProps) {
   const { token } = await searchParams
-
-  return (
-    <>
-      <AccessHeader
-        eyebrow="Recuperar acceso"
-        title="Crea una nueva contraseña"
-        description="Al guardarla se cierran tus sesiones abiertas en otros equipos."
-      />
-      {token ? (
-        <NewPasswordForm
-          token={token}
-          purpose="password_reset"
-          submitLabel="Guardar contraseña"
-        />
-      ) : (
-        <Alert tone="error">
-          Este enlace no está completo. Pide uno nuevo desde “Olvidé mi
-          contraseña”.
-        </Alert>
-      )}
-    </>
-  )
+  return <AccountTokenScreen purpose="password_reset" token={token} />
 }

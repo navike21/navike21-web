@@ -30,11 +30,9 @@ export const ADMIN_ROUTES = {
   invitation: '/admin/invitacion',
 } as const
 
-const buildUrl = (path: string, token: string): URL => {
-  const url = new URL(path, readAppEnv().appUrl)
-  url.searchParams.set('token', token)
-  return url
-}
+/** The token goes in the path: query strings can be dropped by mail apps and login redirects. */
+const buildUrl = (path: string, token: string): URL =>
+  new URL(`${path}/${encodeURIComponent(token)}`, readAppEnv().appUrl)
 
 export const getAuthDeps = (): AuthDeps => {
   const db = getDatabase()

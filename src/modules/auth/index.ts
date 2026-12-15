@@ -19,6 +19,6 @@ export {
   requireUser,
   requireUserManager,
 } from './presentation/currentSession'
-export { NewPasswordForm } from './presentation/NewPasswordForm'
+export { AccountTokenScreen } from './presentation/AccountTokenScreen'
 export { PasswordResetRequestForm } from './presentation/PasswordResetRequestForm'
 export { SignInForm } from './presentation/SignInForm'
