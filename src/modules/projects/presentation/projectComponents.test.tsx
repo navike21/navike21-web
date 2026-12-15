@@ -219,3 +219,173 @@ describe('project editor', () => {
     ).toHaveAttribute('href', published.publicUrl)
   })
 })
+
+const choice = (id: string) => ({
+  id,
+  url: `https://s.public.blob.vercel-storage.com/${id}.webp`,
+  filename: `${id}.webp`,
+  altText: '',
+  width: 1600,
+  height: 1000,
+})
+
+const FULL: EditorProject = {
+  ...PROJECT,
+  isPublished: true,
+  content: {
+    ...PROJECT.content,
+    title: 'Tentaciones',
+    summary: 'Tienda.',
+    coverMediaId: 'cover',
+    galleryMediaIds: ['g1', 'g2'],
+    sections: [
+      { id: 's1', kind: 'challenge', title: 'Reto uno', body: 'Texto' },
+      {
+        id: 's2',
+        kind: 'solution',
+        title: 'Solución',
+        body: '',
+        mediaId: 'g1',
+      },
+    ],
+  },
+}
+
+const savedContent = (): string => {
+  const data = mocks.saveProjectAction.mock.lastCall?.[1]
+  const content = data?.get('content')
+  return typeof content === 'string' ? content : ''
+}
+
+describe('project editor cards', () => {
+  it('edits every general field and the SEO before saving', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    render(
+      <ProjectEditor
+        project={FULL}
+        choices={['cover', 'g1', 'g2'].map(choice)}
+        years={[2027, 2026, 2025]}
+      />,
+    )
+
+    // Act
+    await user.type(screen.getByLabelText('Cliente'), 'Tentaciones SAC')
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'brand')
+    await user.selectOptions(screen.getByLabelText('Desde'), '2025')
+    await user.selectOptions(screen.getByLabelText('Hasta'), '2027')
+    await user.type(screen.getByLabelText('Tipo de trabajo'), 'Tienda')
+    await user.type(
+      screen.getByLabelText('Sitio del cliente (opcional)'),
+      'https://tentaciones.pe',
+    )
+    await user.type(screen.getByLabelText('Título para buscadores'), 'SEO')
+    await user.type(
+      screen.getByLabelText('Descripción para buscadores'),
+      'Descripción',
+    )
+    await user.click(screen.getByRole('button', { name: 'Publicar cambios' }))
+
+    // Assert
+    await waitFor(() => expect(mocks.saveProjectAction).toHaveBeenCalled())
+    expect(JSON.parse(savedContent())).toMatchObject({
+      client: 'Tentaciones SAC',
+      category: 'brand',
+      yearFrom: 2025,
+      yearTo: 2027,
+      workType: 'Tienda',
+      siteUrl: 'https://tentaciones.pe',
+      seoTitle: 'SEO',
+      seoDescription: 'Descripción',
+    })
+  })
+
+  it('orders and removes gallery photos and the cover', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    render(
+      <ProjectEditor
+        project={FULL}
+        choices={['cover', 'g1', 'g2'].map(choice)}
+        years={[2026]}
+      />,
+    )
+
+    // Act
+    await user.click(
+      screen.getAllByRole('button', { name: 'Mover después' })[0]!,
+    )
+    await user.click(
+      screen.getAllByRole('button', { name: 'Quitar de la galería' })[0]!,
+    )
+    await user.click(screen.getAllByRole('button', { name: 'Quitar' })[0]!)
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }))
+
+    // Assert
+    await waitFor(() => expect(mocks.saveProjectAction).toHaveBeenCalled())
+    expect(JSON.parse(savedContent())).toMatchObject({
+      galleryMediaIds: ['g1'],
+      coverMediaId: null,
+    })
+    expect(
+      screen.getByRole('button', { name: 'Elegir portada' }),
+    ).toBeInTheDocument()
+  })
+
+  it('moves, edits and removes case sections', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    render(
+      <ProjectEditor
+        project={FULL}
+        choices={['cover', 'g1', 'g2'].map(choice)}
+        years={[2026]}
+      />,
+    )
+
+    // Act
+    await user.click(
+      screen.getAllByRole('button', { name: 'Bajar sección' })[0]!,
+    )
+    await user.click(
+      screen.getAllByRole('button', { name: 'Editar sección' })[0]!,
+    )
+    // The section's own button comes before the cover's in the page.
+    await user.click(screen.getAllByRole('button', { name: 'Quitar' })[0]!)
+    await user.click(
+      screen.getAllByRole('button', { name: 'Quitar sección' })[1]!,
+    )
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }))
+
+    // Assert
+    await waitFor(() => expect(mocks.saveProjectAction).toHaveBeenCalled())
+    const sections: unknown = JSON.parse(savedContent()).sections
+    expect(sections).toEqual([
+      {
+        id: 's2',
+        kind: 'solution',
+        title: 'Solución',
+        body: '',
+        mediaId: null,
+      },
+    ])
+  })
+
+  it('asks before deleting a project', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    render(<ProjectEditor project={FULL} choices={[]} years={[2026]} />)
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Borrar proyecto' }))
+
+    // Assert
+    expect(
+      screen.getByRole('button', { name: 'Sí, borrar' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(
+      screen.getByRole('button', { name: 'Volver a borrador' }),
+    ).toBeInTheDocument()
+  })
+})
