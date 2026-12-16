@@ -36,11 +36,12 @@ export const ADMIN_ROUTES = {
 const buildUrl = (path: string, token: string): URL =>
   new URL(`${path}/${encodeURIComponent(token)}`, readAppEnv().appUrl)
 
-const getSiteUrl = (): URL => readAppEnv().appUrl
+/** Images and the footer link use the public site: previews sit behind a Vercel login. */
+const getPublicUrl = (): URL => readAppEnv().publicUrl
 
 export const getAuthDeps = (): AuthDeps => {
   const db = getDatabase()
-  const mailer = createTemplateMailer(getMailer, getSiteUrl)
+  const mailer = createTemplateMailer(getMailer, getPublicUrl)
   return {
     credentials: createDrizzleCredentialsRepository(db),
     hasher: { hash: hashPassword, verify: verifyPassword },
@@ -51,7 +52,7 @@ export const getAuthDeps = (): AuthDeps => {
     resetEmails: createPasswordResetSender(mailer),
     changedEmails: createPasswordChangedSender(
       mailer,
-      () => new URL(ADMIN_ROUTES.recoverPassword, getSiteUrl()),
+      () => new URL(ADMIN_ROUTES.recoverPassword, readAppEnv().appUrl),
     ),
     resetUrl: (token) => buildUrl(ADMIN_ROUTES.newPassword, token),
     clock: systemClock,

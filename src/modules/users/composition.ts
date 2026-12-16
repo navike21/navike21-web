@@ -19,7 +19,7 @@ export const getUserDeps = (): UserDeps => ({
     revokeSessions: revokeUserSessions,
   },
   invitations: createInvitationSender(
-    createTemplateMailer(getMailer, () => readAppEnv().appUrl),
+    createTemplateMailer(getMailer, () => readAppEnv().publicUrl),
   ),
   invitationUrl: buildInvitationUrl,
 })
