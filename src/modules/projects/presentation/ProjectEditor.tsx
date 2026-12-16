@@ -393,7 +393,11 @@ export const ProjectEditor = ({
             isPublished={project.isPublished}
             onTitle={(title) =>
               setContent((current) =>
-                withTitle(current, title, slugFollowsTitle),
+                withTitle(
+                  current,
+                  title,
+                  slugFollowsTitle && !project.isPublished,
+                ),
               )
             }
             onSlug={(slug) => {

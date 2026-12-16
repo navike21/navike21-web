@@ -30,7 +30,6 @@ export const ProjectEditorScreen = async ({ id }: { readonly id: string }) => {
 
   return (
     <ProjectEditor
-      key={project.updatedAt.toISOString()}
       project={{
         id: project.id,
         content: contentOf(project),

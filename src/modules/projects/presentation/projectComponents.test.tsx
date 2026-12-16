@@ -205,6 +205,37 @@ describe('project editor', () => {
     expect(await screen.findByText('Borrador guardado.')).toBeInTheDocument()
   })
 
+  it('keeps the save message and the address after publishing', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    mocks.saveProjectAction.mockResolvedValueOnce({
+      status: 'success',
+      message: 'Cambios publicados.',
+    })
+    const { rerender } = render(
+      <ProjectEditor project={PROJECT} choices={[]} years={[2026]} />,
+    )
+    const title = screen.getByLabelText('Título')
+    await user.clear(title)
+    await user.type(title, 'Tentaciones')
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
+    await screen.findByText('Cambios publicados.')
+
+    // Act
+    rerender(
+      <ProjectEditor
+        project={{ ...PROJECT, isPublished: true }}
+        choices={[]}
+        years={[2026]}
+      />,
+    )
+    await user.type(screen.getByLabelText('Título'), ' Gourmet')
+
+    // Assert
+    expect(screen.getByText('Cambios publicados.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Dirección web')).toHaveValue('tentaciones')
+  })
+
   it('keeps the address of a published project', () => {
     // Arrange
     const published = { ...PROJECT, isPublished: true }
