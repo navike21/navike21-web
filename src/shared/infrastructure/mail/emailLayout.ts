@@ -48,7 +48,7 @@ const LAYOUT_CSS =
   '.detail-label,.detail-value{display:block!important;width:auto!important}' +
   '.detail-label{padding:12px 0 2px!important;border-bottom:0!important}' +
   '.detail-value{padding:0 0 12px!important}' +
-  '.btn-table,.btn{width:100%!important}.btn a{display:block!important;text-align:center!important}' +
+  '.btn-table,.btn{width:100%!important}.btn{display:block!important}.btn a{display:block!important;text-align:center!important}' +
   '.btn-gap{display:block!important;height:12px!important;width:auto!important}' +
   '}'
 
@@ -112,7 +112,7 @@ export const renderEmailHtml = (
   `<body class="${themeClass('background-color', 'outer')}" style="margin:0;padding:0;background-color:${light('outer')}">` +
   `<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px">${escapeHtml(template.preview)}${PREVIEW_PADDING}</div>` +
   `<table ${TABLE} width="100%" class="${themeClass('background-color', 'outer')}" bgcolor="${light('outer')}" style="background-color:${light('outer')}"><tr><td align="center" class="outer" style="padding:40px 16px 32px">` +
-  `<table ${TABLE} width="600" class="container" style="width:600px;max-width:600px">` +
+  `<table ${TABLE} width="600" class="container" style="width:600px;max-width:600px;border-collapse:separate">` +
   `<tr><td class="${themeClass('background-color', 'card')} ${themeClass('border-color', 'border')}" bgcolor="${light('card')}" style="background-color:${light('card')};border:1px solid ${light('border')};border-radius:16px;overflow:hidden">` +
   `<table ${TABLE} width="100%">${header(siteUrl)}${body(template, siteUrl)}</table>` +
   `</td></tr>${footer(template, siteUrl)}</table>` +
@@ -149,9 +149,12 @@ export const renderEmail = (
 
 const LIMA_TIME_ZONE = 'America/Lima'
 
-export const formatLimaDateTime = (date: Date): string =>
+const limaFormat = (date: Date, options: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat('es-PE', {
-    dateStyle: 'long',
-    timeStyle: 'short',
+    ...options,
     timeZone: LIMA_TIME_ZONE,
   }).format(date)
+
+/** "14 de diciembre de 2026, 8:30 p. m.", as in the Figma designs. */
+export const formatLimaDateTime = (date: Date): string =>
+  `${limaFormat(date, { dateStyle: 'long' })}, ${limaFormat(date, { timeStyle: 'short' })}`

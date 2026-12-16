@@ -229,8 +229,7 @@ describe('emailLayout', () => {
       const formatted = formatLimaDateTime(date)
 
       // Assert
-      expect(formatted).toContain('14 de diciembre de 2026')
-      expect(formatted).toContain('8:30')
+      expect(formatted).toBe('14 de diciembre de 2026, 8:30 p. m.')
     })
   })
 })

@@ -110,8 +110,8 @@ const primaryButton = (action: EmailAction): string =>
   `<a href="${escapeHtml(action.url.href)}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${FONTS.body};font-size:15px;line-height:20px;font-weight:600;color:${BRAND.white};text-decoration:none;border-radius:999px">${escapeHtml(action.label)}</a></td>`
 
 const secondaryButton = (action: EmailAction): string =>
-  `<td class="btn ${themeClass('border-color', 'border')}" style="border-radius:999px;border:1.5px solid ${light('border')}">` +
-  `<a class="${themeClass('color', 'link')}" href="${escapeHtml(action.url.href)}" target="_blank" style="display:inline-block;padding:13px 27px;font-family:${FONTS.body};font-size:15px;line-height:20px;font-weight:600;color:${light('link')};text-decoration:none;border-radius:999px">${escapeHtml(action.label)}</a></td>`
+  `<td class="btn" style="border-radius:999px">` +
+  `<a class="${themeClass('color', 'link')} ${themeClass('border-color', 'border')}" href="${escapeHtml(action.url.href)}" target="_blank" style="display:inline-block;padding:13px 27px;font-family:${FONTS.body};font-size:15px;line-height:20px;font-weight:600;color:${light('link')};text-decoration:none;border:1.5px solid ${light('border')};border-radius:999px">${escapeHtml(action.label)}</a></td>`
 
 const fallbackLink = (url: URL): string =>
   `<p class="${themeClass('color', 'muted')}" style="${SMALL_STYLE};color:${light('muted')};margin-top:16px">¿El botón no funciona? Copia este enlace en tu navegador:</p>` +
@@ -145,7 +145,7 @@ const NOTE_STYLE: Record<
 const note = (siteUrl: URL, tone: NoteTone, text: string): string => {
   const style = NOTE_STYLE[tone]
   return (
-    `<table ${TABLE} width="100%" class="${themeClass('background-color', style.fill)} ${themeClass('border-color', style.line)}" bgcolor="${light(style.fill)}" style="background-color:${light(style.fill)};border:1px solid ${light(style.line)};border-radius:12px"><tr>` +
+    `<table ${TABLE} width="100%" class="${themeClass('background-color', style.fill)} ${themeClass('border-color', style.line)}" bgcolor="${light(style.fill)}" style="border-collapse:separate;background-color:${light(style.fill)};border:1px solid ${light(style.line)};border-radius:12px"><tr>` +
     `<td width="32" valign="top" style="padding:16px 0 16px 20px">${themedIcon(siteUrl, style.icon)}</td>` +
     `<td class="${themeClass('color', 'body')}" style="${SMALL_STYLE};color:${light('body')};padding:16px 20px 16px 12px">${escapeHtml(text)}</td>` +
     '</tr></table>'
