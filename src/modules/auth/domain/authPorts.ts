@@ -77,3 +77,13 @@ type PasswordResetEmail = {
 export interface PasswordResetSender {
   send(email: PasswordResetEmail): Promise<boolean>
 }
+
+type PasswordChangedEmail = {
+  readonly to: string
+  readonly name: string
+  readonly changedAt: Date
+}
+
+export interface PasswordChangedSender {
+  send(email: PasswordChangedEmail): Promise<boolean>
+}

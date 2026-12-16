@@ -4,8 +4,9 @@ import {
   issueInvitationToken,
   revokeUserSessions,
 } from '@modules/auth'
+import { readAppEnv } from '@shared/infrastructure/config'
 import { getDatabase } from '@shared/infrastructure/database'
-import { getMailer } from '@shared/infrastructure/mail'
+import { createTemplateMailer, getMailer } from '@shared/infrastructure/mail'
 
 import type { UserDeps } from './application/userUseCases'
 import { createDrizzleUserRepository } from './infrastructure/drizzleUserRepository'
@@ -17,6 +18,8 @@ export const getUserDeps = (): UserDeps => ({
     issueInvitation: issueInvitationToken,
     revokeSessions: revokeUserSessions,
   },
-  invitations: createInvitationSender(getMailer),
+  invitations: createInvitationSender(
+    createTemplateMailer(getMailer, () => readAppEnv().appUrl),
+  ),
   invitationUrl: buildInvitationUrl,
 })

@@ -43,6 +43,7 @@ const sendInvitation = async (
     to: invited.email,
     name: invited.name,
     invitedBy: actor.name,
+    role: invited.role,
     link: deps.invitationUrl(invitation.token),
     expiresAt: invitation.expiresAt,
   })

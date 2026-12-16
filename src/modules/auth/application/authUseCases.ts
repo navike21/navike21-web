@@ -17,6 +17,7 @@ import {
 import type {
   AccountTokenRepository,
   CredentialsRepository,
+  PasswordChangedSender,
   PasswordHasher,
   PasswordResetSender,
   SessionRepository,
@@ -39,6 +40,7 @@ export type AuthDeps = {
   readonly accountTokens: AccountTokenRepository
   readonly tokens: TokenService
   readonly resetEmails: PasswordResetSender
+  readonly changedEmails: PasswordChangedSender
   readonly resetUrl: (token: string) => URL
   readonly clock: Clock
 }
@@ -178,6 +180,21 @@ export const requestPasswordReset = async (
   })
 }
 
+/** Lets the owner react if someone else changed the password. */
+const notifyPasswordChanged = async (
+  deps: Pick<AuthDeps, 'credentials' | 'changedEmails'>,
+  userId: string,
+  changedAt: Date,
+): Promise<void> => {
+  const credentials = await deps.credentials.findById(userId)
+  if (!credentials) return
+  await deps.changedEmails.send({
+    to: credentials.email,
+    name: credentials.name,
+    changedAt,
+  })
+}
+
 export type CompleteAccountTokenInput = {
   readonly token: string
   readonly password: string
@@ -211,6 +228,9 @@ export const completeAccountToken = async (
     await deps.credentials.activate(accountToken.userId)
   }
   await deps.sessions.deleteForUser(accountToken.userId)
+  if (input.purpose === 'password_reset') {
+    await notifyPasswordChanged(deps, accountToken.userId, now)
+  }
   return ok(undefined)
 }
 
@@ -243,6 +263,7 @@ export const changePassword = async (
     input.userId,
     deps.tokens.hash(input.currentSessionToken),
   )
+  await notifyPasswordChanged(deps, input.userId, deps.clock())
   return ok(undefined)
 }
 

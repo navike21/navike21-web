@@ -31,6 +31,7 @@ type InvitationEmail = {
   readonly to: string
   readonly name: string
   readonly invitedBy: string
+  readonly role: UserRole
   readonly link: URL
   readonly expiresAt: Date
 }
