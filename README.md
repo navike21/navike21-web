@@ -121,7 +121,6 @@ Notas:
 ### Supply chain & deps
 
 - 🔒 Acciones de GitHub pinneadas por SHA.
-- 🤖 Dependabot con updates agrupados (menos ruido).
 
 ## 🚀 Releases (GitHub)
 
