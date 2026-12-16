@@ -2,7 +2,7 @@ import 'server-only'
 import { systemClock } from '@shared/domain'
 import { readAppEnv, readSessionEnv } from '@shared/infrastructure/config'
 import { getDatabase } from '@shared/infrastructure/database'
-import { getMailer } from '@shared/infrastructure/mail'
+import { createTemplateMailer, getMailer } from '@shared/infrastructure/mail'
 import {
   generateToken,
   hashToken,
@@ -21,6 +21,7 @@ import {
   createDrizzleSessionRepository,
   createDrizzleSignInAttemptRepository,
 } from './infrastructure/drizzleAuthRepositories'
+import { createPasswordChangedSender } from './infrastructure/passwordChangedEmail'
 import { createPasswordResetSender } from './infrastructure/passwordResetEmail'
 import { hashPassword, verifyPassword } from './infrastructure/scrypt'
 
@@ -28,14 +29,19 @@ export const ADMIN_ROUTES = {
   signIn: '/admin/iniciar-sesion',
   newPassword: '/admin/nueva-contrasena',
   invitation: '/admin/invitacion',
+  recoverPassword: '/admin/recuperar-contrasena',
 } as const
 
 /** The token goes in the path: query strings can be dropped by mail apps and login redirects. */
 const buildUrl = (path: string, token: string): URL =>
   new URL(`${path}/${encodeURIComponent(token)}`, readAppEnv().appUrl)
 
+/** Images and the footer link use the public site: previews sit behind a Vercel login. */
+const getPublicUrl = (): URL => readAppEnv().publicUrl
+
 export const getAuthDeps = (): AuthDeps => {
   const db = getDatabase()
+  const mailer = createTemplateMailer(getMailer, getPublicUrl)
   return {
     credentials: createDrizzleCredentialsRepository(db),
     hasher: { hash: hashPassword, verify: verifyPassword },
@@ -43,7 +49,11 @@ export const getAuthDeps = (): AuthDeps => {
     attempts: createDrizzleSignInAttemptRepository(db),
     accountTokens: createDrizzleAccountTokenRepository(db),
     tokens: { generate: generateToken, hash: hashToken },
-    resetEmails: createPasswordResetSender(getMailer),
+    resetEmails: createPasswordResetSender(mailer),
+    changedEmails: createPasswordChangedSender(
+      mailer,
+      () => new URL(ADMIN_ROUTES.recoverPassword, readAppEnv().appUrl),
+    ),
     resetUrl: (token) => buildUrl(ADMIN_ROUTES.newPassword, token),
     clock: systemClock,
   }

@@ -33,7 +33,12 @@ const blobEnvSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().startsWith('vercel_blob_rw_'),
 })
 
-export type AppEnv = { readonly appUrl: URL }
+export type AppEnv = {
+  /** Where links point: the preview itself on a Vercel preview. */
+  readonly appUrl: URL
+  /** The public production site, reachable without a Vercel login. */
+  readonly publicUrl: URL
+}
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>
 export type SessionEnv = z.infer<typeof sessionEnvSchema>
 export type SmtpEnv = z.infer<typeof smtpEnvSchema>
@@ -70,7 +75,14 @@ export const readAppEnv = (source: EnvSource = process.env): AppEnv => {
       : env.VERCEL_PROJECT_PRODUCTION_URL
   const vercelUrl = vercelHost ? `https://${vercelHost}` : undefined
 
-  return { appUrl: new URL(env.APP_URL ?? vercelUrl ?? LOCAL_APP_URL) }
+  const productionUrl = env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined
+
+  return {
+    appUrl: new URL(env.APP_URL ?? vercelUrl ?? LOCAL_APP_URL),
+    publicUrl: new URL(productionUrl ?? env.APP_URL ?? LOCAL_APP_URL),
+  }
 }
 
 export const readDatabaseEnv = (source: EnvSource = process.env): DatabaseEnv =>

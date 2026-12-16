@@ -71,6 +71,7 @@ describe('env', () => {
       expect(env.appUrl.href).toBe(
         'https://navike21-git-feature-admin-auth-navike21.vercel.app/',
       )
+      expect(env.publicUrl.href).toBe('https://navike21.com/')
     })
 
     it('falls back to localhost when nothing is set', () => {

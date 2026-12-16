@@ -119,6 +119,7 @@ describe('user use cases', () => {
         to: 'marco@navike21.com',
         name: 'Marco Paz',
         invitedBy: 'José Iván',
+        role: 'editor',
         link: new URL(
           'https://navike21.com/admin/invitacion?token=invite-token',
         ),

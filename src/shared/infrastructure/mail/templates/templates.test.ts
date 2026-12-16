@@ -1,0 +1,264 @@
+import {
+  contactAutoReplyEmail,
+  contactNotificationEmail,
+  invitationEmail,
+  passwordChangedEmail,
+  passwordResetEmail,
+  subscriptionConfirmEmail,
+  subscriptionWelcomeEmail,
+  type ContactMessage,
+} from '.'
+import type { EmailTemplate } from '../emailLayout'
+import { firstName, greeting } from './greeting'
+
+const AT = new Date('2026-12-15T01:30:00Z')
+const LINK = new URL('https://navike21.com/enlace')
+
+const detailsOf = (template: EmailTemplate) =>
+  template.blocks.flatMap((block) =>
+    block.kind === 'details' ? block.rows : [],
+  )
+
+const contact: ContactMessage = {
+  name: 'María Pérez',
+  email: 'maria@correo.com',
+  phone: '+51 987 654 321',
+  service: 'Web y e-commerce',
+  message:
+    'Hola, quisiera cotizar una tienda en línea para mi marca de ropa. Tenemos unos 120 productos y necesitamos pagos con tarjeta y Yape.',
+  receivedAt: AT,
+}
+
+describe('email templates', () => {
+  describe('greeting', () => {
+    it('uses the first name only', () => {
+      // Arrange
+      const name = '  José Iván Chapoñán '
+
+      // Act
+      const result = greeting(name)
+
+      // Assert
+      expect(result).toBe('Hola, José.')
+    })
+
+    it('says hello without a name when there is none', () => {
+      // Arrange
+      const name = undefined
+
+      // Act
+      const result = greeting(name)
+
+      // Assert
+      expect(result).toBe('Hola.')
+      expect(greeting('   ')).toBe('Hola.')
+      expect(firstName('')).toBe('')
+    })
+  })
+
+  describe('passwordResetEmail', () => {
+    it('shows the account and the expiry in Lima time without a double period', () => {
+      // Arrange
+      const input = {
+        name: 'Ana',
+        email: 'ana@navike21.com',
+        link: LINK,
+        expiresAt: AT,
+      }
+
+      // Act
+      const template = passwordResetEmail(input)
+
+      // Assert
+      expect(detailsOf(template)).toEqual([
+        { label: 'Cuenta', value: 'ana@navike21.com' },
+        {
+          label: 'Vence',
+          value: expect.stringMatching(
+            /^14 de diciembre de 2026.*\(hora de Lima\)$/,
+          ),
+        },
+      ])
+      expect(JSON.stringify(template)).not.toContain('..')
+    })
+  })
+
+  describe('invitationEmail', () => {
+    it('names the inviter in the subject and the footer', () => {
+      // Arrange
+      const input = {
+        name: 'Marco Paz',
+        email: 'marco@navike21.com',
+        invitedBy: 'José Iván',
+        roleLabel: 'Editor',
+        link: LINK,
+        expiresAt: AT,
+      }
+
+      // Act
+      const template = invitationEmail(input)
+
+      // Assert
+      expect(template.subject).toBe('José Iván te invitó al gestor de navike21')
+      expect(template.footer.reason).toContain('José Iván te invitó')
+      expect(detailsOf(template)).toContainEqual({
+        label: 'Rol',
+        value: 'Editor',
+      })
+    })
+  })
+
+  describe('passwordChangedEmail', () => {
+    it('warns the owner and offers to recover the account', () => {
+      // Arrange
+      const input = {
+        name: 'Ana',
+        email: 'ana@navike21.com',
+        changedAt: AT,
+        recoverUrl: LINK,
+      }
+
+      // Act
+      const template = passwordChangedEmail(input)
+
+      // Assert
+      expect(template.blocks).toContainEqual(
+        expect.objectContaining({ kind: 'note', tone: 'alert' }),
+      )
+      expect(template.blocks).toContainEqual(
+        expect.objectContaining({ kind: 'button', variant: 'secondary' }),
+      )
+    })
+  })
+
+  describe('contactNotificationEmail', () => {
+    it('puts the sender and service in the subject and a short preview', () => {
+      // Arrange
+      const input = contact
+
+      // Act
+      const template = contactNotificationEmail(input, { inboxUrl: LINK })
+
+      // Assert
+      expect(template.subject).toBe(
+        'Nuevo mensaje de María Pérez · Web y e-commerce',
+      )
+      expect(template.preview.length).toBeLessThanOrEqual(90)
+      expect(template.preview.endsWith('…')).toBe(true)
+      expect(detailsOf(template).map((row) => row.label)).toEqual([
+        'Nombre',
+        'Correo',
+        'Teléfono',
+        'Servicio',
+        'Recibido',
+      ])
+    })
+
+    it('leaves out the phone and service when the form had none', () => {
+      // Arrange
+      const input: ContactMessage = {
+        name: 'Luis',
+        email: 'luis@correo.com',
+        message: 'Hola',
+        receivedAt: AT,
+      }
+
+      // Act
+      const template = contactNotificationEmail(input, { inboxUrl: LINK })
+
+      // Assert
+      expect(template.subject).toBe('Nuevo mensaje de Luis')
+      expect(template.preview).toBe('Hola')
+      expect(detailsOf(template).map((row) => row.label)).toEqual([
+        'Nombre',
+        'Correo',
+        'Recibido',
+      ])
+    })
+  })
+
+  describe('contactAutoReplyEmail', () => {
+    it('thanks the person by first name and shows the office hours', () => {
+      // Arrange
+      const links = {
+        schedule: 'Lunes a viernes, 9:00 a. m. a 6:00 p. m.',
+        whatsappUrl: new URL('https://wa.me/51999999999'),
+        projectsUrl: new URL('https://navike21.com/proyectos'),
+      }
+
+      // Act
+      const template = contactAutoReplyEmail(contact, links)
+
+      // Assert
+      expect(template.subject).toBe('Recibimos tu mensaje, María')
+      expect(detailsOf(template)).toContainEqual({
+        label: 'Horario',
+        value: links.schedule,
+      })
+      expect(template.blocks).toContainEqual(
+        expect.objectContaining({ kind: 'buttons' }),
+      )
+    })
+
+    it('skips the service row when there is none', () => {
+      // Arrange
+      const input: ContactMessage = {
+        name: contact.name,
+        email: contact.email,
+        message: contact.message,
+        receivedAt: contact.receivedAt,
+      }
+
+      // Act
+      const template = contactAutoReplyEmail(input, {
+        schedule: 'Lunes',
+        whatsappUrl: LINK,
+        projectsUrl: LINK,
+      })
+
+      // Assert
+      expect(detailsOf(template).map((row) => row.label)).toEqual([
+        'Enviado',
+        'Horario',
+      ])
+    })
+  })
+
+  describe('subscription emails', () => {
+    it('asks to confirm the address before subscribing', () => {
+      // Arrange
+      const input = { email: 'maria@correo.com', confirmUrl: LINK }
+
+      // Act
+      const template = subscriptionConfirmEmail(input)
+
+      // Assert
+      expect(template.blocks[0]).toEqual({
+        kind: 'paragraphs',
+        items: [
+          'Hola.',
+          'Pediste recibir novedades de navike21 en maria@correo.com. Confírmalo para empezar.',
+        ],
+      })
+      expect(template.footer.unsubscribeUrl).toBeUndefined()
+    })
+
+    it('welcomes the subscriber with the unsubscribe link', () => {
+      // Arrange
+      const unsubscribeUrl = new URL('https://navike21.com/baja/abc')
+
+      // Act
+      const template = subscriptionWelcomeEmail({
+        name: 'María',
+        projectsUrl: LINK,
+        unsubscribeUrl,
+      })
+
+      // Assert
+      expect(template.footer.unsubscribeUrl).toBe(unsubscribeUrl)
+      expect(template.blocks).toContainEqual(
+        expect.objectContaining({ kind: 'list' }),
+      )
+    })
+  })
+})

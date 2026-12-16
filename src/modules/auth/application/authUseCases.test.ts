@@ -3,6 +3,7 @@ import type {
   AccountTokenRepository,
   Credentials,
   CredentialsRepository,
+  PasswordChangedSender,
   PasswordHasher,
   PasswordResetSender,
   SessionRepository,
@@ -142,6 +143,10 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     send: vi.fn<PasswordResetSender['send']>(async () => true),
   } satisfies PasswordResetSender
 
+  const changedEmails = {
+    send: vi.fn<PasswordChangedSender['send']>(async () => true),
+  } satisfies PasswordChangedSender
+
   const deps: AuthDeps = {
     credentials,
     hasher,
@@ -150,6 +155,7 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     accountTokens: tokenRepository,
     tokens,
     resetEmails,
+    changedEmails,
     resetUrl: (token) =>
       new URL(`https://navike21.com/admin/nueva-contrasena?token=${token}`),
     clock: () => NOW,
@@ -164,6 +170,7 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     sessionRepository,
     tokenRepository,
     resetEmails,
+    changedEmails,
   }
 }
 
@@ -399,6 +406,42 @@ describe('auth use cases', () => {
       expect(sessionRepository.deleteForUser).toHaveBeenCalledWith('user-1')
     })
 
+    it('does not send the password-changed notice for an invitation', async () => {
+      // Arrange
+      const { deps, changedEmails } = createDeps()
+      const issued = await issueAccountToken(deps, 'user-1', 'invitation')
+
+      // Act
+      await completeAccountToken(deps, {
+        token: issued.token,
+        password: 'a-long-new-password',
+        purpose: 'invitation',
+      })
+
+      // Assert
+      expect(changedEmails.send).not.toHaveBeenCalled()
+    })
+
+    it('tells the owner by email after a password reset', async () => {
+      // Arrange
+      const { deps, changedEmails } = createDeps()
+      const issued = await issueAccountToken(deps, 'user-1', 'password_reset')
+
+      // Act
+      await completeAccountToken(deps, {
+        token: issued.token,
+        password: 'a-long-new-password',
+        purpose: 'password_reset',
+      })
+
+      // Assert
+      expect(changedEmails.send).toHaveBeenCalledWith({
+        to: 'ivan@navike21.com',
+        name: 'José Iván',
+        changedAt: NOW,
+      })
+    })
+
     it('rejects a token used twice', async () => {
       // Arrange
       const { deps } = createDeps()
@@ -477,9 +520,24 @@ describe('auth use cases', () => {
       )
     })
 
+    it('tells the owner by email that the password changed', async () => {
+      // Arrange
+      const { deps, changedEmails } = createDeps()
+
+      // Act
+      await changePassword(deps, input)
+
+      // Assert
+      expect(changedEmails.send).toHaveBeenCalledWith({
+        to: 'ivan@navike21.com',
+        name: 'José Iván',
+        changedAt: NOW,
+      })
+    })
+
     it('rejects a wrong current password', async () => {
       // Arrange
-      const { deps, credentials } = createDeps()
+      const { deps, credentials, changedEmails } = createDeps()
 
       // Act
       const result = await changePassword(deps, {
@@ -490,6 +548,7 @@ describe('auth use cases', () => {
       // Assert
       expect(result).toEqual({ ok: false, error: { code: 'WRONG_PASSWORD' } })
       expect(credentials.setPassword).not.toHaveBeenCalled()
+      expect(changedEmails.send).not.toHaveBeenCalled()
     })
 
     it('rejects a weak new password', async () => {
