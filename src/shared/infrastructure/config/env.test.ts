@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { parseEnv, readAppEnv } from './env'
+import { parseEnv, readAppEnv, readBlobEnv } from './env'
 
 describe('env', () => {
   describe('parseEnv', () => {
@@ -83,6 +83,30 @@ describe('env', () => {
 
       // Assert
       expect(env.appUrl.href).toBe('http://localhost:3000/')
+    })
+  })
+
+  describe('readBlobEnv', () => {
+    it('derives the public host from the store token', () => {
+      // Arrange
+      const source = { BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_AbC123_secret' }
+
+      // Act
+      const env = readBlobEnv(source)
+
+      // Assert
+      expect(env.publicHost).toBe('abc123.public.blob.vercel-storage.com')
+    })
+
+    it('rejects a token without a store id', () => {
+      // Arrange
+      const source = { BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_' }
+
+      // Act
+      const reading = () => readBlobEnv(source)
+
+      // Assert
+      expect(reading).toThrow('BLOB_READ_WRITE_TOKEN')
     })
   })
 })

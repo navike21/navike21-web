@@ -1,5 +1,6 @@
 import 'server-only'
-import { usersTable, type User } from '@modules/auth'
+import type { User } from '@modules/auth'
+import { usersTable } from '@modules/auth/schema'
 import type { Database } from '@shared/infrastructure/database'
 import { and, asc, count, eq } from 'drizzle-orm'
 

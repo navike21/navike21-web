@@ -54,8 +54,12 @@
       {
         "patterns": [
           {
-            "group": ["@modules/*/*"],
-            "message": "Import a module only through its public index.ts."
+            "group": [
+              "@modules/*/*",
+              "!@modules/*/schema",
+              "!@modules/*/client"
+            ],
+            "message": "Import a module only through its public index.ts (schema.ts for tables, client.ts in client components)."
           }
         ]
       }
