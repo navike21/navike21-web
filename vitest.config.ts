@@ -31,6 +31,12 @@ export default defineConfig({
         'src/test/**',
         'src/app/**',
         'src/shared/styles/fonts.ts',
+        // Wiring and database adapters: covered by integration tests once a test database exists.
+        'src/**/composition.ts',
+        'src/**/*.schema.ts',
+        'src/**/drizzle*.ts',
+        'src/shared/infrastructure/database/**',
+        'src/proxy.ts',
       ],
     },
   },
