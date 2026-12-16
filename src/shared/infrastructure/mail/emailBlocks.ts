@@ -105,9 +105,13 @@ const list = (siteUrl: URL, items: readonly string[]): string =>
     )
     .join('')}</table>`
 
+/**
+ * The border matches the gradient's ends, so it is invisible here; it keeps the
+ * button's outline when a mail app's dark mode drops backgrounds (Thunderbird).
+ */
 const primaryButton = (action: EmailAction): string =>
   `<td class="btn" bgcolor="${BRAND.button}" style="border-radius:999px;background-color:${BRAND.button};background-image:${BRAND.buttonGradient}">` +
-  `<a href="${escapeHtml(action.url.href)}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${FONTS.body};font-size:15px;line-height:20px;font-weight:600;color:${BRAND.white};text-decoration:none;border-radius:999px">${escapeHtml(action.label)}</a></td>`
+  `<a href="${escapeHtml(action.url.href)}" target="_blank" style="display:inline-block;padding:12.5px 26.5px;border:1.5px solid ${BRAND.button};border-right-color:${BRAND.buttonEnd};font-family:${FONTS.body};font-size:15px;line-height:20px;font-weight:600;color:${BRAND.white};text-decoration:none;border-radius:999px">${escapeHtml(action.label)}</a></td>`
 
 const secondaryButton = (action: EmailAction): string =>
   `<td class="btn" style="border-radius:999px">` +
