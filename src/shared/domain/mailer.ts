@@ -5,6 +5,8 @@ export type MailMessage = {
   readonly subject: string
   readonly text: string
   readonly html: string
+  /** Where replies go, when it is not the sender. */
+  readonly replyTo?: string
 }
 
 export type MailError = {
