@@ -1,0 +1,5 @@
+export { getMediaCatalog, isMediaStorageConfigured } from './composition'
+export type { MediaCatalog } from './composition'
+export type { MediaAsset, MediaReference } from './domain/media'
+export { MediaLibraryScreen } from './presentation/MediaLibraryScreen'
+export { handleMediaUpload } from './presentation/mediaUploadRoute'

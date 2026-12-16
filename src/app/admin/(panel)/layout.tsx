@@ -47,7 +47,11 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
         >
           <AdminNavLink href="/admin" icon={<GridIcon />} label="Resumen" />
           <p className={groupTitleClassName}>Contenido</p>
-          <AdminNavPlaceholder icon={<FolderIcon />} label="Proyectos" />
+          <AdminNavLink
+            href="/admin/proyectos"
+            icon={<FolderIcon />}
+            label="Proyectos"
+          />
           <AdminNavPlaceholder icon={<BriefcaseIcon />} label="Servicios" />
           <AdminNavPlaceholder
             icon={<FileTextIcon />}
@@ -58,7 +62,11 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             label="Clientes y testimonios"
           />
           <p className={groupTitleClassName}>Medios</p>
-          <AdminNavPlaceholder icon={<ImageIcon />} label="Biblioteca" />
+          <AdminNavLink
+            href="/admin/biblioteca"
+            icon={<ImageIcon />}
+            label="Biblioteca"
+          />
           <p className={groupTitleClassName}>Contactos</p>
           <AdminNavPlaceholder icon={<InboxIcon />} label="Mensajes" />
           <AdminNavPlaceholder icon={<MailIcon />} label="Suscriptores" />

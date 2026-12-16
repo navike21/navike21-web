@@ -29,10 +29,18 @@ const smtpEnvSchema = z.object({
   SMTP_FROM: z.string().min(1),
 })
 
+const blobEnvSchema = z.object({
+  BLOB_READ_WRITE_TOKEN: z.string().startsWith('vercel_blob_rw_'),
+})
+
 export type AppEnv = { readonly appUrl: URL }
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>
 export type SessionEnv = z.infer<typeof sessionEnvSchema>
 export type SmtpEnv = z.infer<typeof smtpEnvSchema>
+export type BlobEnv = z.infer<typeof blobEnvSchema> & {
+  /** Public host of our store, the only one whose files we accept. */
+  readonly publicHost: string
+}
 
 const formatIssues = (error: z.ZodError): string =>
   error.issues
@@ -73,3 +81,16 @@ export const readSessionEnv = (source: EnvSource = process.env): SessionEnv =>
 
 export const readSmtpEnv = (source: EnvSource = process.env): SmtpEnv =>
   parseEnv(smtpEnvSchema, source)
+
+/** The token reads vercel_blob_rw_<storeId>_<secret>; the store id names the public host. */
+export const readBlobEnv = (source: EnvSource = process.env): BlobEnv => {
+  const env = parseEnv(blobEnvSchema, source)
+  const storeId = env.BLOB_READ_WRITE_TOKEN.split('_')[3] ?? ''
+  if (storeId === '') {
+    throw new Error('Invalid environment variables: BLOB_READ_WRITE_TOKEN')
+  }
+  return {
+    ...env,
+    publicHost: `${storeId.toLowerCase()}.public.blob.vercel-storage.com`,
+  }
+}

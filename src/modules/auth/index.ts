@@ -11,7 +11,6 @@ export {
 } from './domain/user'
 export type { User, UserRole, UserStatus } from './domain/user'
 export { PASSWORD_MIN_LENGTH } from './domain/authPolicy'
-export { usersTable } from './infrastructure/auth.schema'
 export { signOutAction } from './presentation/authActions'
 export { ChangePasswordForm } from './presentation/ChangePasswordForm'
 export {
