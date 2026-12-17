@@ -54,6 +54,7 @@ export const BRAND = {
   night: '#0B1020',
   white: '#FFFFFF',
   button: '#007786',
+  buttonEnd: '#3929B3',
   buttonGradient: 'linear-gradient(90deg,#007786,#3929B3)',
   line: '#17CADD',
   lineGradient: 'linear-gradient(90deg,#17CADD,#332EB9)',

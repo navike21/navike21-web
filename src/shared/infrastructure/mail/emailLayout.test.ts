@@ -133,6 +133,19 @@ describe('emailLayout', () => {
       expect(html).toContain('>https://navike21.com/admin?a=1&amp;b=2</a>')
     })
 
+    it('outlines the main button so it stays visible when backgrounds are dropped', () => {
+      // Arrange
+      const input = template
+
+      // Act
+      const html = renderEmailHtml(input, SITE)
+
+      // Assert
+      expect(html).toContain(
+        'border:1.5px solid #007786;border-right-color:#3929B3',
+      )
+    })
+
     it('puts the company and RUC in the footer, without unsubscribe by default', () => {
       // Arrange
       const input = template
