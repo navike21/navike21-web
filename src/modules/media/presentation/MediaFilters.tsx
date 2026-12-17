@@ -1,6 +1,6 @@
 'use client'
 
-import { inputClassName, SearchIcon } from '@shared/ui'
+import { inputClassName, SearchIcon, Select } from '@shared/ui'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -15,7 +15,15 @@ import { buildMediaHref, SORT_LABELS, USAGE_LABELS } from './mediaSearchParams'
 
 const SEARCH_DELAY_MS = 300
 
-const selectClassName = `${inputClassName} w-auto pr-10`
+const USAGE_OPTIONS = MEDIA_USAGE_FILTERS.map((usage) => ({
+  value: usage,
+  label: USAGE_LABELS[usage],
+}))
+
+const SORT_OPTIONS = MEDIA_SORTS.map((sort) => ({
+  value: sort,
+  label: SORT_LABELS[sort],
+}))
 
 type MediaFiltersProps = {
   readonly query: MediaQuery
@@ -55,39 +63,27 @@ export const MediaFilters = ({ query }: MediaFiltersProps) => {
       <label htmlFor="media-usage" className="sr-only">
         Usada en
       </label>
-      <select
+      <Select
         id="media-usage"
+        options={USAGE_OPTIONS}
         value={query.usage}
-        onChange={(event) => {
-          const usage = event.target.value
+        onChange={(usage) => {
           if (isMediaUsageFilter(usage)) go({ usage })
         }}
-        className={selectClassName}
-      >
-        {MEDIA_USAGE_FILTERS.map((usage) => (
-          <option key={usage} value={usage}>
-            {USAGE_LABELS[usage]}
-          </option>
-        ))}
-      </select>
+        className="w-52"
+      />
       <label htmlFor="media-sort" className="sr-only">
         Orden
       </label>
-      <select
+      <Select
         id="media-sort"
+        options={SORT_OPTIONS}
         value={query.sort}
-        onChange={(event) => {
-          const sort = event.target.value
+        onChange={(sort) => {
           if (isMediaSort(sort)) go({ sort })
         }}
-        className={selectClassName}
-      >
-        {MEDIA_SORTS.map((sort) => (
-          <option key={sort} value={sort}>
-            {SORT_LABELS[sort]}
-          </option>
-        ))}
-      </select>
+        className="w-52"
+      />
     </div>
   )
 }

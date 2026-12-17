@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
+import { chooseOption } from '../../../test/chooseOption'
 import type { ProjectSection } from '../domain/project'
 import { ProjectEditor, type EditorProject } from './ProjectEditor'
 import { ProjectsTable, type ProjectRow } from './ProjectsTable'
@@ -302,9 +303,9 @@ describe('project editor cards', () => {
 
     // Act
     await user.type(screen.getByLabelText('Cliente'), 'Tentaciones SAC')
-    await user.selectOptions(screen.getByLabelText('Categoría'), 'brand')
-    await user.selectOptions(screen.getByLabelText('Desde'), '2025')
-    await user.selectOptions(screen.getByLabelText('Hasta'), '2027')
+    await chooseOption(user, 'Categoría', 'Marca')
+    await chooseOption(user, 'Desde', '2025')
+    await chooseOption(user, 'Hasta', '2027')
     await user.type(screen.getByLabelText('Tipo de trabajo'), 'Tienda')
     await user.type(
       screen.getByLabelText('Sitio del cliente (opcional)'),

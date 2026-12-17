@@ -2,6 +2,7 @@ import type { FormState } from '@shared/ui'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { chooseOption } from '../../../test/chooseOption'
 import type { MediaAsset, MediaReference } from '../domain/media'
 import { MediaDetailPanel } from './MediaDetailPanel'
 import { MediaFilters } from './MediaFilters'
@@ -129,8 +130,9 @@ describe('MediaFilters', () => {
     )
 
     // Act
-    await userEvent.selectOptions(screen.getByLabelText('Usada en'), 'unused')
-    await userEvent.selectOptions(screen.getByLabelText('Orden'), 'name')
+    const user = userEvent.setup()
+    await chooseOption(user, 'Usada en', 'Sin usar')
+    await chooseOption(user, 'Orden', 'Nombre')
 
     // Assert
     expect(mocks.router.replace).toHaveBeenCalledWith(

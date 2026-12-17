@@ -192,9 +192,10 @@ describe('projects filters', () => {
     )
 
     // Act
-    fireEvent.change(screen.getByLabelText('Categoría'), {
-      target: { value: 'apps' },
+    fireEvent.click(screen.getByRole('combobox', { name: 'Categoría' }), {
+      detail: 1,
     })
+    fireEvent.click(screen.getByRole('option', { name: 'Apps' }))
     fireEvent.change(screen.getByLabelText('Buscar proyecto o cliente'), {
       target: { value: 'gourmet' },
     })
