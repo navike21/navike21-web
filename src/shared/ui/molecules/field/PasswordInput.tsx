@@ -2,7 +2,7 @@
 
 import { useState, type ComponentPropsWithRef } from 'react'
 
-import { EyeIcon, EyeOffIcon } from '../icon/icons'
+import { EyeIcon, EyeOffIcon } from '../../atoms/icon'
 import { inputClassName } from './Field'
 
 type PasswordInputProps = Omit<ComponentPropsWithRef<'input'>, 'type'>

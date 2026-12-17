@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { InfoIcon } from '../icon/icons'
+import { InfoIcon } from '../../atoms/icon'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'error'
 

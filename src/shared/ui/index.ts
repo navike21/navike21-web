@@ -1,15 +1,32 @@
-export { Alert } from './alert'
-export type { AlertTone } from './alert'
-export { Avatar, getInitials } from './avatar'
-export { Button, buttonStyles } from './button'
-export type { ButtonSize, ButtonVariant } from './button'
-export { describedBy, Field, inputClassName, PasswordInput } from './field'
-export * from './icon'
-export { Isotype, Logo } from './logo'
-export { StatusChip } from './status-chip'
-export type { StatusTone } from './status-chip'
-export { SubmitButton } from './submit-button'
-export { IDLE_FORM_STATE } from './formState'
-export type { FormState } from './formState'
-export { AdminNavLink, AdminNavPlaceholder } from './admin-shell'
-export { AccessHeader } from './AccessHeader'
+/*
+ * Component library, ordered by Atomic design:
+ * atoms → molecules → organisms → templates. A layer only imports from the
+ * layers before it, and nothing here imports from @modules.
+ * Modules and routes import from '@shared/ui' only.
+ */
+
+// Atoms
+export { Avatar, getInitials } from './atoms/avatar'
+export { Button, buttonStyles } from './atoms/button'
+export type { ButtonSize, ButtonVariant } from './atoms/button'
+export * from './atoms/icon'
+export { Isotype, Logo } from './atoms/logo'
+export { StatusChip } from './atoms/status-chip'
+export type { StatusTone } from './atoms/status-chip'
+
+// Molecules
+export { AccessHeader } from './molecules/access-header'
+export { AdminNavLink, AdminNavPlaceholder } from './molecules/admin-nav-link'
+export { Alert } from './molecules/alert'
+export type { AlertTone } from './molecules/alert'
+export {
+  describedBy,
+  Field,
+  inputClassName,
+  PasswordInput,
+} from './molecules/field'
+export { SubmitButton } from './molecules/submit-button'
+
+// Helpers
+export { cx, IDLE_FORM_STATE } from './lib'
+export type { FormState } from './lib'
