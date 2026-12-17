@@ -71,9 +71,12 @@ describe('user row actions', () => {
     render(<InviteUserForm />)
 
     // Act
-    const role = screen.getByLabelText('Rol')
+    const role = screen.getByRole('combobox', { name: 'Rol' })
 
     // Assert
-    expect(role).toHaveValue('editor')
+    expect(role).toHaveTextContent('Editor')
+    expect(
+      role.closest('form')?.querySelector('input[name="role"]'),
+    ).toHaveValue('editor')
   })
 })

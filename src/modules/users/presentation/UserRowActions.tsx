@@ -1,8 +1,8 @@
 'use client'
 
 import type { User } from '@modules/auth'
-import { IDLE_FORM_STATE, SubmitButton } from '@shared/ui'
-import { useActionState } from 'react'
+import { IDLE_FORM_STATE, Select, SubmitButton } from '@shared/ui'
+import { useActionState, useRef } from 'react'
 
 import {
   changeUserRoleAction,
@@ -17,8 +17,10 @@ type UserRowActionsProps = {
   readonly isCurrentUser: boolean
 }
 
-const selectClassName =
-  'h-9 rounded-full border border-line-base bg-transparent px-3 text-admin-body text-content-primary disabled:opacity-50'
+const ROLE_OPTIONS = Object.entries(ROLE_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}))
 
 export const UserRoleSelect = ({
   user,
@@ -28,27 +30,23 @@ export const UserRoleSelect = ({
     changeUserRoleAction,
     IDLE_FORM_STATE,
   )
+  const formRef = useRef<HTMLFormElement>(null)
 
   return (
-    <form action={formAction} className="flex flex-col gap-1">
+    <form ref={formRef} action={formAction} className="flex flex-col gap-1">
       <input type="hidden" name="userId" value={user.id} />
       <label className="sr-only" htmlFor={`role-${user.id}`}>
         Rol de {user.name}
       </label>
-      <select
+      <Select
         id={`role-${user.id}`}
         name="role"
+        options={ROLE_OPTIONS}
         defaultValue={user.role}
         disabled={isCurrentUser}
-        onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        className={selectClassName}
-      >
-        {Object.entries(ROLE_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
+        onChange={() => formRef.current?.requestSubmit()}
+        className="w-44"
+      />
       {state.status === 'error' ? (
         <p role="alert" className="text-admin-small text-status-error">
           {state.message}

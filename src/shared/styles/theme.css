@@ -25,6 +25,7 @@
   --color-surface-app: var(--color-night-950);
   --color-surface-panel: var(--color-night-900);
   --color-surface-field: var(--color-night-800);
+  --color-surface-field-hover: #212b4c;
   --color-surface-elevated: var(--color-night-700);
   --color-surface-selection: rgb(23 202 221 / 0.1);
   --color-surface-overlay: rgb(5 8 20 / 0.72);

@@ -4,19 +4,16 @@ import type { MediaChoice } from '@modules/media/client'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  describedBy,
   Field,
   IconButton,
-  inputClassName,
   PlusIcon,
+  Select,
   TrashIcon,
 } from '@shared/ui'
 import Image from 'next/image'
 
-import {
-  PROJECT_CATEGORIES,
-  PROJECT_LIMITS as LIMITS,
-  type ProjectCategory,
-} from '../domain/project'
+import { PROJECT_CATEGORIES, PROJECT_LIMITS as LIMITS } from '../domain/project'
 import { CardHeader, cardClassName, TextField } from './editorFields'
 import { moveItem, type EditorContent } from './editorState'
 import { CATEGORY_LABELS } from './projectLabels'
@@ -62,43 +59,31 @@ const YearSelect = ({
   readonly onChange: (year: number | null) => void
 }) => (
   <Field id={id} label={label} error={error}>
-    <select
+    <Select
       id={id}
-      value={value ?? ''}
-      onChange={(event) =>
-        onChange(event.target.value === '' ? null : Number(event.target.value))
-      }
-      className={inputClassName}
-    >
-      {allowEmpty ? <option value="">Un solo año</option> : null}
-      {years.map((year) => (
-        <option key={year} value={year}>
-          {year}
-        </option>
-      ))}
-    </select>
+      options={[
+        ...(allowEmpty ? [{ value: '', label: 'Un solo año' }] : []),
+        ...years.map((year) => ({ value: String(year), label: String(year) })),
+      ]}
+      value={value === null ? '' : String(value)}
+      onChange={(year) => onChange(year === '' ? null : Number(year))}
+      invalid={Boolean(error)}
+      aria-describedby={describedBy(id, error)}
+    />
   </Field>
 )
 
 const CategorySelect = ({ content, update }: CardProps) => (
   <Field id="project-category" label="Categoría">
-    <select
+    <Select
       id="project-category"
+      options={PROJECT_CATEGORIES.map((category) => ({
+        value: category,
+        label: CATEGORY_LABELS[category],
+      }))}
       value={content.category}
-      onChange={(event) => {
-        const category = PROJECT_CATEGORIES.find(
-          (key): key is ProjectCategory => key === event.target.value,
-        )
-        if (category) update({ category })
-      }}
-      className={inputClassName}
-    >
-      {PROJECT_CATEGORIES.map((category) => (
-        <option key={category} value={category}>
-          {CATEGORY_LABELS[category]}
-        </option>
-      ))}
-    </select>
+      onChange={(category) => update({ category })}
+    />
   </Field>
 )
 

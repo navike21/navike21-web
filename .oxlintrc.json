@@ -73,6 +73,17 @@
       {
         "allow": ["**/*.css", "server-only", "@testing-library/jest-dom/vitest"]
       }
+    ],
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "select",
+            "message": "Use Select from '@shared/ui': the native list cannot be styled."
+          }
+        ]
+      }
     ]
   },
   "overrides": [

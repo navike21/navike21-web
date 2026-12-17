@@ -21,4 +21,4 @@ Componentes compartidos de navike21, ordenados con Atomic design. Los diseños v
 5. Hover y foco se dibujan dentro del control. Nada de sombras ni anillos por fuera, porque se cortan en tablas y modales.
 6. Los tokens están en `src/shared/styles/theme.css` y llevan el mismo nombre en las variables de Figma.
 
-Oxlint vigila las reglas 1, 2 y el orden de las capas (`.oxlintrc.json`).
+Oxlint vigila las reglas 1, 2, el orden de las capas y prohíbe el `<select>` nativo (`.oxlintrc.json`). Para botones, usa `Button` o `IconButton`; los únicos `<button>` escritos a mano son tarjetas o el interruptor, hasta que exista su átomo.
