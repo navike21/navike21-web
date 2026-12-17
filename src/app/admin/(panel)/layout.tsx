@@ -8,6 +8,7 @@ import {
   FileTextIcon,
   FolderIcon,
   GridIcon,
+  IconButton,
   ImageIcon,
   InboxIcon,
   LogOutIcon,
@@ -98,13 +99,9 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             </p>
           </Link>
           <form action={signOutAction}>
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              className="flex size-9 items-center justify-center rounded-control text-content-secondary hover:text-content-primary"
-            >
+            <IconButton type="submit" label="Cerrar sesión" size="lg">
               <LogOutIcon />
-            </button>
+            </IconButton>
           </form>
         </div>
       </aside>

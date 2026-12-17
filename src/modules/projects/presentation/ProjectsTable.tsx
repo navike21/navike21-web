@@ -5,6 +5,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   GripIcon,
+  IconButton,
   StarIcon,
   StatusChip,
 } from '@shared/ui'
@@ -52,9 +53,6 @@ const move = (
 const editHref = (id: string): Route<`/admin/proyectos/${string}`> =>
   `/admin/proyectos/${id}`
 
-const reorderButton =
-  'flex size-7 items-center justify-center rounded-control hover:text-content-primary disabled:opacity-30'
-
 const OrderControls = ({
   title,
   isFirst,
@@ -68,24 +66,22 @@ const OrderControls = ({
 }) => (
   <div className="flex items-center gap-1 text-content-tertiary">
     <GripIcon aria-hidden="true" className="cursor-grab" />
-    <button
-      type="button"
-      aria-label={`Subir ${title}`}
+    <IconButton
+      size="sm"
+      label={`Subir ${title}`}
       disabled={isFirst}
       onClick={() => onMove(-1)}
-      className={reorderButton}
     >
       <ArrowUpIcon width={14} height={14} />
-    </button>
-    <button
-      type="button"
-      aria-label={`Bajar ${title}`}
+    </IconButton>
+    <IconButton
+      size="sm"
+      label={`Bajar ${title}`}
       disabled={isLast}
       onClick={() => onMove(1)}
-      className={reorderButton}
     >
       <ArrowDownIcon width={14} height={14} />
-    </button>
+    </IconButton>
   </div>
 )
 
@@ -119,22 +115,20 @@ const FeaturedStar = ({ row }: { readonly row: ProjectRow }) => (
   <form action={setFeaturedAction}>
     <input type="hidden" name="id" value={row.id} />
     <input type="hidden" name="featured" value={String(!row.featured)} />
-    <button
+    <IconButton
       type="submit"
+      label={`Destacar ${row.title} en Inicio`}
       aria-pressed={row.featured}
-      aria-label={`Destacar ${row.title} en Inicio`}
       disabled={!row.isPublished}
       title={
         row.isPublished ? undefined : 'Publica el proyecto para destacarlo'
       }
-      className={`flex size-8 items-center justify-center rounded-control disabled:opacity-30 ${
-        row.featured
-          ? 'text-status-warning'
-          : 'text-content-tertiary hover:text-content-primary'
-      }`}
     >
-      <StarIcon fill={row.featured ? 'currentColor' : 'none'} />
-    </button>
+      <StarIcon
+        fill={row.featured ? 'currentColor' : 'none'}
+        className={row.featured ? 'text-status-warning' : undefined}
+      />
+    </IconButton>
   </form>
 )
 

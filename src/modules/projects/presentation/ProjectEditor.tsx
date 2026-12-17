@@ -169,7 +169,9 @@ const SideActions = ({ project }: { readonly project: EditorProject }) => {
             biblioteca.
           </p>
           <div className="flex gap-2">
-            <SubmitButton pendingLabel="Borrando…">Sí, borrar</SubmitButton>
+            <SubmitButton variant="danger" pendingLabel="Borrando…">
+              Sí, borrar
+            </SubmitButton>
             <Button
               type="button"
               variant="ghost"
@@ -180,14 +182,15 @@ const SideActions = ({ project }: { readonly project: EditorProject }) => {
           </div>
         </form>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="danger"
+          size="sm"
+          icon={<TrashIcon width={16} height={16} />}
           onClick={() => setIsConfirmingDelete(true)}
-          className="inline-flex h-9 w-fit items-center gap-2 rounded-full bg-status-error-soft px-4 text-admin-small font-semibold text-status-error"
+          className="w-fit"
         >
-          <TrashIcon width={16} height={16} />
           Borrar proyecto
-        </button>
+        </Button>
       )}
       {problem ? <Alert tone="error">{problem}</Alert> : null}
     </div>

@@ -24,4 +24,28 @@ describe('buttonStyles', () => {
     expect(classes).toContain('text-content-secondary')
     expect(classes).toContain('h-14')
   })
+
+  it('returns the danger small classes when requested', () => {
+    // Arrange
+    const options = { variant: 'danger', size: 'sm' } as const
+
+    // Act
+    const classes = buttonStyles(options)
+
+    // Assert
+    expect(classes).toContain('bg-status-error-soft')
+    expect(classes).toContain('h-9')
+  })
+
+  it('draws the keyboard focus inside the button', () => {
+    // Arrange
+    const options = { variant: 'secondary' } as const
+
+    // Act
+    const classes = buttonStyles(options)
+
+    // Assert
+    expect(classes).toContain('focus-visible:-outline-offset-2')
+    expect(classes).not.toMatch(/(^|\s)shadow-/)
+  })
 })
