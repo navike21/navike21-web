@@ -5,7 +5,7 @@
  * operating system, so this follows the W3C select-only combobox pattern
  * instead: ARIA roles on a button and divs, keyboard handled on the trigger.
  */
-/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events */
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
 
 import {
   type KeyboardEvent,
@@ -46,6 +46,8 @@ type SelectProps<Value extends string> = {
 }
 
 const optionId = (id: string, index: number) => `${id}-option-${index}`
+
+const isChooseKey = (key: string): boolean => key === 'Enter' || key === ' '
 
 const useCloseOnOutsidePress = (
   refs: readonly RefObject<HTMLElement | null>[],
@@ -117,6 +119,12 @@ const SelectList = <Value extends string>({
             if (!option.disabled) onActive(index)
           }}
           onClick={() => onChoose(index)}
+          onKeyDown={(event) => {
+            if (isChooseKey(event.key)) {
+              event.preventDefault()
+              onChoose(index)
+            }
+          }}
           className={optionClassName}
         >
           <span className="min-w-0 flex-1 truncate">{option.label}</span>

@@ -262,4 +262,21 @@ describe('Select', () => {
       'category-option-3',
     )
   })
+
+  it('picks an option focused directly with Enter or Space', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    const { trigger, onChange } = renderSelect()
+    await user.click(trigger)
+    const option = screen.getByRole('option', { name: 'Tienda en línea' })
+
+    // Act
+    fireEvent.keyDown(option, { key: 'Tab' })
+    const stillOpen = trigger.getAttribute('aria-expanded')
+    fireEvent.keyDown(option, { key: ' ' })
+
+    // Assert
+    expect(stillOpen).toBe('true')
+    expect(onChange).toHaveBeenCalledWith('shop')
+  })
 })
