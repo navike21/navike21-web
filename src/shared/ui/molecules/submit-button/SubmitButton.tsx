@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { useFormStatus } from 'react-dom'
 
-import { Button, type ButtonSize, type ButtonVariant } from '../button'
+import { Button, type ButtonSize, type ButtonVariant } from '../../atoms/button'
 
 type SubmitButtonProps = {
   readonly children: ReactNode
