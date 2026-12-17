@@ -5,6 +5,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   Field,
+  IconButton,
   inputClassName,
   PlusIcon,
   TrashIcon,
@@ -202,9 +203,6 @@ export const GeneralCard = (props: GeneralCardProps) => {
   )
 }
 
-const galleryButton =
-  'flex size-8 items-center justify-center rounded-control bg-surface-overlay text-content-primary disabled:opacity-30'
-
 const GalleryItem = ({
   choice,
   index,
@@ -228,32 +226,29 @@ const GalleryItem = ({
       <span className="block aspect-[3/2] w-full rounded-image bg-surface-field" />
     )}
     <div className="absolute top-2 right-2 flex gap-1">
-      <button
-        type="button"
-        aria-label="Mover antes"
+      <IconButton
+        variant="overlay"
+        label="Mover antes"
         disabled={index === 0}
-        className={galleryButton}
         onClick={() => onMove(index - 1)}
       >
         <ArrowUpIcon width={14} height={14} />
-      </button>
-      <button
-        type="button"
-        aria-label="Mover después"
+      </IconButton>
+      <IconButton
+        variant="overlay"
+        label="Mover después"
         disabled={index === total - 1}
-        className={galleryButton}
         onClick={() => onMove(index + 1)}
       >
         <ArrowDownIcon width={14} height={14} />
-      </button>
-      <button
-        type="button"
-        aria-label="Quitar de la galería"
-        className={galleryButton}
+      </IconButton>
+      <IconButton
+        variant="overlay"
+        label="Quitar de la galería"
         onClick={onRemove}
       >
         <TrashIcon width={14} height={14} />
-      </button>
+      </IconButton>
     </div>
   </li>
 )

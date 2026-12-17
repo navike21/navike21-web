@@ -5,6 +5,7 @@ import {
   Button,
   CheckIcon,
   CloseIcon,
+  IconButton,
   inputClassName,
   SearchIcon,
   UploadIcon,
@@ -102,14 +103,9 @@ export const MediaPicker = ({
           >
             {title}
           </h2>
-          <button
-            type="button"
-            aria-label="Cerrar"
-            onClick={() => dialogRef.current?.close()}
-            className="flex size-8 items-center justify-center rounded-control text-content-secondary hover:text-content-primary"
-          >
+          <IconButton label="Cerrar" onClick={() => dialogRef.current?.close()}>
             <CloseIcon />
-          </button>
+          </IconButton>
         </header>
         <div className="flex flex-wrap items-center gap-3 px-6 py-4">
           <div className="relative min-w-60 flex-1">

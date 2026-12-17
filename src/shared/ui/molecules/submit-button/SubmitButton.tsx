@@ -10,28 +10,19 @@ type SubmitButtonProps = {
   readonly pendingLabel: string
   readonly variant?: ButtonVariant
   readonly size?: ButtonSize
+  readonly icon?: ReactNode
   readonly className?: string
 }
 
-export const SubmitButton = ({
-  children,
-  pendingLabel,
-  variant,
-  size,
-  className,
-}: SubmitButtonProps) => {
+export const SubmitButton = ({ pendingLabel, ...props }: SubmitButtonProps) => {
   const { pending } = useFormStatus()
 
   return (
     <Button
       type="submit"
-      disabled={pending}
-      aria-busy={pending}
-      {...(variant ? { variant } : {})}
-      {...(size ? { size } : {})}
-      {...(className ? { className } : {})}
-    >
-      {pending ? pendingLabel : children}
-    </Button>
+      loading={pending}
+      loadingLabel={pendingLabel}
+      {...props}
+    />
   )
 }
