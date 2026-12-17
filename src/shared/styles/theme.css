@@ -1,0 +1,129 @@
+/*
+ * Design tokens from Figma:
+ * - "navike21 · Web" → 05 · Diseño final → Sistema visual final
+ * - "navike21 · Gestor de contenido" → local variables (Admin collection)
+ */
+@theme {
+  /* Primitives */
+  --color-night-950: #0b1020;
+  --color-night-900: #121a33;
+  --color-night-800: #1b2340;
+  --color-night-700: #252e52;
+  --color-gray-50: #f5f7fa;
+  --color-gray-600: #5c636e;
+  --color-charcoal-900: #1e2327;
+  --color-cyan-300: #4ae1ff;
+  --color-cyan-500: #17cadd;
+  --color-cyan-700: #007786;
+  --color-indigo-700: #3929b3;
+  --color-violet-300: #8573ff;
+  --color-green-400: #3dd68c;
+  --color-amber-400: #f5c24b;
+  --color-red-400: #f2647a;
+
+  /* Surfaces */
+  --color-surface-app: var(--color-night-950);
+  --color-surface-panel: var(--color-night-900);
+  --color-surface-field: var(--color-night-800);
+  --color-surface-elevated: var(--color-night-700);
+  --color-surface-selection: rgb(23 202 221 / 0.1);
+  --color-surface-overlay: rgb(5 8 20 / 0.72);
+  --color-surface-light: var(--color-gray-50);
+
+  /* Content */
+  --color-content-primary: #ffffff;
+  --color-content-secondary: rgb(255 255 255 / 0.72);
+  --color-content-tertiary: rgb(255 255 255 / 0.6);
+  --color-content-accent: var(--color-cyan-300);
+  --color-content-on-light: var(--color-charcoal-900);
+
+  /* Lines */
+  --color-line-subtle: rgb(255 255 255 / 0.08);
+  --color-line-base: rgb(255 255 255 / 0.12);
+  --color-line-strong: rgb(255 255 255 / 0.24);
+  --color-line-focus: var(--color-cyan-500);
+
+  /* Status */
+  --color-status-success: var(--color-green-400);
+  --color-status-success-soft: rgb(61 214 140 / 0.14);
+  --color-status-warning: var(--color-amber-400);
+  --color-status-warning-soft: rgb(245 194 75 / 0.14);
+  --color-status-error: var(--color-red-400);
+  --color-status-error-soft: rgb(242 100 122 / 0.14);
+  --color-status-info: var(--color-cyan-300);
+  --color-status-info-soft: rgb(74 225 255 / 0.12);
+
+  /* Fonts (CSS variables set by next/font in the root layout) */
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-fira-code), ui-monospace, monospace;
+
+  /* Type scale: website */
+  --text-display: 128px;
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -4px;
+  --text-h1: 72px;
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -2px;
+  --text-h2: 48px;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -1px;
+  --text-h3: 28px;
+  --text-h3--line-height: 1.25;
+  --text-h4: 22px;
+  --text-h4--line-height: 1.3;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.55;
+  --text-body: 16px;
+  --text-body--line-height: 1.55;
+  --text-note: 14px;
+  --text-note--line-height: 1.5;
+  --text-label: 14px;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.5px;
+
+  /* Type scale: content manager */
+  --text-admin-stat: 40px;
+  --text-admin-stat--line-height: 1.1;
+  --text-admin-stat--letter-spacing: -1.5px;
+  --text-admin-title: 36px;
+  --text-admin-title--line-height: 1.15;
+  --text-admin-title--letter-spacing: -1.5px;
+  --text-admin-section: 18px;
+  --text-admin-section--line-height: 1.3;
+  --text-admin-section--letter-spacing: -0.5px;
+  --text-admin-body: 14px;
+  --text-admin-body--line-height: 1.5;
+  --text-admin-small: 13px;
+  --text-admin-small--line-height: 1.45;
+  --text-admin-label: 11px;
+  --text-admin-label--line-height: 1.4;
+  --text-admin-label--letter-spacing: 0.08em;
+
+  /* Radii: fields 12 · images 16 · cards 24 · buttons full */
+  --radius-control: 8px;
+  --radius-field: 12px;
+  --radius-image: 16px;
+  --radius-card: 24px;
+
+  /* Effects */
+  --shadow-soft: 0 16px 40px rgb(5 8 20 / 0.35);
+  --shadow-modal: 0 32px 80px rgb(5 8 20 / 0.6);
+  --shadow-glow: 0 0 48px rgb(23 202 221 / 0.35);
+  --blur-glass: 24px;
+}
+
+/* Brand gradients — used only where they guide the eye */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(90deg, #17cadd, #3929b3);
+}
+
+@utility bg-gradient-button {
+  background-image: linear-gradient(90deg, #007786, #3929b3);
+}
+
+@utility text-gradient-luminous {
+  background-image: linear-gradient(90deg, #4ae1ff, #8573ff);
+  background-clip: text;
+  color: transparent;
+}

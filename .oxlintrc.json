@@ -1,0 +1,117 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "jsx-a11y",
+    "nextjs",
+    "import",
+    "promise",
+    "unicorn",
+    "oxc",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "no-console": "error",
+    "eqeqeq": ["error", "always"],
+    "prefer-const": "error",
+    "no-duplicate-imports": "error",
+    "complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "max-depth": ["error", 4],
+    "max-params": ["error", 4],
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "@modules/*/*",
+              "!@modules/*/schema",
+              "!@modules/*/client"
+            ],
+            "message": "Import a module only through its public index.ts (schema.ts for tables, client.ts in client components)."
+          }
+        ]
+      }
+    ],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css", "server-only", "@testing-library/jest-dom/vitest"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/modules/*/domain/**", "src/shared/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next",
+                "message": "Domain is framework-free."
+              },
+              {
+                "name": "react",
+                "message": "Domain is framework-free."
+              },
+              {
+                "name": "zod",
+                "message": "Validate in presentation."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "Persistence lives in infrastructure."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["next/*", "drizzle-orm/*", "@modules/*/*"],
+                "message": "Domain is framework-free and uses only module public APIs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "max-params": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [".next/**", "coverage/**", "next-env.d.ts"]
+}
