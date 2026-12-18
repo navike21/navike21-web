@@ -42,7 +42,10 @@ export const ContactSection = () => (
     aria-labelledby="contact-title"
     className="relative isolate scroll-mt-24 overflow-hidden bg-night-950 py-24 md:py-40"
   >
-    <Glow className="-top-40 -left-60 size-[720px]" color="violet" />
+    <Glow
+      className="top-1/2 -left-60 size-[720px] -translate-y-1/2"
+      color="violet"
+    />
     <Glow className="-right-40 -bottom-60 size-[640px]" />
     <div
       className={`${SITE_CONTAINER} grid items-center gap-16 lg:grid-cols-[1fr_600px] lg:gap-24`}
