@@ -9,6 +9,7 @@
 export { Avatar, getInitials } from './atoms/avatar'
 export { Button, buttonStyles } from './atoms/button'
 export type { ButtonSize, ButtonVariant } from './atoms/button'
+export { Checkbox } from './atoms/checkbox'
 export * from './atoms/icon'
 export { IconButton } from './atoms/icon-button'
 export type { IconButtonSize, IconButtonVariant } from './atoms/icon-button'
@@ -16,6 +17,7 @@ export { Isotype, Logo } from './atoms/logo'
 export { Spinner } from './atoms/spinner'
 export { StatusChip } from './atoms/status-chip'
 export type { StatusTone } from './atoms/status-chip'
+export { Switch } from './atoms/switch'
 
 // Molecules
 export { AccessHeader } from './molecules/access-header'
@@ -31,6 +33,14 @@ export {
 export { Select } from './molecules/select'
 export type { SelectOption } from './molecules/select'
 export { SubmitButton } from './molecules/submit-button'
+export { Tabs } from './molecules/tabs'
+export type { TabItem } from './molecules/tabs'
+
+// Organisms
+export { ConfirmDialog, Dialog } from './organisms/dialog'
+export type { DialogSize, DialogTone } from './organisms/dialog'
+export { clearToasts, dismissToast, toast, Toaster } from './organisms/toaster'
+export type { ToastTone } from './organisms/toaster'
 
 // Helpers
 export { cx, IDLE_FORM_STATE } from './lib'
