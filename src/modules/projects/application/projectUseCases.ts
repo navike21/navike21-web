@@ -2,16 +2,23 @@ import { err, ok, type Clock, type Result } from '@shared/domain'
 
 import {
   checkPublishable,
+  contentOf,
   hasUnpublishedChanges,
   mediaUsesOf,
   projectStatus,
+  publishedOf,
   slugify,
+  type PublishedProject,
   type Project,
   type ProjectContent,
   type ProjectStatus,
 } from '../domain/project'
 import type { ProjectError } from '../domain/projectErrors'
-import type { ProjectMedia, ProjectRepository } from '../domain/projectPorts'
+import type {
+  ImageReference,
+  ProjectMedia,
+  ProjectRepository,
+} from '../domain/projectPorts'
 
 export type ProjectDeps = {
   readonly projects: ProjectRepository
@@ -91,19 +98,29 @@ const PLACE_LABELS: Record<string, string> = {
   galería: 'galería',
 }
 
+/**
+ * Records every image the draft or the live snapshot shows, so an image the
+ * public site still uses cannot be deleted from the library.
+ */
 const syncImages = async (
   deps: ProjectDeps,
   id: string,
-  content: ProjectContent,
+  versions: readonly (ProjectContent | null)[],
 ): Promise<void> => {
-  await deps.media.syncReferences(
-    id,
-    mediaUsesOf(content).map(({ mediaId, place }) => ({
-      mediaId,
-      label: `${content.title} · ${PLACE_LABELS[place] ?? place}`,
-      href: adminHref(id),
-    })),
-  )
+  const references = new Map<string, ImageReference>()
+  for (const content of versions) {
+    if (!content) continue
+    for (const { mediaId, place } of mediaUsesOf(content)) {
+      const key = `${mediaId}:${place}`
+      if (references.has(key)) continue
+      references.set(key, {
+        mediaId,
+        label: `${content.title} · ${PLACE_LABELS[place] ?? place}`,
+        href: adminHref(id),
+      })
+    }
+  }
+  await deps.media.syncReferences(id, [...references.values()])
 }
 
 export type SaveProjectInput = {
@@ -144,7 +161,10 @@ export const saveProject = async (
 
   const content = input.content
   await deps.projects.saveContent(project.id, content)
-  await syncImages(deps, project.id, content)
+  await syncImages(deps, project.id, [
+    content,
+    input.publish ? null : project.published,
+  ])
   if (input.publish) {
     await deps.projects.publish(
       project.id,
@@ -164,6 +184,7 @@ export const unpublishProject = async (
   const project = await deps.projects.findById(id)
   if (!project) return err({ code: 'PROJECT_NOT_FOUND' })
   await deps.projects.unpublish(project.id)
+  await syncImages(deps, project.id, [contentOf(project)])
   return ok(undefined)
 }
 
@@ -202,4 +223,37 @@ export const deleteProject = async (
   await deps.media.syncReferences(project.id, [])
   await deps.projects.delete(project.id)
   return ok(undefined)
+}
+
+/** Published projects in the order chosen in the admin. */
+export const listPublishedProjects = async (
+  deps: Pick<ProjectDeps, 'projects'>,
+): Promise<readonly PublishedProject[]> =>
+  (await deps.projects.list()).flatMap((project) => {
+    const published = publishedOf(project)
+    return published ? [published] : []
+  })
+
+export type PublishedCase = {
+  readonly project: PublishedProject
+  /** Place in the public list, from 1. */
+  readonly number: number
+  /** The case shown after this one; the first wraps around after the last. */
+  readonly next: PublishedProject | null
+}
+
+export const getPublishedCase = async (
+  deps: Pick<ProjectDeps, 'projects'>,
+  slug: string,
+): Promise<PublishedCase | null> => {
+  const projects = await listPublishedProjects(deps)
+  const index = projects.findIndex((item) => item.content.slug === slug)
+  const project = projects[index]
+  if (!project) return null
+  const next = projects[(index + 1) % projects.length]
+  return {
+    project,
+    number: index + 1,
+    next: next && next.id !== project.id ? next : null,
+  }
 }

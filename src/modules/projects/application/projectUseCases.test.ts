@@ -3,7 +3,9 @@ import type { ProjectMedia, ProjectRepository } from '../domain/projectPorts'
 import {
   createDraftProject,
   deleteProject,
+  getPublishedCase,
   listProjects,
+  listPublishedProjects,
   reorderProjects,
   saveProject,
   setProjectFeatured,
@@ -282,7 +284,7 @@ describe('project use cases', () => {
 
   it('moves a project back to draft and marks it as featured', async () => {
     // Arrange
-    const { deps, projects } = createDeps()
+    const { deps, projects, media } = createDeps()
 
     // Act
     await unpublishProject(deps, 'project-1')
@@ -291,6 +293,30 @@ describe('project use cases', () => {
     // Assert
     expect(projects.unpublish).toHaveBeenCalledWith('project-1')
     expect(projects.setFeatured).toHaveBeenCalledWith('project-1', true)
+    expect(media.syncReferences).toHaveBeenCalledWith(
+      'project-1',
+      expect.arrayContaining([expect.objectContaining({ mediaId: 'cover-1' })]),
+    )
+  })
+
+  it('keeps the live images in use while a draft replaces them', async () => {
+    // Arrange
+    const { deps, media } = createDeps({
+      stored: [buildProject({ published: CONTENT })],
+      existingMedia: ['cover-2', 'gallery-1'],
+    })
+    const draft = { ...CONTENT, coverMediaId: 'cover-2' }
+
+    // Act
+    await saveProject(deps, { id: 'project-1', content: draft, publish: false })
+
+    // Assert
+    const references = media.syncReferences.mock.calls[0]?.[1] ?? []
+    expect(references.map((reference) => reference.mediaId)).toEqual([
+      'cover-2',
+      'gallery-1',
+      'cover-1',
+    ])
   })
 
   it('saves a new order that names every project once', async () => {
@@ -334,5 +360,74 @@ describe('project use cases', () => {
     expect(result.ok).toBe(true)
     expect(media.syncReferences).toHaveBeenCalledWith('project-1', [])
     expect(projects.delete).toHaveBeenCalledWith('project-1')
+  })
+})
+
+const live = (id: string, slug: string): Project =>
+  buildProject({ id, slug, published: { ...CONTENT, slug } })
+
+describe('published project use cases', () => {
+  it('lists only published projects with their live content', async () => {
+    // Arrange
+    const { deps } = createDeps({
+      stored: [
+        buildProject({
+          id: 'project-1',
+          title: 'Borrador nuevo',
+          published: CONTENT,
+        }),
+        buildProject({ id: 'project-2' }),
+      ],
+    })
+
+    // Act
+    const result = await listPublishedProjects(deps)
+
+    // Assert
+    expect(result).toEqual([
+      {
+        id: 'project-1',
+        featured: false,
+        publishedAt: null,
+        content: CONTENT,
+      },
+    ])
+  })
+
+  it('finds a case by its address with its number and the next case', async () => {
+    // Arrange
+    const { deps } = createDeps({
+      stored: [live('project-1', 'uno'), live('project-2', 'dos')],
+    })
+
+    // Act
+    const second = await getPublishedCase(deps, 'dos')
+
+    // Assert
+    expect(second?.number).toBe(2)
+    expect(second?.project.id).toBe('project-2')
+    expect(second?.next?.id).toBe('project-1')
+  })
+
+  it('has no next case when only one project is published', async () => {
+    // Arrange
+    const { deps } = createDeps({ stored: [live('project-1', 'uno')] })
+
+    // Act
+    const only = await getPublishedCase(deps, 'uno')
+
+    // Assert
+    expect(only?.next).toBeNull()
+  })
+
+  it('does not find a draft or an unknown address', async () => {
+    // Arrange
+    const { deps } = createDeps()
+
+    // Act
+    const result = await getPublishedCase(deps, 'tentaciones-gourmet')
+
+    // Assert
+    expect(result).toBeNull()
   })
 })
