@@ -1,12 +1,6 @@
 'use client'
 
-import {
-  type ReactNode,
-  type SyntheticEvent,
-  useEffect,
-  useId,
-  useRef,
-} from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 import { AlertTriangleIcon, CloseIcon } from '../../atoms/icon'
 import { IconButton } from '../../atoms/icon-button'
@@ -17,7 +11,7 @@ export type DialogTone = 'default' | 'danger'
 
 type DialogProps = {
   readonly open: boolean
-  /** Runs on Esc, the close button, a click on the backdrop or close(). */
+  /** Runs on Esc, the close button or a click on the backdrop. */
   readonly onClose: () => void
   readonly title: ReactNode
   readonly children?: ReactNode
@@ -67,11 +61,6 @@ const Body = ({
   </>
 )
 
-// A click that lands on the <dialog> itself hit the backdrop, not the panel.
-const closeOnBackdrop = (event: SyntheticEvent<HTMLDialogElement>) => {
-  if (event.target === event.currentTarget) event.currentTarget.close()
-}
-
 export const Dialog = ({
   open,
   onClose,
@@ -100,13 +89,12 @@ export const Dialog = ({
   }
 
   return (
-    // Esc already closes it from the keyboard; the click is a pointer shortcut.
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+    // closedby="any" lets the browser close it on a backdrop click as well.
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      closedby="any"
       onClose={handleClose}
-      onClick={closeOnBackdrop}
       className={cx(PANEL_CLASSES, SIZE_CLASSES[size])}
     >
       <header className="flex items-center gap-3 px-6 pt-5 pb-3">

@@ -59,7 +59,7 @@ const ToastItem = ({ item }: { readonly item: Toast }) => {
   const Icon = tone.icon
   return (
     <li
-      role={item.tone === 'error' ? 'alert' : 'status'}
+      data-tone={item.tone}
       className="group relative flex animate-toast-in items-start gap-3 overflow-hidden rounded-image border border-line-base bg-surface-elevated py-3.5 pr-3 pl-4 inset-shadow-[0_1px_0_rgb(255_255_255/0.06)] motion-reduce:animate-none"
     >
       <span
@@ -108,7 +108,11 @@ export const Toaster = () => {
       aria-label="Avisos"
       className="pointer-events-none fixed right-6 bottom-6 z-50 w-[min(380px,calc(100vw-48px))]"
     >
-      <ol className="pointer-events-auto flex flex-col gap-3">
+      {/* One polite live region reads each new toast once. */}
+      <ol
+        aria-live="polite"
+        className="pointer-events-auto flex flex-col gap-3"
+      >
         {toasts.map((item) => (
           <ToastItem key={item.id} item={item} />
         ))}

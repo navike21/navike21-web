@@ -60,21 +60,15 @@ describe('Dialog', () => {
     expect(screen.getByRole('dialog')).toHaveAttribute('open')
   })
 
-  it('closes when the backdrop is clicked but not the panel content', async () => {
+  it('lets the browser close it from the backdrop', () => {
     // Arrange
-    const user = userEvent.setup()
-    const onClose = vi.fn<() => void>()
-    render(<Harness onClose={onClose} />)
-    const dialog = screen.getByRole('dialog')
+    render(<Harness onClose={() => undefined} />)
 
     // Act
-    await user.click(screen.getByText('Contenido'))
-    const afterContent = onClose.mock.calls.length
-    await user.click(dialog)
+    const dialog = screen.getByRole('dialog')
 
     // Assert
-    expect(afterContent).toBe(0)
-    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(dialog).toHaveAttribute('closedby', 'any')
   })
 
   it('does not call onClose when the parent closes it', () => {

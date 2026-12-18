@@ -17,13 +17,14 @@ describe('Toaster', () => {
         description: 'La web se actualizará en unos segundos.',
       })
     })
-    const shown = screen.getByRole('status')
+    const shown = screen.getByRole('listitem')
     fireEvent.animationEnd(screen.getByTestId('toast-timer'))
 
     // Assert
     expect(shown).toHaveTextContent('Cambios guardados')
     expect(shown).toHaveTextContent('La web se actualizará en unos segundos.')
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(screen.getByRole('list')).toHaveAttribute('aria-live', 'polite')
   })
 
   it('keeps an error until it is closed by hand', async () => {
@@ -35,14 +36,14 @@ describe('Toaster', () => {
     })
 
     // Act
-    const shown = screen.getByRole('alert')
+    const shown = screen.getByRole('listitem')
     const timer = screen.queryByTestId('toast-timer')
     await user.click(screen.getByRole('button', { name: 'Cerrar aviso' }))
 
     // Assert
     expect(shown).toHaveTextContent('No se pudo guardar')
     expect(timer).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   })
 
   it('shows at most four toasts, newest last', () => {
@@ -59,7 +60,7 @@ describe('Toaster', () => {
     })
 
     // Assert
-    const items = screen.getAllByRole('status')
+    const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(4)
     expect(items[0]).toHaveTextContent('Dos')
     expect(items[3]).toHaveTextContent('Cinco')
@@ -77,7 +78,7 @@ describe('Toaster', () => {
     act(() => dismissToast(id))
 
     // Assert
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
     expect(getServerToasts()).toEqual([])
   })
 })
