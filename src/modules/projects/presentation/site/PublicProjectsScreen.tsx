@@ -69,7 +69,7 @@ export const PublicProjectsScreen = async ({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden pt-36 pb-16 md:pt-60 md:pb-25">
+      <section className="relative isolate overflow-x-clip pt-36 pb-16 md:pt-60 md:pb-25">
         <Glow color="violet" className="-top-60 -right-40 size-[900px]" />
         <Glow className="top-40 -left-80 size-[720px]" />
         <div className={`${SITE_CONTAINER} flex flex-col gap-14`}>

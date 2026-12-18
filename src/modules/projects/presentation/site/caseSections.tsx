@@ -39,7 +39,7 @@ const ChallengeBlock = ({
   readonly title: string
   readonly body: string
 }) => (
-  <section className="relative isolate overflow-hidden py-24 md:py-40">
+  <section className="relative isolate overflow-x-clip py-24 md:py-40">
     <Glow color="violet" className="-top-40 -right-60 size-[720px]" />
     <div className={`${CONTAINER} flex flex-col gap-8`}>
       <Eyebrow>El reto</Eyebrow>
