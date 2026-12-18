@@ -1,7 +1,9 @@
 import { formatPublishedDay, formatUpdatedAt } from './projectLabels'
 import {
   buildProjectsHref,
+  categoryFromParam,
   parseProjectSearchParams,
+  publicProjectsHref,
 } from './projectSearchParams'
 
 describe('project search params', () => {
@@ -66,5 +68,21 @@ describe('project labels', () => {
     expect(today).toMatch(/^Hoy, 9:12/)
     expect(earlier).toBe(formatPublishedDay(new Date('2026-12-02T14:12:00Z')))
     expect(earlier).toContain('2026')
+  })
+})
+
+describe('public category filter', () => {
+  it('reads the category from its Spanish name and builds its address', () => {
+    // Arrange
+    const param = ['marca']
+
+    // Act
+    const category = categoryFromParam(param)
+
+    // Assert
+    expect(category).toBe('brand')
+    expect(categoryFromParam('otra')).toBeNull()
+    expect(publicProjectsHref(category)).toBe('/proyectos?categoria=marca')
+    expect(publicProjectsHref(null)).toBe('/proyectos')
   })
 })
