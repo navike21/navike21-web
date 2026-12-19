@@ -135,15 +135,25 @@ export const hasUnpublishedChanges = (project: Project): boolean =>
   project.published !== null &&
   canonical(project.published) !== canonical(contentOf(project))
 
+/** Drops leading and trailing dashes without a backtracking regex. */
+const trimDashes = (value: string): string => {
+  let start = 0
+  let end = value.length
+  while (start < end && value[start] === '-') start += 1
+  while (end > start && value[end - 1] === '-') end -= 1
+  return value.slice(start, end)
+}
+
 export const slugify = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, PROJECT_LIMITS.slug)
-    .replace(/-+$/, '')
+  trimDashes(
+    trimDashes(
+      value
+        .normalize('NFD')
+        .replaceAll(/\p{Diacritic}/gu, '')
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]+/g, '-'),
+    ).slice(0, PROJECT_LIMITS.slug),
+  )
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
