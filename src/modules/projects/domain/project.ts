@@ -149,6 +149,24 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const projectPath = (slug: string): string => `/proyectos/${slug}`
 
+/** What the public site shows: the published snapshot, never the draft. */
+export type PublishedProject = {
+  readonly id: string
+  readonly featured: boolean
+  readonly publishedAt: Date | null
+  readonly content: ProjectContent
+}
+
+export const publishedOf = (project: Project): PublishedProject | null =>
+  project.published
+    ? {
+        id: project.id,
+        featured: project.featured,
+        publishedAt: project.publishedAt,
+        content: project.published,
+      }
+    : null
+
 export const formatYears = (content: ProjectContent): string =>
   content.yearTo && content.yearTo !== content.yearFrom
     ? `${content.yearFrom}–${content.yearTo}`

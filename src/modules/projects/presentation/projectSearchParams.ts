@@ -55,3 +55,13 @@ export const buildProjectsHref = (filters: ProjectFilters): Route => {
   const search = params.toString()
   return search === '' ? '/admin/proyectos' : `/admin/proyectos?${search}`
 }
+
+/** Category filter of the public list: /proyectos?categoria=marca. */
+export const categoryFromParam = (
+  value: string | string[] | undefined,
+): ProjectCategory | null =>
+  PROJECT_CATEGORIES.find((key) => CATEGORY_PARAM[key] === single(value)) ??
+  null
+
+export const publicProjectsHref = (category: ProjectCategory | null): Route =>
+  category ? `/proyectos?categoria=${CATEGORY_PARAM[category]}` : '/proyectos'
