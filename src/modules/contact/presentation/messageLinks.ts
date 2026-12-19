@@ -1,8 +1,4 @@
-import {
-  initialsOf,
-  whatsappNumberOf,
-  type ContactMessage,
-} from '../domain/message'
+import { whatsappNumberOf, type ContactMessage } from '../domain/message'
 
 const QUOTE_LENGTH = 280
 
@@ -36,5 +32,3 @@ export const replyByWhatsappHref = (message: ContactMessage): string | null => {
 
 export const contactLineOf = (message: ContactMessage): string =>
   [message.email, message.phone].filter(Boolean).join(' · ')
-
-export { initialsOf }

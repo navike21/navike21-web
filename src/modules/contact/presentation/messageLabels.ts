@@ -44,11 +44,16 @@ export const formatListDate = (date: Date, now: Date): string => {
   return day.format(date)
 }
 
+const dayLabel = (date: Date, now: Date): string => {
+  const days = daysBetween(date, now)
+  if (days <= 0) return 'Hoy'
+  if (days === 1) return 'Ayer'
+  return day.format(date)
+}
+
 /** "Hoy, 9:24", "Ayer, 18:02" or "2 dic 2026, 9:24". */
 export const formatReceivedAt = (date: Date, now: Date): string => {
-  const days = daysBetween(date, now)
-  const prefix = days <= 0 ? 'Hoy' : days === 1 ? 'Ayer' : day.format(date)
-  return `${prefix}, ${time.format(date)}`
+  return `${dayLabel(date, now)}, ${time.format(date)}`
 }
 
 /** Where the form was: "Formulario de Proyectos". */

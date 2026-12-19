@@ -48,14 +48,23 @@ export type NewContactMessage = Omit<
   'id' | 'status' | 'autoReplySent' | 'createdAt' | 'updatedAt'
 > & { readonly ipHash: string; readonly createdAt: Date }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/** One @, no spaces, and a dot inside the domain; checked without a regex. */
+const isEmail = (value: string): boolean => {
+  const parts = value.split('@')
+  if (parts.length !== 2 || /\s/.test(value)) return false
+  const [local = '', domain = ''] = parts
+  const dot = domain.indexOf('.')
+  return (
+    local !== '' && dot > 0 && dot < domain.length - 1 && !domain.endsWith('.')
+  )
+}
 const PHONE_DIGITS = { min: 7, max: 15 } as const
 
 /** Reads "maria@gmail.com" or "+51 987 654 321" into a contact point. */
 export const parseContactPoint = (value: string): ContactPoint | null => {
   const trimmed = value.trim()
   if (trimmed.includes('@')) {
-    return EMAIL_PATTERN.test(trimmed)
+    return isEmail(trimmed)
       ? { kind: 'email', email: trimmed.toLowerCase() }
       : null
   }

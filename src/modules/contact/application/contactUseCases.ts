@@ -95,7 +95,7 @@ export const openMessage = async (
   id: string,
 ): Promise<ContactMessage | null> => {
   const message = await deps.messages.findById(id)
-  if (!message || message.status !== 'new') return message
+  if (message?.status !== 'new') return message
   await deps.messages.setStatus(id, 'read')
   return { ...message, status: 'read' }
 }

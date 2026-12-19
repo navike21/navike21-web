@@ -8,12 +8,15 @@ import {
   SubmitButton,
 } from '@shared/ui'
 
-import { SERVICE_LABELS, type ContactMessage } from '../domain/message'
+import {
+  initialsOf,
+  SERVICE_LABELS,
+  type ContactMessage,
+} from '../domain/message'
 import { setMessageStatusAction } from './contactActions'
 import { formatReceivedAt, formatSourcePage } from './messageLabels'
 import {
   contactLineOf,
-  initialsOf,
   replyByEmailHref,
   replyByWhatsappHref,
 } from './messageLinks'
