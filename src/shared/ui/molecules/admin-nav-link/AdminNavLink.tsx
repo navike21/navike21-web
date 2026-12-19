@@ -9,6 +9,8 @@ type AdminNavLinkProps = {
   readonly href: Route
   readonly icon: ReactNode
   readonly label: string
+  /** Count shown at the end, like new messages; hidden at zero. */
+  readonly badge?: number
 }
 
 const baseClassName =
@@ -17,7 +19,12 @@ const baseClassName =
 export const isActivePath = (pathname: string, href: string): boolean =>
   href === '/admin' ? pathname === href : pathname.startsWith(href)
 
-export const AdminNavLink = ({ href, icon, label }: AdminNavLinkProps) => {
+export const AdminNavLink = ({
+  href,
+  icon,
+  label,
+  badge = 0,
+}: AdminNavLinkProps) => {
   const active = isActivePath(usePathname(), href)
 
   return (
@@ -28,6 +35,12 @@ export const AdminNavLink = ({ href, icon, label }: AdminNavLinkProps) => {
     >
       {icon}
       {label}
+      {badge > 0 ? (
+        <span className="ml-auto rounded-full bg-status-info-soft px-2 py-0.5 font-mono text-admin-label text-content-accent">
+          {badge}
+          <span className="sr-only"> nuevos</span>
+        </span>
+      ) : null}
     </Link>
   )
 }

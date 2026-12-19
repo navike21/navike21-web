@@ -1,11 +1,5 @@
-import {
-  ArrowRightIcon,
-  buttonStyles,
-  Eyebrow,
-  Glow,
-  MailIcon,
-  MessageIcon,
-} from '@shared/ui'
+import { Eyebrow, Glow } from '@shared/ui'
+import type { ReactNode } from 'react'
 
 import { mailtoUrl, SITE_CONTACT, whatsappUrl } from '../domain/siteInfo'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from './siteLayout'
@@ -32,11 +26,13 @@ const ContactLine = ({ label, value, href }: ContactLineProps) => (
   </div>
 )
 
-/**
- * Closing section of every public page. The short contact form arrives with
- * the messages inbox; until then people write by WhatsApp or email.
- */
-export const ContactSection = () => (
+/** Closing section of every public page: contact details and the form. */
+type ContactSectionProps = {
+  /** The contact form; it lives in the contact module. */
+  readonly children: ReactNode
+}
+
+export const ContactSection = ({ children }: ContactSectionProps) => (
   <section
     id={CONTACT_ANCHOR}
     aria-labelledby="contact-title"
@@ -82,25 +78,7 @@ export const ContactSection = () => (
             Te respondemos en horario de atención.
           </p>
         </div>
-        <div className="flex flex-col gap-3">
-          <a
-            href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonStyles({ size: 'lg' })}
-          >
-            <MessageIcon width={18} height={18} />
-            Escribir por WhatsApp
-            <ArrowRightIcon width={18} height={18} />
-          </a>
-          <a
-            href={mailtoUrl(SITE_CONTACT.email)}
-            className={buttonStyles({ variant: 'secondary', size: 'lg' })}
-          >
-            <MailIcon width={18} height={18} />
-            Enviar un correo
-          </a>
-        </div>
+        {children}
       </div>
     </div>
   </section>

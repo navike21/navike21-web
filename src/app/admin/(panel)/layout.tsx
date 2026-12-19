@@ -1,4 +1,5 @@
 import { canManageUsers, requireUser, signOutAction } from '@modules/auth'
+import { readNewMessagesCount } from '@modules/contact'
 import {
   AdminNavLink,
   AdminNavPlaceholder,
@@ -33,6 +34,7 @@ type PanelLayoutProps = {
 
 export default async function PanelLayout({ children }: PanelLayoutProps) {
   const user = await requireUser()
+  const newMessages = await readNewMessagesCount()
 
   return (
     <div className="grid min-h-dvh grid-cols-[264px_1fr]">
@@ -70,7 +72,12 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             label="Biblioteca"
           />
           <p className={groupTitleClassName}>Contactos</p>
-          <AdminNavPlaceholder icon={<InboxIcon />} label="Mensajes" />
+          <AdminNavLink
+            href="/admin/mensajes"
+            icon={<InboxIcon />}
+            label="Mensajes"
+            badge={newMessages}
+          />
           <AdminNavPlaceholder icon={<MailIcon />} label="Suscriptores" />
           <p className={groupTitleClassName}>Sistema</p>
           {canManageUsers(user.role) ? (
