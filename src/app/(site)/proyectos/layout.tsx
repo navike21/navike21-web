@@ -1,4 +1,11 @@
-import { ContactSection, SiteFooter, SiteHeader } from '@modules/site'
+import { ContactForm } from '@modules/contact/client'
+import {
+  ContactSection,
+  SiteFooter,
+  SiteHeader,
+  SITE_CONTACT,
+  whatsappUrl,
+} from '@modules/site'
 import type { ReactNode } from 'react'
 
 type SiteLayoutProps = {
@@ -11,7 +18,11 @@ export default function ProjectsLayout({ children }: SiteLayoutProps) {
       <SiteHeader />
       <main>
         {children}
-        <ContactSection />
+        <ContactSection>
+          <ContactForm
+            whatsappHref={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+          />
+        </ContactSection>
       </main>
       <SiteFooter />
     </>

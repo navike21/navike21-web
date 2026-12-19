@@ -48,18 +48,25 @@ describe('public site shell', () => {
     )
   })
 
-  it('offers WhatsApp and email in the contact section', () => {
+  it('shows the contact details next to the form it is given', () => {
     // Arrange
-    render(<ContactSection />)
+    render(
+      <ContactSection>
+        <form aria-label="Formulario de contacto" />
+      </ContactSection>,
+    )
 
     // Act
-    const whatsapp = screen.getByRole('link', { name: /Escribir por WhatsApp/ })
+    const whatsapp = screen.getByRole('link', { name: '+51 991 400 860' })
 
     // Assert
     expect(whatsapp).toHaveAttribute('href', 'https://wa.me/51991400860')
     expect(
       screen.getByRole('link', { name: 'contacto@navike21.com' }),
     ).toHaveAttribute('href', 'mailto:contacto@navike21.com')
+    expect(
+      screen.getByRole('form', { name: 'Formulario de contacto' }),
+    ).toBeInTheDocument()
     expect(document.getElementById('conversemos')).not.toBeNull()
   })
 
