@@ -16,6 +16,7 @@ import {
   MailIcon,
   QuoteIcon,
   SlidersIcon,
+  Toaster,
   UsersIcon,
 } from '@shared/ui'
 import Link from 'next/link'
@@ -106,6 +107,7 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
         </div>
       </aside>
       <main className="px-10 py-10">{children}</main>
+      <Toaster />
     </div>
   )
 }
