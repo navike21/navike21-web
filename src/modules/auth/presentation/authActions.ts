@@ -56,7 +56,8 @@ export const signInAction = async (
   })
   if (!result.ok) return errorState(result.error)
 
-  ;(await cookies()).set(
+  const cookieStore = await cookies()
+  cookieStore.set(
     SESSION_COOKIE_NAME,
     result.value.token,
     sessionCookieOptions(result.value.expiresAt),
@@ -66,8 +67,11 @@ export const signInAction = async (
 
 export const signOutAction = async (): Promise<void> => {
   const token = await readSessionToken()
-  if (token) await signOut(getAuthDeps(), token)
-  ;(await cookies()).delete(SESSION_COOKIE_NAME)
+  if (token) {
+    await signOut(getAuthDeps(), token)
+  }
+  const cookieStore = await cookies()
+  cookieStore.delete(SESSION_COOKIE_NAME)
   redirect(ADMIN_ROUTES.signIn)
 }
 
