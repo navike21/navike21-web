@@ -60,12 +60,10 @@ const uniqueSlug = async (
   exceptId: string,
 ): Promise<string> => {
   let candidate = base
-  for (
-    let suffix = 2;
-    await deps.projects.isSlugTaken(candidate, exceptId);
-    suffix++
-  ) {
+  let suffix = 2
+  while (await deps.projects.isSlugTaken(candidate, exceptId)) {
     candidate = `${base}-${suffix}`
+    suffix += 1
   }
   return candidate
 }

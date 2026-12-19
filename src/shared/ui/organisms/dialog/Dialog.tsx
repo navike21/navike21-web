@@ -79,6 +79,8 @@ export const Dialog = ({
     openRef.current = open
     const dialog = ref.current
     if (!dialog) return
+    // Lets the browser close it on a backdrop click as well, where supported.
+    dialog.setAttribute('closedby', 'any')
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
@@ -89,11 +91,9 @@ export const Dialog = ({
   }
 
   return (
-    // closedby="any" lets the browser close it on a backdrop click as well.
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      closedby="any"
       onClose={handleClose}
       className={cx(PANEL_CLASSES, SIZE_CLASSES[size])}
     >

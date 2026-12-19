@@ -50,9 +50,22 @@ export type IssuedSession = {
   readonly expiresAt: Date
 }
 
-/** Verified against unknown emails so every attempt costs the same time. */
-const DUMMY_PASSWORD_HASH =
-  'scrypt$16384$16$1$8tV6TUiz7-SN-gISO1Td_w$2SQK2rf_IZeTZ99TK9ovzR2AdjFfG7tOXkvTAT03Ixcb2YduFWkcxpvWQYIYL3DLS8H2Vw56wrKNic55ovbbmw'
+/*
+ * A hash of a random value, made once per hasher and checked against unknown
+ * or blocked emails, so every sign-in costs the same time. Built at runtime
+ * so no hash lives in the source code.
+ */
+const decoyHashes = new WeakMap<PasswordHasher, Promise<string>>()
+
+const decoyHash = (
+  deps: Pick<AuthDeps, 'hasher' | 'tokens'>,
+): Promise<string> => {
+  const known = decoyHashes.get(deps.hasher)
+  if (known) return known
+  const created = deps.hasher.hash(deps.tokens.generate())
+  decoyHashes.set(deps.hasher, created)
+  return created
+}
 
 const startSession = async (
   deps: Pick<AuthDeps, 'sessions' | 'tokens' | 'clock'>,
@@ -84,7 +97,7 @@ export const signIn = async (
   const canSignIn = credentials?.status === 'active'
   const passwordMatches = await deps.hasher.verify(
     input.password,
-    (canSignIn && credentials.passwordHash) || DUMMY_PASSWORD_HASH,
+    (canSignIn && credentials.passwordHash) || (await decoyHash(deps)),
   )
   const succeeded = Boolean(
     canSignIn && credentials.passwordHash && passwordMatches,

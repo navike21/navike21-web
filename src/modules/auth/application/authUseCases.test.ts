@@ -220,18 +220,23 @@ describe('auth use cases', () => {
     it('rejects an unknown email with the same error', async () => {
       // Arrange
       const { deps } = createDeps()
+      const verify = vi.spyOn(deps.hasher, 'verify')
 
       // Act
       const result = await signIn(deps, {
         ...signInInput,
         email: 'who@navike21.com',
       })
+      await signIn(deps, { ...signInInput, email: 'nadie@navike21.com' })
 
       // Assert
       expect(result).toEqual({
         ok: false,
         error: { code: 'INVALID_CREDENTIALS' },
       })
+      expect(verify).toHaveBeenCalledTimes(2)
+      expect(verify.mock.calls[0]?.[1]).toMatch(/^hash:/)
+      expect(verify.mock.calls[1]?.[1]).toBe(verify.mock.calls[0]?.[1])
     })
 
     it('rejects an inactive account even with the right password', async () => {
