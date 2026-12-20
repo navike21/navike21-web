@@ -60,6 +60,18 @@ describe('project domain', () => {
     expect(slug).toBe('cafe-diseno-ano-2026')
   })
 
+  it('keeps the web address short and without dashes at the ends', () => {
+    // Arrange
+    const title = `--${'a'.repeat(79)} b--`
+
+    // Act
+    const slug = slugify(title)
+
+    // Assert
+    expect(slug).toBe('a'.repeat(79))
+    expect(slugify('---')).toBe('')
+  })
+
   it('reads a project with no snapshot as a draft', () => {
     // Arrange
     const project = buildProject()

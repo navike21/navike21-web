@@ -1,6 +1,6 @@
 'use client'
 
-import { inputClassName, SearchIcon } from '@shared/ui'
+import { inputClassName, SearchIcon, Select } from '@shared/ui'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -9,6 +9,14 @@ import { CATEGORY_LABELS } from './projectLabels'
 import { buildProjectsHref, type ProjectFilters } from './projectSearchParams'
 
 const SEARCH_DELAY_MS = 300
+
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'Todas las categorías' },
+  ...PROJECT_CATEGORIES.map((category) => ({
+    value: category,
+    label: CATEGORY_LABELS[category],
+  })),
+]
 
 export const ProjectsFiltersBar = ({
   filters,
@@ -31,13 +39,12 @@ export const ProjectsFiltersBar = ({
       <label htmlFor="project-category" className="sr-only">
         Categoría
       </label>
-      <select
+      <Select
         id="project-category"
+        options={CATEGORY_OPTIONS}
         value={filters.category ?? ''}
-        onChange={(event) => {
-          const category = PROJECT_CATEGORIES.find(
-            (key) => key === event.target.value,
-          )
+        onChange={(value) => {
+          const category = PROJECT_CATEGORIES.find((key) => key === value)
           router.replace(
             buildProjectsHref({
               ...filters,
@@ -46,15 +53,8 @@ export const ProjectsFiltersBar = ({
             }),
           )
         }}
-        className={`${inputClassName} w-auto pr-10`}
-      >
-        <option value="">Todas las categorías</option>
-        {PROJECT_CATEGORIES.map((category) => (
-          <option key={category} value={category}>
-            {CATEGORY_LABELS[category]}
-          </option>
-        ))}
-      </select>
+        className="w-60"
+      />
       <div className="relative min-w-72">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-content-tertiary" />
         <label htmlFor="project-search" className="sr-only">

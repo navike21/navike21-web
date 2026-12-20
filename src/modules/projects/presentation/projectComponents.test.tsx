@@ -1,8 +1,9 @@
-import type { FormState } from '@shared/ui'
+import { clearToasts, Toaster, type FormState } from '@shared/ui'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
+import { chooseOption } from '../../../test/chooseOption'
 import type { ProjectSection } from '../domain/project'
 import { ProjectEditor, type EditorProject } from './ProjectEditor'
 import { ProjectsTable, type ProjectRow } from './ProjectsTable'
@@ -180,10 +181,17 @@ const PROJECT: EditorProject = {
 }
 
 describe('project editor', () => {
+  afterEach(() => clearToasts())
+
   it('updates the address from the title and saves the draft', async () => {
     // Arrange
     const user = userEvent.setup()
-    render(<ProjectEditor project={PROJECT} choices={[]} years={[2026]} />)
+    render(
+      <>
+        <ProjectEditor project={PROJECT} choices={[]} years={[2026]} />
+        <Toaster />
+      </>,
+    )
     const title = screen.getByLabelText('Título')
 
     // Act
@@ -213,7 +221,10 @@ describe('project editor', () => {
       message: 'Cambios publicados.',
     })
     const { rerender } = render(
-      <ProjectEditor project={PROJECT} choices={[]} years={[2026]} />,
+      <>
+        <ProjectEditor project={PROJECT} choices={[]} years={[2026]} />
+        <Toaster />
+      </>,
     )
     const title = screen.getByLabelText('Título')
     await user.clear(title)
@@ -223,11 +234,14 @@ describe('project editor', () => {
 
     // Act
     rerender(
-      <ProjectEditor
-        project={{ ...PROJECT, isPublished: true }}
-        choices={[]}
-        years={[2026]}
-      />,
+      <>
+        <ProjectEditor
+          project={{ ...PROJECT, isPublished: true }}
+          choices={[]}
+          years={[2026]}
+        />
+        <Toaster />
+      </>,
     )
     await user.type(screen.getByLabelText('Título'), ' Gourmet')
 
@@ -302,9 +316,9 @@ describe('project editor cards', () => {
 
     // Act
     await user.type(screen.getByLabelText('Cliente'), 'Tentaciones SAC')
-    await user.selectOptions(screen.getByLabelText('Categoría'), 'brand')
-    await user.selectOptions(screen.getByLabelText('Desde'), '2025')
-    await user.selectOptions(screen.getByLabelText('Hasta'), '2027')
+    await chooseOption(user, 'Categoría', 'Marca')
+    await chooseOption(user, 'Desde', '2025')
+    await chooseOption(user, 'Hasta', '2027')
     await user.type(screen.getByLabelText('Tipo de trabajo'), 'Tienda')
     await user.type(
       screen.getByLabelText('Sitio del cliente (opcional)'),
@@ -416,7 +430,26 @@ describe('project editor cards', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(
+      screen.queryByRole('button', { name: 'Sí, borrar' }),
+    ).not.toBeInTheDocument()
+    expect(
       screen.getByRole('button', { name: 'Volver a borrador' }),
     ).toBeInTheDocument()
+  })
+
+  it('features a published project with the switch', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    render(<ProjectEditor project={FULL} choices={[]} years={[2026]} />)
+    const toggle = screen.getByRole('switch', { name: 'Destacado en Inicio' })
+
+    // Act
+    await user.click(toggle)
+
+    // Assert
+    expect(toggle).toHaveAttribute('aria-checked', String(FULL.featured))
+    await waitFor(() => expect(mocks.setFeaturedAction).toHaveBeenCalled())
+    const data = mocks.setFeaturedAction.mock.calls[0]?.[0]
+    expect(data?.get('featured')).toBe(String(!FULL.featured))
   })
 })

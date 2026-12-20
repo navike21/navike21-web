@@ -5,6 +5,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
+  IconButton,
   ImageIcon,
   PencilIcon,
   PlusIcon,
@@ -39,9 +40,6 @@ type SectionsEditorProps = {
   readonly choices: ReadonlyMap<string, MediaChoice>
   readonly onPickImage: (sectionId: string) => void
 }
-
-const iconButton =
-  'flex size-8 items-center justify-center rounded-control text-content-secondary hover:text-content-primary disabled:opacity-30'
 
 type FieldHelpers = {
   readonly id: (field: string) => string
@@ -168,10 +166,8 @@ const ResultsFields = ({
             maxLength={LIMITS.resultLabel}
             onChange={(label) => setItem(itemIndex, { ...item, label })}
           />
-          <button
-            type="button"
-            aria-label={`Quitar cifra ${itemIndex + 1}`}
-            className={iconButton}
+          <IconButton
+            label={`Quitar cifra ${itemIndex + 1}`}
             onClick={() =>
               onChange({
                 ...section,
@@ -182,7 +178,7 @@ const ResultsFields = ({
             }
           >
             <TrashIcon width={16} height={16} />
-          </button>
+          </IconButton>
         </div>
       ))}
       {section.items.length < LIMITS.results ? (
@@ -335,43 +331,35 @@ export const SectionsEditor = ({
                     {sectionPreview(section) || 'Vacía'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Subir sección"
+                <IconButton
+                  label="Subir sección"
                   disabled={index === 0}
-                  className={iconButton}
                   onClick={() => onChange(moveItem(sections, index, index - 1))}
                 >
                   <ArrowUpIcon width={16} height={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Bajar sección"
+                </IconButton>
+                <IconButton
+                  label="Bajar sección"
                   disabled={index === sections.length - 1}
-                  className={iconButton}
                   onClick={() => onChange(moveItem(sections, index, index + 1))}
                 >
                   <ArrowDownIcon width={16} height={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={isOpen ? 'Cerrar sección' : 'Editar sección'}
+                </IconButton>
+                <IconButton
+                  label={isOpen ? 'Cerrar sección' : 'Editar sección'}
                   aria-expanded={isOpen}
-                  className={iconButton}
                   onClick={() => setOpenId(isOpen ? null : section.id)}
                 >
                   <PencilIcon width={16} height={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Quitar sección"
-                  className={iconButton}
+                </IconButton>
+                <IconButton
+                  label="Quitar sección"
                   onClick={() =>
                     onChange(sections.filter((item) => item.id !== section.id))
                   }
                 >
                   <TrashIcon width={16} height={16} />
-                </button>
+                </IconButton>
               </div>
               {isOpen ? (
                 <div className="border-t border-line-subtle px-4 py-4">

@@ -3,7 +3,8 @@ import { firstName, greeting, limaDateTime } from './greeting'
 
 export type ContactMessage = {
   readonly name: string
-  readonly email: string
+  /** At least one of email or phone; the form asks for "Correo o WhatsApp". */
+  readonly email?: string
   readonly phone?: string
   readonly service?: string
   readonly message: string
@@ -46,8 +47,8 @@ export const contactNotificationEmail = (
       kind: 'details',
       rows: [
         { label: 'Nombre', value: contact.name },
-        { label: 'Correo', value: contact.email },
-        ...(contact.phone ? [{ label: 'Teléfono', value: contact.phone }] : []),
+        ...(contact.email ? [{ label: 'Correo', value: contact.email }] : []),
+        ...(contact.phone ? [{ label: 'WhatsApp', value: contact.phone }] : []),
         ...(contact.service
           ? [{ label: 'Servicio', value: contact.service }]
           : []),
@@ -62,7 +63,9 @@ export const contactNotificationEmail = (
     {
       kind: 'note',
       tone: 'info',
-      text: `Si respondes este correo, tu respuesta le llega directo a ${firstName(contact.name)}.`,
+      text: contact.email
+        ? `Si respondes este correo, tu respuesta le llega directo a ${firstName(contact.name)}.`
+        : `${firstName(contact.name)} dejó solo su WhatsApp. Respóndele desde el gestor.`,
     },
   ],
   footer: {
@@ -71,8 +74,8 @@ export const contactNotificationEmail = (
 })
 
 type AutoReplyDetails = {
-  /** Office hours from the site settings, e.g. "Lunes a viernes, 9:00 a. m. a 6:00 p. m.". */
-  readonly schedule: string
+  /** Office hours from the site settings, e.g. "Lunes a viernes, 9:00 a. m. a 6:00 p. m.". Left out until set. */
+  readonly schedule?: string
   readonly whatsappUrl: URL
   readonly projectsUrl: URL
 }
@@ -91,7 +94,9 @@ export const contactAutoReplyEmail = (
       kind: 'paragraphs',
       items: [
         greeting(contact.name),
-        'Recibimos tu mensaje y ya está con nuestro equipo. Te responderemos a este mismo correo en nuestro horario de atención.',
+        schedule
+          ? 'Recibimos tu mensaje y ya está con nuestro equipo. Te responderemos a este mismo correo en nuestro horario de atención.'
+          : 'Recibimos tu mensaje y ya está con nuestro equipo. Te responderemos a este mismo correo.',
       ],
     },
     {
@@ -101,7 +106,7 @@ export const contactAutoReplyEmail = (
           ? [{ label: 'Servicio', value: contact.service }]
           : []),
         { label: 'Enviado', value: limaDateTime(contact.receivedAt) },
-        { label: 'Horario', value: schedule },
+        ...(schedule ? [{ label: 'Horario', value: schedule }] : []),
       ],
     },
     { kind: 'quote', label: 'Tu mensaje', text: contact.message },

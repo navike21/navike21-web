@@ -5,16 +5,19 @@ import {
   Alert,
   Button,
   ChevronLeftIcon,
+  ConfirmDialog,
   ExternalLinkIcon,
   IDLE_FORM_STATE,
   ImageIcon,
   StatusChip,
   SubmitButton,
+  Switch,
   TrashIcon,
+  toast,
   type FormState,
 } from '@shared/ui'
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 
 import {
   PROJECT_LIMITS as LIMITS,
@@ -114,25 +117,15 @@ const FeaturedToggle = ({ project }: { readonly project: EditorProject }) => (
     <span className="text-admin-body text-content-secondary">
       Destacado en Inicio
     </span>
-    <button
+    <Switch
       type="submit"
-      role="switch"
-      aria-checked={project.featured}
+      checked={project.featured}
       aria-label="Destacado en Inicio"
       disabled={!project.isPublished}
       title={
         project.isPublished ? undefined : 'Publica el proyecto para destacarlo'
       }
-      className={`relative h-6 w-11 rounded-full transition-colors disabled:opacity-40 ${
-        project.featured ? 'bg-cyan-700' : 'bg-surface-elevated'
-      }`}
-    >
-      <span
-        className={`absolute top-1 size-4 rounded-full bg-content-primary transition-all ${
-          project.featured ? 'left-6' : 'left-1'
-        }`}
-      />
-    </button>
+    />
   </form>
 )
 
@@ -147,9 +140,11 @@ const SideActions = ({ project }: { readonly project: EditorProject }) => {
   )
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const problem =
-    unpublishState.status === 'error'
-      ? unpublishState.message
-      : deleteState.message
+    unpublishState.status === 'error' ? unpublishState.message : undefined
+  useEffect(() => {
+    if (unpublishState.status === 'success' && unpublishState.message)
+      toast.success(unpublishState.message)
+  }, [unpublishState])
 
   return (
     <div className="flex flex-col gap-3 border-t border-line-subtle pt-4">
@@ -161,34 +156,30 @@ const SideActions = ({ project }: { readonly project: EditorProject }) => {
           </SubmitButton>
         </form>
       ) : null}
-      {isConfirmingDelete ? (
-        <form action={remove} className="flex flex-col gap-2">
-          <input type="hidden" name="id" value={project.id} />
-          <p className="text-admin-small text-content-secondary">
-            El proyecto se borra para siempre. Sus imágenes quedan en la
-            biblioteca.
-          </p>
-          <div className="flex gap-2">
-            <SubmitButton pendingLabel="Borrando…">Sí, borrar</SubmitButton>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setIsConfirmingDelete(false)}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsConfirmingDelete(true)}
-          className="inline-flex h-9 w-fit items-center gap-2 rounded-full bg-status-error-soft px-4 text-admin-small font-semibold text-status-error"
-        >
-          <TrashIcon width={16} height={16} />
-          Borrar proyecto
-        </button>
-      )}
+      <Button
+        variant="danger"
+        size="sm"
+        icon={<TrashIcon width={16} height={16} />}
+        onClick={() => setIsConfirmingDelete(true)}
+        className="w-fit"
+      >
+        Borrar proyecto
+      </Button>
+      <ConfirmDialog
+        open={isConfirmingDelete}
+        onClose={() => setIsConfirmingDelete(false)}
+        title="¿Borrar este proyecto?"
+        action={remove}
+        confirmLabel="Sí, borrar"
+        pendingLabel="Borrando…"
+        problem={deleteState.message}
+      >
+        <input type="hidden" name="id" value={project.id} />
+        <p>
+          El proyecto se borra para siempre con sus secciones. Sus imágenes
+          quedan en la biblioteca.
+        </p>
+      </ConfirmDialog>
       {problem ? <Alert tone="error">{problem}</Alert> : null}
     </div>
   )
@@ -361,6 +352,10 @@ export const ProjectEditor = ({
     IDLE_FORM_STATE,
   )
   const errors = state.fieldErrors ?? {}
+  useEffect(() => {
+    if (state.status === 'success' && state.message)
+      toast.success(state.message)
+  }, [state])
   const byId = new Map(library.map((choice) => [choice.id, choice]))
   const update = (changes: Partial<EditorContent>) =>
     setContent((current) => ({ ...current, ...changes }))
@@ -373,10 +368,8 @@ export const ProjectEditor = ({
         title={content.title}
         isSaving={isSaving}
       />
-      {state.message ? (
-        <Alert tone={state.status === 'success' ? 'success' : 'error'}>
-          {state.message}
-        </Alert>
+      {state.status === 'error' && state.message ? (
+        <Alert tone="error">{state.message}</Alert>
       ) : null}
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_340px]">
         <form

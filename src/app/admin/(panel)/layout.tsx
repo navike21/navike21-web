@@ -1,4 +1,5 @@
 import { canManageUsers, requireUser, signOutAction } from '@modules/auth'
+import { readNewMessagesCount } from '@modules/contact'
 import {
   AdminNavLink,
   AdminNavPlaceholder,
@@ -8,6 +9,7 @@ import {
   FileTextIcon,
   FolderIcon,
   GridIcon,
+  IconButton,
   ImageIcon,
   InboxIcon,
   LogOutIcon,
@@ -15,6 +17,7 @@ import {
   MailIcon,
   QuoteIcon,
   SlidersIcon,
+  Toaster,
   UsersIcon,
 } from '@shared/ui'
 import Link from 'next/link'
@@ -31,6 +34,7 @@ type PanelLayoutProps = {
 
 export default async function PanelLayout({ children }: PanelLayoutProps) {
   const user = await requireUser()
+  const newMessages = await readNewMessagesCount()
 
   return (
     <div className="grid min-h-dvh grid-cols-[264px_1fr]">
@@ -68,8 +72,17 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             label="Biblioteca"
           />
           <p className={groupTitleClassName}>Contactos</p>
-          <AdminNavPlaceholder icon={<InboxIcon />} label="Mensajes" />
-          <AdminNavPlaceholder icon={<MailIcon />} label="Suscriptores" />
+          <AdminNavLink
+            href="/admin/mensajes"
+            icon={<InboxIcon />}
+            label="Mensajes"
+            badge={newMessages}
+          />
+          <AdminNavLink
+            href="/admin/suscriptores"
+            icon={<MailIcon />}
+            label="Suscriptores"
+          />
           <p className={groupTitleClassName}>Sistema</p>
           {canManageUsers(user.role) ? (
             <AdminNavLink
@@ -98,17 +111,14 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             </p>
           </Link>
           <form action={signOutAction}>
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              className="flex size-9 items-center justify-center rounded-control text-content-secondary hover:text-content-primary"
-            >
+            <IconButton type="submit" label="Cerrar sesión" size="lg">
               <LogOutIcon />
-            </button>
+            </IconButton>
           </form>
         </div>
       </aside>
       <main className="px-10 py-10">{children}</main>
+      <Toaster />
     </div>
   )
 }

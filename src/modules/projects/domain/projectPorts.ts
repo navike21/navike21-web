@@ -17,7 +17,7 @@ export interface ProjectRepository {
   delete(id: string): Promise<void>
 }
 
-type ImageReference = {
+export type ImageReference = {
   readonly mediaId: string
   readonly label: string
   readonly href: string
@@ -30,4 +30,17 @@ export interface ProjectMedia {
     projectId: string,
     references: readonly ImageReference[],
   ): Promise<void>
+}
+
+/** An image as the public pages need it. */
+export type ProjectImage = {
+  readonly id: string
+  readonly url: string
+  readonly altText: string
+  readonly width: number
+  readonly height: number
+}
+
+export interface ProjectImages {
+  findByIds(ids: readonly string[]): Promise<readonly ProjectImage[]>
 }

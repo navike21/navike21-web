@@ -15,3 +15,22 @@
     outline-offset: 4px;
   }
 }
+
+/*
+ * Entrance of the coming soon page. A script in the page adds .intro-pending
+ * to <html> before the first paint, so nothing shows before the animation
+ * starts; the animation removes it. If the script never runs, everything
+ * appears after 3.5 s anyway.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-pending [data-intro] {
+    opacity: 0;
+    animation: intro-fallback 0s 3.5s forwards;
+  }
+}
+
+@keyframes intro-fallback {
+  to {
+    opacity: 1;
+  }
+}

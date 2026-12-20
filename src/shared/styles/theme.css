@@ -25,6 +25,7 @@
   --color-surface-app: var(--color-night-950);
   --color-surface-panel: var(--color-night-900);
   --color-surface-field: var(--color-night-800);
+  --color-surface-field-hover: #212b4c;
   --color-surface-elevated: var(--color-night-700);
   --color-surface-selection: rgb(23 202 221 / 0.1);
   --color-surface-overlay: rgb(5 8 20 / 0.72);
@@ -62,9 +63,18 @@
   --text-display: 128px;
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -4px;
+  --text-hero: 104px;
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -4px;
+  --text-title: 96px;
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -4px;
   --text-h1: 72px;
   --text-h1--line-height: 1.04;
   --text-h1--letter-spacing: -2px;
+  --text-statement: 64px;
+  --text-statement--line-height: 1.1;
+  --text-statement--letter-spacing: -2px;
   --text-h2: 48px;
   --text-h2--line-height: 1.1;
   --text-h2--letter-spacing: -1px;
@@ -111,6 +121,93 @@
   --shadow-modal: 0 32px 80px rgb(5 8 20 / 0.6);
   --shadow-glow: 0 0 48px rgb(23 202 221 / 0.35);
   --blur-glass: 24px;
+
+  /* Interaction: everything stays inside the control, nothing is drawn outside */
+  --color-state-hover: rgb(255 255 255 / 0.06);
+  --color-state-pressed: rgb(255 255 255 / 0.1);
+  --inset-shadow-highlight: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --inset-shadow-pressed: inset 0 2px 4px rgb(5 8 20 / 0.35);
+
+  /* Motion curves */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Entrances: select lists, menus, popovers */
+  --animate-listbox-in: listbox-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-listbox-out: listbox-out 120ms ease-in forwards;
+  --animate-spin-fast: spin 700ms linear infinite;
+
+  @keyframes listbox-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+
+  @keyframes listbox-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Modals and toasts */
+  --animate-dialog-in: dialog-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-toast-in: toast-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-toast-timer: toast-timer 5s linear forwards;
+
+  /* Countdown separators breathe once per second */
+  --animate-colon-pulse: colon-pulse 1s ease-in-out infinite;
+
+  @keyframes colon-pulse {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* Drives the auto-dismiss too: the toast closes when this ends */
+  @keyframes toast-timer {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* Motion durations: fast for press, base for hover and state, slow for sweeps */
+@theme static {
+  --duration-fast: 90ms;
+  --duration-base: 160ms;
+  --duration-slow: 240ms;
+  --duration-sheen: 600ms;
 }
 
 /* Brand gradients — used only where they guide the eye */
@@ -126,4 +223,32 @@
   background-image: linear-gradient(90deg, #4ae1ff, #8573ff);
   background-clip: text;
   color: transparent;
+}
+
+/* Border that fills clockwise with --progress (0 to 1): countdown seconds */
+@utility border-progress {
+  padding: 1.5px;
+  background: conic-gradient(
+    from 0deg,
+    #4ae1ff,
+    #8573ff calc(var(--progress, 0) * 1turn),
+    transparent 0
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Light streak that crosses the primary button on hover */
+@utility bg-sheen {
+  background-image: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.28) 50%,
+    transparent 65%
+  );
 }

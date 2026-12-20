@@ -60,6 +60,10 @@
               "!@modules/*/client"
             ],
             "message": "Import a module only through its public index.ts (schema.ts for tables, client.ts in client components)."
+          },
+          {
+            "group": ["@shared/ui/*", "@shared/ui/**"],
+            "message": "Import the component library only through '@shared/ui'."
           }
         ]
       }
@@ -68,6 +72,17 @@
       "error",
       {
         "allow": ["**/*.css", "server-only", "@testing-library/jest-dom/vitest"]
+      }
+    ],
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "select",
+            "message": "Use Select from '@shared/ui': the native list cannot be styled."
+          }
+        ]
       }
     ]
   },
@@ -100,6 +115,86 @@
               {
                 "group": ["next/*", "drizzle-orm/*", "@modules/*/*"],
                 "message": "Domain is framework-free and uses only module public APIs."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/ui/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*", "@modules/**"],
+                "message": "The component library never depends on a module."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/ui/atoms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*", "@modules/**"],
+                "message": "The component library never depends on a module."
+              },
+              {
+                "group": [
+                  "**/molecules/**",
+                  "**/organisms/**",
+                  "**/templates/**"
+                ],
+                "message": "Atoms only use other atoms and lib."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/ui/molecules/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*", "@modules/**"],
+                "message": "The component library never depends on a module."
+              },
+              {
+                "group": ["**/organisms/**", "**/templates/**"],
+                "message": "Molecules only use atoms, other molecules and lib."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/shared/ui/organisms/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@modules/*", "@modules/**"],
+                "message": "The component library never depends on a module."
+              },
+              {
+                "group": ["**/templates/**"],
+                "message": "Organisms never use templates."
               }
             ]
           }

@@ -2,6 +2,7 @@
 
 import {
   Alert,
+  Button,
   buttonStyles,
   ChevronRightIcon,
   CloseIcon,
@@ -41,9 +42,6 @@ type MediaDetailPanelProps = {
   readonly references: readonly MediaReference[]
   readonly closeHref: Route
 }
-
-const smallButton =
-  'inline-flex h-9 items-center gap-2 rounded-full border border-line-strong px-4 text-admin-small font-semibold hover:border-content-primary disabled:cursor-not-allowed disabled:opacity-50'
 
 const AltTextForm = ({ asset }: { readonly asset: MediaAsset }) => {
   const [state, formAction] = useActionState(
@@ -114,7 +112,7 @@ const ReplaceButton = ({ asset }: { readonly asset: MediaAsset }) => {
     <>
       <label
         htmlFor={inputId}
-        className={`${smallButton} cursor-pointer`}
+        className={`${buttonStyles({ variant: 'secondary', size: 'sm' })} cursor-pointer aria-disabled:pointer-events-none aria-disabled:opacity-50`}
         aria-disabled={isWorking}
       >
         <SwapIcon width={16} height={16} />
@@ -144,16 +142,16 @@ const ReplaceButton = ({ asset }: { readonly asset: MediaAsset }) => {
 const CopyLinkButton = ({ url }: { readonly url: string }) => {
   const [copied, setCopied] = useState(false)
   return (
-    <button
-      type="button"
-      className={smallButton}
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={<LinkIcon width={16} height={16} />}
       onClick={() => {
         void navigator.clipboard.writeText(url).then(() => setCopied(true))
       }}
     >
-      <LinkIcon width={16} height={16} />
       {copied ? 'Enlace copiado' : 'Copiar enlace'}
-    </button>
+    </Button>
   )
 }
 
@@ -176,15 +174,16 @@ const DeleteForm = ({
 
   if (!isConfirming) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="danger"
+        size="sm"
         disabled={isUsed}
+        icon={<TrashIcon width={16} height={16} />}
         onClick={() => setIsConfirming(true)}
-        className="inline-flex h-9 w-fit items-center gap-2 rounded-full bg-status-error-soft px-4 text-admin-small font-semibold text-status-error disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-fit"
       >
-        <TrashIcon width={16} height={16} />
         Borrar
-      </button>
+      </Button>
     )
   }
 
@@ -195,14 +194,12 @@ const DeleteForm = ({
         La imagen se borra para siempre y su enlace deja de funcionar.
       </p>
       <div className="flex gap-2">
-        <SubmitButton pendingLabel="Borrando…">Sí, borrar</SubmitButton>
-        <button
-          type="button"
-          className={buttonStyles({ variant: 'ghost' })}
-          onClick={() => setIsConfirming(false)}
-        >
+        <SubmitButton variant="danger" pendingLabel="Borrando…">
+          Sí, borrar
+        </SubmitButton>
+        <Button variant="ghost" onClick={() => setIsConfirming(false)}>
           Cancelar
-        </button>
+        </Button>
       </div>
       {state.status === 'error' && state.message ? (
         <Alert tone="error">{state.message}</Alert>

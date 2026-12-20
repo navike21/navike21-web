@@ -135,19 +135,47 @@ export const hasUnpublishedChanges = (project: Project): boolean =>
   project.published !== null &&
   canonical(project.published) !== canonical(contentOf(project))
 
+/** Drops leading and trailing dashes without a backtracking regex. */
+const trimDashes = (value: string): string => {
+  let start = 0
+  let end = value.length
+  while (start < end && value[start] === '-') start += 1
+  while (end > start && value[end - 1] === '-') end -= 1
+  return value.slice(start, end)
+}
+
 export const slugify = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
-    .slice(0, PROJECT_LIMITS.slug)
-    .replace(/-+$/, '')
+  trimDashes(
+    trimDashes(
+      value
+        .normalize('NFD')
+        .replaceAll(/\p{Diacritic}/gu, '')
+        .toLowerCase()
+        .replaceAll(/[^a-z0-9]+/g, '-'),
+    ).slice(0, PROJECT_LIMITS.slug),
+  )
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const projectPath = (slug: string): string => `/proyectos/${slug}`
+
+/** What the public site shows: the published snapshot, never the draft. */
+export type PublishedProject = {
+  readonly id: string
+  readonly featured: boolean
+  readonly publishedAt: Date | null
+  readonly content: ProjectContent
+}
+
+export const publishedOf = (project: Project): PublishedProject | null =>
+  project.published
+    ? {
+        id: project.id,
+        featured: project.featured,
+        publishedAt: project.publishedAt,
+        content: project.published,
+      }
+    : null
 
 export const formatYears = (content: ProjectContent): string =>
   content.yearTo && content.yearTo !== content.yearFrom

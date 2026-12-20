@@ -1,0 +1,23 @@
+import type { Route } from 'next'
+
+/** Page width of the public site: 1200 px of content on a 1440 px screen. */
+export const SITE_CONTAINER = 'mx-auto w-full max-w-360 px-6 md:px-12 xl:px-30'
+
+export const CONTACT_ANCHOR = 'conversemos'
+
+export type SiteLink =
+  | { readonly label: string; readonly kind: 'page'; readonly href: Route }
+  | {
+      readonly label: string
+      readonly kind: 'section'
+      readonly href: `#${string}`
+    }
+
+/**
+ * Only pages that exist today. Servicios, Cómo trabajamos and Nosotros join
+ * the menu when their pages are built.
+ */
+export const SITE_LINKS: readonly SiteLink[] = [
+  { label: 'Proyectos', kind: 'page', href: '/proyectos' },
+  { label: 'Contacto', kind: 'section', href: `#${CONTACT_ANCHOR}` },
+]

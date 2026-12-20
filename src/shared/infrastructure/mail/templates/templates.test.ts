@@ -148,7 +148,7 @@ describe('email templates', () => {
       expect(detailsOf(template).map((row) => row.label)).toEqual([
         'Nombre',
         'Correo',
-        'Teléfono',
+        'WhatsApp',
         'Servicio',
         'Recibido',
       ])
@@ -177,7 +177,46 @@ describe('email templates', () => {
     })
   })
 
+  it('points to the admin when the person left only a WhatsApp number', () => {
+    // Arrange
+    const input: ContactMessage = {
+      name: 'Rosa Díaz',
+      phone: '+51987654321',
+      message: 'Hola',
+      receivedAt: AT,
+    }
+
+    // Act
+    const template = contactNotificationEmail(input, { inboxUrl: LINK })
+
+    // Assert
+    expect(detailsOf(template).map((row) => row.label)).toEqual([
+      'Nombre',
+      'WhatsApp',
+      'Recibido',
+    ])
+    expect(template.blocks).toContainEqual(
+      expect.objectContaining({
+        kind: 'note',
+        text: 'Rosa dejó solo su WhatsApp. Respóndele desde el gestor.',
+      }),
+    )
+  })
+
   describe('contactAutoReplyEmail', () => {
+    it('leaves out the office hours until they are set', () => {
+      // Arrange
+      const links = { whatsappUrl: LINK, projectsUrl: LINK }
+
+      // Act
+      const template = contactAutoReplyEmail(contact, links)
+
+      // Assert
+      expect(detailsOf(template).map((row) => row.label)).not.toContain(
+        'Horario',
+      )
+    })
+
     it('thanks the person by first name and shows the office hours', () => {
       // Arrange
       const links = {
@@ -204,7 +243,7 @@ describe('email templates', () => {
       // Arrange
       const input: ContactMessage = {
         name: contact.name,
-        email: contact.email,
+        email: 'maria@correo.com',
         message: contact.message,
         receivedAt: contact.receivedAt,
       }

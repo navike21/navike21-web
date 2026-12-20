@@ -5,6 +5,7 @@ import {
   describedBy,
   Field,
   inputClassName,
+  Select,
   SubmitButton,
   IDLE_FORM_STATE,
 } from '@shared/ui'
@@ -55,18 +56,15 @@ export const InviteUserForm = () => {
           />
         </Field>
         <Field id="invite-role" label="Rol">
-          <select
+          <Select
             id="invite-role"
             name="role"
+            options={Object.entries(ROLE_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            }))}
             defaultValue="editor"
-            className={inputClassName}
-          >
-            {Object.entries(ROLE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
         <SubmitButton pendingLabel="Enviando…">Enviar invitación</SubmitButton>
       </div>
