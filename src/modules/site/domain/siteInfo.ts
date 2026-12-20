@@ -11,6 +11,8 @@ export const COMPANY = {
   /** Razón social as registered with SUNAT, for legal pages. */
   registeredName: 'NAVIKE21 E.I.R.L.',
   ruc: '20608133209',
+  /** Domicilio fiscal, for legal pages. */
+  address: 'Jr. Pomabamba 361, Breña, Lima, Perú',
   origin: 'Nacimos en Chiclayo, crecimos en Lima.',
 } as const
 

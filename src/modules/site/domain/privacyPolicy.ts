@@ -32,7 +32,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '1. Quién es responsable de tus datos',
     blocks: [
       paragraph(
-        `El titular del banco de datos y responsable del tratamiento es ${COMPANY.registeredName}, con RUC ${COMPANY.ruc}, con domicilio en ${SITE_CONTACT.city}.`,
+        `El titular del banco de datos y responsable del tratamiento es ${COMPANY.registeredName}, con RUC ${COMPANY.ruc}, con domicilio en ${COMPANY.address}.`,
       ),
       paragraph(
         `Para cualquier tema sobre tus datos personales puedes escribirnos a ${SITE_CONTACT.email}.`,

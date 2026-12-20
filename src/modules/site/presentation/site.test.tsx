@@ -111,7 +111,9 @@ describe('public site shell', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(
       sectionCount,
     )
-    expect(screen.getByText(/RUC 20608133209/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/RUC 20608133209, con domicilio en Jr. Pomabamba 361/),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Ley N.° 29733/)).toBeInTheDocument()
     expect(
       screen.getByText(`Actualizada el ${PRIVACY_POLICY_UPDATED_ON}`),
