@@ -1,3 +1,5 @@
+import { isEmail } from '@shared/domain'
+
 /** What the person needs, as picked in the form. */
 export const SERVICE_INTERESTS = [
   'web',
@@ -48,16 +50,6 @@ export type NewContactMessage = Omit<
   'id' | 'status' | 'autoReplySent' | 'createdAt' | 'updatedAt'
 > & { readonly ipHash: string; readonly createdAt: Date }
 
-/** One @, no spaces, and a dot inside the domain; checked without a regex. */
-const isEmail = (value: string): boolean => {
-  const parts = value.split('@')
-  if (parts.length !== 2 || /\s/.test(value)) return false
-  const [local = '', domain = ''] = parts
-  const dot = domain.indexOf('.')
-  return (
-    local !== '' && dot > 0 && dot < domain.length - 1 && !domain.endsWith('.')
-  )
-}
 const PHONE_DIGITS = { min: 7, max: 15 } as const
 
 /** Reads "maria@gmail.com" or "+51 987 654 321" into a contact point. */

@@ -78,7 +78,11 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             label="Mensajes"
             badge={newMessages}
           />
-          <AdminNavPlaceholder icon={<MailIcon />} label="Suscriptores" />
+          <AdminNavLink
+            href="/admin/suscriptores"
+            icon={<MailIcon />}
+            label="Suscriptores"
+          />
           <p className={groupTitleClassName}>Sistema</p>
           {canManageUsers(user.role) ? (
             <AdminNavLink

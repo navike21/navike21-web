@@ -1,6 +1,7 @@
 'use server'
 
 import { requireUser } from '@modules/auth'
+import { readSenderIp } from '@shared/infrastructure/request'
 import type { FormState } from '@shared/ui'
 import { revalidatePath } from 'next/cache'
 
@@ -9,7 +10,6 @@ import {
   submitContactMessage,
 } from '../application/contactUseCases'
 import { getContactDeps, hashSenderIp } from '../composition'
-import { readSenderIp } from './clientIp'
 import {
   contactFormSchema,
   MIN_FILL_MS,
