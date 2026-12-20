@@ -8,6 +8,9 @@ export const SITE_CONTACT = {
 
 export const COMPANY = {
   legalName: 'navike21 E.I.R.L.',
+  /** Razón social as registered with SUNAT, for legal pages. */
+  registeredName: 'NAVIKE21 E.I.R.L.',
+  ruc: '20608133209',
   origin: 'Nacimos en Chiclayo, crecimos en Lima.',
 } as const
 

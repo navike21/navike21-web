@@ -56,10 +56,15 @@ const PublicField = ({ id, label, error, children }: PublicFieldProps) => (
 
 type ContactFormProps = {
   readonly whatsappHref: string
+  /** Privacy policy page, opened in a new tab from the consent checkbox. */
+  readonly privacyHref: string
 }
 
 /** Short form of the Conversemos section, on every public page. */
-export const ContactForm = ({ whatsappHref }: ContactFormProps) => {
+export const ContactForm = ({
+  whatsappHref,
+  privacyHref,
+}: ContactFormProps) => {
   const [state, formAction] = useActionState(
     sendContactMessageAction,
     IDLE_FORM_STATE,
@@ -183,7 +188,15 @@ export const ContactForm = ({ whatsappHref }: ContactFormProps) => {
           aria-invalid={Boolean(errors['privacy'])}
           className="text-note text-content-primary/70"
         >
-          Acepto la política de privacidad
+          Acepto la{' '}
+          <a
+            href={privacyHref}
+            target="_blank"
+            rel="noopener"
+            className="text-cyan-300 underline-offset-4 hover:underline"
+          >
+            política de privacidad
+          </a>
         </Checkbox>
         {errors['privacy'] ? (
           <p className="text-note text-status-error">{errors['privacy']}</p>
