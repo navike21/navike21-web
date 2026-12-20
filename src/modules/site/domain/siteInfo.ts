@@ -14,7 +14,18 @@ export const COMPANY = {
   /** Domicilio fiscal, for legal pages. */
   address: 'Jr. Pomabamba 361, Breña, Lima, Perú',
   origin: 'Nacimos en Chiclayo, crecimos en Lima.',
+  cities: 'Chiclayo y Lima, Perú',
+  /** Year printed on the status pages, which run until the launch. */
+  launchYear: 2027,
 } as const
+
+export type SocialLink = {
+  readonly label: 'Instagram' | 'Facebook' | 'YouTube'
+  readonly href: string
+}
+
+/** navike21 profiles; a network shows on the site once its address is here. */
+export const SITE_SOCIAL: readonly SocialLink[] = []
 
 export const SERVICE_NAMES = [
   'Web y e-commerce',

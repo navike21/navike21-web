@@ -1,0 +1,92 @@
+import { buttonStyles, Glow, Logo } from '@shared/ui'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+
+import {
+  COMPANY,
+  mailtoUrl,
+  SITE_CONTACT,
+  SITE_SOCIAL,
+  whatsappUrl,
+} from '../domain/siteInfo'
+import { SITE_CONTAINER } from './siteLayout'
+
+const FOOTER_LINK =
+  'text-content-secondary/80 transition-colors hover:text-content-primary'
+
+type StatusFrameProps = {
+  /** Shows "Conversemos" at the top right, on wide screens. */
+  readonly withContactButton?: boolean
+  /** Photo or other layers behind the content. */
+  readonly background?: ReactNode
+  readonly children: ReactNode
+}
+
+/** Shared page of the coming soon and maintenance screens. */
+export const StatusFrame = ({
+  withContactButton = false,
+  background,
+  children,
+}: StatusFrameProps) => (
+  <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-night-950">
+    {background}
+    <Glow color="violet" className="top-[300px] -left-[250px] size-[1100px]" />
+    <Glow className="-top-[250px] -right-[160px] size-[800px]" />
+    <header
+      className={`${SITE_CONTAINER} flex h-16 items-center justify-between md:h-22`}
+    >
+      <Link
+        href="/"
+        aria-label="navike21, ir al inicio"
+        className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+      >
+        <Logo height={28} />
+      </Link>
+      {withContactButton ? (
+        <a
+          href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} hidden bg-white/4 md:inline-flex`}
+        >
+          Conversemos
+        </a>
+      ) : null}
+    </header>
+    <main className="flex flex-1 items-center px-6 py-10 md:py-16">
+      <div className="mx-auto flex w-full max-w-250 flex-col items-center gap-6 text-center md:gap-8">
+        {children}
+      </div>
+    </main>
+    <footer className={SITE_CONTAINER}>
+      <div className="flex flex-col items-center gap-3 border-t border-white/8 py-5 text-note md:h-18 md:flex-row-reverse md:justify-between md:py-0">
+        <ul className="flex flex-col items-center gap-3 md:flex-row md:gap-7">
+          {SITE_SOCIAL.length > 0 ? (
+            <li className="flex gap-5 md:gap-7">
+              {SITE_SOCIAL.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={FOOTER_LINK}
+                >
+                  {social.label}
+                </a>
+              ))}
+            </li>
+          ) : null}
+          <li>
+            <a href={mailtoUrl(SITE_CONTACT.email)} className={FOOTER_LINK}>
+              {SITE_CONTACT.email}
+            </a>
+          </li>
+        </ul>
+        <p className="text-content-secondary/60">
+          © {COMPANY.launchYear} {COMPANY.registeredName}
+          <span className="hidden md:inline"> · {COMPANY.cities}</span>
+        </p>
+      </div>
+    </footer>
+  </div>
+)

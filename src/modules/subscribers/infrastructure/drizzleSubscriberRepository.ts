@@ -1,0 +1,59 @@
+import 'server-only'
+import type { Database } from '@shared/infrastructure/database'
+import { and, count, desc, eq, gte, ilike, or } from 'drizzle-orm'
+
+import { SUBSCRIBER_LIMITS, type Subscriber } from '../domain/subscriber'
+import type { SubscriberRepository } from '../domain/subscriberPorts'
+import { subscribersTable as subscribers } from './subscribers.schema'
+
+type SubscriberRow = typeof subscribers.$inferSelect
+
+const toSubscriber = ({ ipHash: _ipHash, ...row }: SubscriberRow): Subscriber =>
+  row
+
+/** Escapes LIKE wildcards so a search for "50%" means the text "50%". */
+const likePattern = (search: string): string =>
+  `%${search.replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`
+
+export const createDrizzleSubscriberRepository = (
+  db: Database,
+): SubscriberRepository => ({
+  async add(subscriber) {
+    const rows = await db
+      .insert(subscribers)
+      .values(subscriber)
+      .onConflictDoNothing({ target: subscribers.email })
+      .returning({ id: subscribers.id })
+    return rows.length > 0 ? 'added' : 'exists'
+  },
+  async list({ search }) {
+    const pattern = likePattern(search)
+    const rows = await db
+      .select()
+      .from(subscribers)
+      .where(
+        search === ''
+          ? undefined
+          : or(
+              ilike(subscribers.email, pattern),
+              ilike(subscribers.name, pattern),
+            ),
+      )
+      .orderBy(desc(subscribers.createdAt))
+      .limit(SUBSCRIBER_LIMITS.page)
+    return rows.map(toSubscriber)
+  },
+  async count() {
+    const [row] = await db.select({ total: count() }).from(subscribers)
+    return row?.total ?? 0
+  },
+  async countSince(ipHash, since) {
+    const [row] = await db
+      .select({ total: count() })
+      .from(subscribers)
+      .where(
+        and(eq(subscribers.ipHash, ipHash), gte(subscribers.createdAt, since)),
+      )
+    return row?.total ?? 0
+  },
+})

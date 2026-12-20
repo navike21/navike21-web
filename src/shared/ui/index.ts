@@ -35,6 +35,7 @@ export {
   inputClassName,
   PasswordInput,
 } from './molecules/field'
+export { EmptyState } from './molecules/empty-state'
 export { Select } from './molecules/select'
 export type { SelectOption } from './molecules/select'
 export { SubmitButton } from './molecules/submit-button'

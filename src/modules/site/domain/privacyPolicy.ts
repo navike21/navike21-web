@@ -64,6 +64,9 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Una versión cifrada (hash) de tu dirección IP, que no permite leer la dirección original y que solo usamos para frenar envíos masivos o automatizados.',
       ),
       paragraph(
+        'Cuando te anotas en la lista de espera de la página "Estamos construyendo la nueva navike21": tu correo electrónico, la fecha y hora en que te anotaste y una versión cifrada (hash) de tu dirección IP, que solo usamos para frenar registros automatizados.',
+      ),
+      paragraph(
         'Cuando navegas por navike21.com usamos Vercel Web Analytics para contar visitas de forma agregada: páginas vistas, país, tipo de dispositivo y navegador, y la página de la que vienes. Esta herramienta no usa cookies y no nos permite saber quién eres.',
       ),
       paragraph(
@@ -78,6 +81,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
       list(
         'Responder tu consulta y, si lo pides, preparar una propuesta o cotización.',
         'Enviarte un correo automático que confirma que recibimos tu mensaje.',
+        'Si te anotaste en la lista de espera, escribirte una sola vez, el día del lanzamiento de la nueva web.',
         'Mantener la seguridad del sitio y evitar spam y abusos.',
         'Conocer, de forma agregada y anónima, cómo se usa el sitio para mejorarlo.',
       ),
@@ -94,7 +98,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '5. Con qué base los tratamos',
     blocks: [
       paragraph(
-        'Tratamos tus datos con tu consentimiento, que nos das al marcar la casilla de aceptación de esta política antes de enviar el formulario, y para dar los pasos previos a un posible contrato que tú nos pides. Puedes retirar tu consentimiento en cualquier momento, sin que eso afecte lo que hicimos antes de que lo retiraras.',
+        'Tratamos tus datos con tu consentimiento, que nos das al marcar la casilla de aceptación de esta política antes de enviar el formulario de contacto o al dejar tu correo en la lista de espera, y para dar los pasos previos a un posible contrato que tú nos pides. Puedes retirar tu consentimiento en cualquier momento, sin que eso afecte lo que hicimos antes de que lo retiraras.',
       ),
     ],
   },
@@ -123,7 +127,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '7. Cuánto tiempo los guardamos',
     blocks: [
       paragraph(
-        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde nuestra última comunicación. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos.',
+        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde nuestra última comunicación. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
       ),
     ],
   },

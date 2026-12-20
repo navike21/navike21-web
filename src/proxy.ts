@@ -1,3 +1,4 @@
+import { readSiteEnv } from '@shared/infrastructure/config'
 import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
   SESSION_COOKIE_NAME,
@@ -14,8 +15,32 @@ const PUBLIC_ADMIN_PATHS = [
 const isPublicAdminPath = (pathname: string): boolean =>
   PUBLIC_ADMIN_PATHS.some((path) => pathname.startsWith(path))
 
+const HOME_PATH = '/'
+const MAINTENANCE_PATH = '/mantenimiento'
+/** Pages that stay reachable while the site shows the coming soon page. */
+const COMING_SOON_OPEN_PATHS = new Set([HOME_PATH, '/politica-de-privacidad'])
+
+/**
+ * SITE_MODE decides what the public site shows. The admin always works, so
+ * the team can keep editing during the coming soon period or maintenance.
+ */
+const siteModeResponse = (request: NextRequest): NextResponse => {
+  const { mode } = readSiteEnv()
+  const { pathname } = request.nextUrl
+  if (mode === 'maintenance' && pathname !== MAINTENANCE_PATH) {
+    return NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
+      status: 503,
+      headers: { 'Retry-After': '1800' },
+    })
+  }
+  if (mode === 'coming_soon' && !COMING_SOON_OPEN_PATHS.has(pathname)) {
+    return NextResponse.rewrite(new URL(HOME_PATH, request.url))
+  }
+  return NextResponse.next()
+}
+
 /** Optimistic check only: every page and action validates the session again. */
-export function proxy(request: NextRequest) {
+const adminResponse = (request: NextRequest): NextResponse => {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value
   const { pathname, search } = request.nextUrl
 
@@ -38,6 +63,13 @@ export function proxy(request: NextRequest) {
   return response
 }
 
+export function proxy(request: NextRequest) {
+  return request.nextUrl.pathname.startsWith('/admin')
+    ? adminResponse(request)
+    : siteModeResponse(request)
+}
+
 export const config = {
-  matcher: ['/admin/:path*'],
+  // Pages only: Next.js files, public images and anything with an extension skip it.
+  matcher: ['/((?!_next/|images/|brand/|.*\\.[a-z0-9]+$).*)'],
 }
