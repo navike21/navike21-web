@@ -71,5 +71,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: Next.js files, public images and anything with an extension skip it.
-  matcher: ['/((?!_next/|images/|brand/|.*\\.[a-z0-9]+$).*)'],
+  matcher: ['/((?!_next/|images/|brand/|.*[.][a-z0-9]+$).*)'],
 }

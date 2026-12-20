@@ -12,8 +12,10 @@ const toSubscriber = ({ ipHash: _ipHash, ...row }: SubscriberRow): Subscriber =>
   row
 
 /** Escapes LIKE wildcards so a search for "50%" means the text "50%". */
-const likePattern = (search: string): string =>
-  `%${search.replaceAll(/[\\%_]/g, (char) => `\\${char}`)}%`
+const likePattern = (search: string): string => {
+  const escaped = search.replaceAll(/[\\%_]/g, (char) => `\\${char}`)
+  return `%${escaped}%`
+}
 
 export const createDrizzleSubscriberRepository = (
   db: Database,
