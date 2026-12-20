@@ -8,7 +8,7 @@ import {
   IDLE_FORM_STATE,
   SubmitButton,
 } from '@shared/ui'
-import { useActionState, useEffect, useRef } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 
 import { SUBSCRIBER_LIMITS } from '../domain/subscriber'
 import { joinWaitlistAction } from './waitlistActions'
@@ -36,6 +36,8 @@ export const WaitlistForm = ({
     IDLE_FORM_STATE,
   )
   const startedRef = useRef<HTMLInputElement>(null)
+  // Kept in state so the email stays in the field when the server answers.
+  const [email, setEmail] = useState('')
   const error = state.fieldErrors?.['email']
 
   useEffect(() => {
@@ -100,6 +102,8 @@ export const WaitlistForm = ({
             inputMode="email"
             autoComplete="email"
             placeholder="nombre@tunegocio.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             maxLength={SUBSCRIBER_LIMITS.email}
             required
             aria-invalid={Boolean(error)}

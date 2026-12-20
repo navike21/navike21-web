@@ -82,6 +82,9 @@ describe('waitlist form', () => {
       fieldErrors: { email: 'Escribe tu correo para avisarte.' },
     })
     renderForm()
+    fireEvent.change(screen.getByLabelText('Tu correo'), {
+      target: { value: 'ana@gmail' },
+    })
 
     // Act
     await act(async () => {
@@ -89,10 +92,9 @@ describe('waitlist form', () => {
     })
 
     // Assert
-    expect(screen.getByLabelText('Tu correo')).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    )
+    const field = screen.getByLabelText('Tu correo')
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveValue('ana@gmail')
     expect(
       screen.getByText('Escribe tu correo para avisarte.'),
     ).toBeInTheDocument()
