@@ -30,9 +30,19 @@ export const StatusFrame = ({
 }: StatusFrameProps) => (
   <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-night-950">
     {background}
-    <Glow color="violet" className="top-[300px] -left-[250px] size-[1100px]" />
-    <Glow className="-top-[250px] -right-[160px] size-[800px]" />
+    <div
+      aria-hidden="true"
+      data-intro="glows"
+      className="pointer-events-none absolute inset-0 -z-10"
+    >
+      <Glow
+        color="violet"
+        className="top-[300px] -left-[250px] size-[1100px]"
+      />
+      <Glow className="-top-[250px] -right-[160px] size-[800px]" />
+    </div>
     <header
+      data-intro="header"
       className={`${SITE_CONTAINER} flex h-16 items-center justify-between md:h-22`}
     >
       <Link
@@ -58,7 +68,7 @@ export const StatusFrame = ({
         {children}
       </div>
     </main>
-    <footer className={SITE_CONTAINER}>
+    <footer data-intro="footer" className={SITE_CONTAINER}>
       <div className="flex flex-col items-center gap-3 border-t border-white/8 py-5 text-note md:h-18 md:flex-row-reverse md:justify-between md:py-0">
         <ul className="flex flex-col items-center gap-3 md:flex-row md:gap-7">
           {SITE_SOCIAL.length > 0 ? (

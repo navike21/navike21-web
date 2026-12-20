@@ -49,5 +49,13 @@ export { clearToasts, dismissToast, toast, Toaster } from './organisms/toaster'
 export type { ToastTone } from './organisms/toaster'
 
 // Helpers
-export { cx, IDLE_FORM_STATE } from './lib'
+export {
+  cx,
+  FINE_POINTER,
+  gsap,
+  IDLE_FORM_STATE,
+  MOTION_OK,
+  motionAllowed,
+  useGSAP,
+} from './lib'
 export type { FormState } from './lib'

@@ -22,7 +22,7 @@ type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="es" className={fontVariables}>
+    <html lang="es" className={fontVariables} suppressHydrationWarning>
       <body>
         {children}
         <Analytics />
