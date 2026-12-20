@@ -88,13 +88,24 @@ type RollingNumberProps = {
   readonly roll: boolean
 }
 
+type Place = {
+  /** 1 for the ones, 10 for the tens, and so on: what keeps the digit. */
+  readonly place: number
+  readonly digit: string
+}
+
+/** Each digit with its place, counted from the right. */
+const toPlaces = (value: string): readonly Place[] =>
+  value.split('').map((digit, index) => ({
+    place: 10 ** (value.length - 1 - index),
+    digit,
+  }))
+
 /** A number whose digits roll like an odometer when they change. */
 export const RollingNumber = ({ value, roll }: RollingNumberProps) => (
   <span className="inline-flex">
-    {value.split('').map((digit, index) => (
-      // Digits keep their place: the first is always the tens.
-      // oxlint-disable-next-line react/no-array-index-key -- position is the identity
-      <RollingDigit key={index} digit={digit} roll={roll} />
+    {toPlaces(value).map(({ place, digit }) => (
+      <RollingDigit key={place} digit={digit} roll={roll} />
     ))}
   </span>
 )
