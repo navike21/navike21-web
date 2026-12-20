@@ -1,5 +1,7 @@
+export { PRIVACY_POLICY_PATH } from './domain/privacyPolicy'
 export { mailtoUrl, SITE_CONTACT, whatsappUrl } from './domain/siteInfo'
 export { ContactSection } from './presentation/ContactSection'
+export { PrivacyPolicyScreen } from './presentation/PrivacyPolicyScreen'
 export { SiteFooter } from './presentation/SiteFooter'
 export { SiteHeader } from './presentation/SiteHeader'
 export { CONTACT_ANCHOR, SITE_CONTAINER } from './presentation/siteLayout'

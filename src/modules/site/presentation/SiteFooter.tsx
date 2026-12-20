@@ -1,8 +1,10 @@
 import 'server-only'
 import { Logo } from '@shared/ui'
+import Link from 'next/link'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 
+import { PRIVACY_POLICY_PATH } from '../domain/privacyPolicy'
 import {
   COMPANY,
   mailtoUrl,
@@ -79,9 +81,17 @@ export const SiteFooter = async () => {
             </FooterColumn>
           </div>
         </div>
-        <p className="border-t border-line-subtle pt-8 text-note text-content-tertiary">
-          © {year} {COMPANY.legalName} · {SITE_CONTACT.city}
-        </p>
+        <div className="flex flex-col gap-3 border-t border-line-subtle pt-8 text-note text-content-tertiary sm:flex-row sm:justify-between">
+          <p>
+            © {year} {COMPANY.legalName} · {SITE_CONTACT.city}
+          </p>
+          <Link
+            href={PRIVACY_POLICY_PATH}
+            className="transition-colors hover:text-content-primary"
+          >
+            Política de privacidad
+          </Link>
+        </div>
       </div>
     </footer>
   )

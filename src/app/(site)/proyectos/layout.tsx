@@ -1,6 +1,7 @@
 import { ContactForm } from '@modules/contact/client'
 import {
   ContactSection,
+  PRIVACY_POLICY_PATH,
   SiteFooter,
   SiteHeader,
   SITE_CONTACT,
@@ -21,6 +22,7 @@ export default function ProjectsLayout({ children }: SiteLayoutProps) {
         <ContactSection>
           <ContactForm
             whatsappHref={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+            privacyHref={PRIVACY_POLICY_PATH}
           />
         </ContactSection>
       </main>

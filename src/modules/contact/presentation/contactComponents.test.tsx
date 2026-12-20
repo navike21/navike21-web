@@ -32,7 +32,12 @@ describe('contact form', () => {
       status: 'success',
       message: '¡Gracias, Ana! Recibimos tu mensaje y te respondemos pronto.',
     })
-    render(<ContactForm whatsappHref={WHATSAPP} />)
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+      />,
+    )
 
     // Act
     await act(async () => {
@@ -47,6 +52,19 @@ describe('contact form', () => {
     expect(screen.getByRole('status')).toHaveTextContent('¡Gracias, Ana!')
   })
 
+  it('opens the privacy policy in a new tab from the consent checkbox', () => {
+    // Arrange
+    const privacyHref = '/politica-de-privacidad'
+
+    // Act
+    render(<ContactForm whatsappHref={WHATSAPP} privacyHref={privacyHref} />)
+
+    // Assert
+    const link = screen.getByRole('link', { name: 'política de privacidad' })
+    expect(link).toHaveAttribute('href', privacyHref)
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
   it('shows the errors next to each field', async () => {
     // Arrange
     mocks.send.mockResolvedValue({
@@ -58,7 +76,12 @@ describe('contact form', () => {
         privacy: 'Acepta la política de privacidad para enviar.',
       },
     })
-    render(<ContactForm whatsappHref={WHATSAPP} />)
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+      />,
+    )
 
     // Act
     await act(async () => {

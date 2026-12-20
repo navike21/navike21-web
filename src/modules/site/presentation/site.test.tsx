@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
+import {
+  PRIVACY_POLICY_SECTIONS,
+  PRIVACY_POLICY_UPDATED_ON,
+} from '../domain/privacyPolicy'
 import { ContactSection } from './ContactSection'
+import { PrivacyPolicyScreen } from './PrivacyPolicyScreen'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -87,5 +92,31 @@ describe('public site shell', () => {
       'href',
       '/proyectos',
     )
+    expect(
+      screen.getByRole('link', { name: 'Política de privacidad' }),
+    ).toHaveAttribute('href', '/politica-de-privacidad')
+  })
+
+  it('shows the privacy policy under Peruvian law with every section', () => {
+    // Arrange
+    const sectionCount = PRIVACY_POLICY_SECTIONS.length
+
+    // Act
+    render(<PrivacyPolicyScreen />)
+
+    // Assert
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Política de privacidad/ }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(
+      sectionCount,
+    )
+    expect(
+      screen.getByText(/RUC 20608133209, con domicilio en Jr. Pomabamba 361/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Ley N.° 29733/)).toBeInTheDocument()
+    expect(
+      screen.getByText(`Actualizada el ${PRIVACY_POLICY_UPDATED_ON}`),
+    ).toBeInTheDocument()
   })
 })
