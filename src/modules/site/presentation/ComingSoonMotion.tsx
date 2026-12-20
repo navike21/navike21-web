@@ -79,15 +79,10 @@ const playEntrance = (): void => {
     .from('[data-intro="footer"]', { opacity: 0, duration: 1.4 }, 1.7)
 }
 
-/** Slow breathing of the photo and the lights once the page is in. */
+/** The lights breathe slowly once the page is in. */
 const playAmbience = (): void => {
-  gsap.to(`${PHOTO} img`, {
-    scale: 1.07,
-    duration: 18,
-    ease: 'sine.inOut',
-    repeat: -1,
-    yoyo: true,
-  })
+  // The photo stays still on purpose: scaling it forever keeps the browser
+  // drawing it from a low resolution copy, which looks pixelated on phones.
   gsap.to(`${GLOWS} > *`, {
     scale: 1.15,
     opacity: 0.75,

@@ -16,7 +16,7 @@ const PHOTO_ALT = ''
 
 /** 2K photo, landscape on wide screens and portrait on phones. */
 const ComingSoonPhoto = () => {
-  const common = { alt: PHOTO_ALT, quality: 80, priority: true, sizes: '100vw' }
+  const common = { alt: PHOTO_ALT, quality: 90, priority: true, sizes: '100vw' }
   const {
     props: { srcSet: desktop },
   } = getImageProps({

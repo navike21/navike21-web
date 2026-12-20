@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   images: {
+    // 90 is for full screen photos, where 75 shows blocks in dark areas.
+    qualities: [75, 90],
     remotePatterns: [
       { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
     ],

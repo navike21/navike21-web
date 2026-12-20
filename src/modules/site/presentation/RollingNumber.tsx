@@ -34,47 +34,34 @@ const RollingDigit = ({ digit, roll }: RollingDigitProps) => {
       gsap
         .timeline({ onComplete: done })
         .fromTo(
-          '[data-roll="in"]',
-          { yPercent: 70, opacity: 0, filter: 'blur(6px)' },
-          {
-            yPercent: 0,
-            opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.7,
-            ease: 'expo.out',
-          },
+          '[data-roll="out"]',
+          { yPercent: 0, opacity: 1 },
+          { yPercent: -100, opacity: 0, duration: 0.45, ease: 'power2.in' },
           0,
         )
         .fromTo(
-          '[data-roll="out"]',
-          { yPercent: 0, opacity: 1, filter: 'blur(0px)' },
-          {
-            yPercent: -70,
-            opacity: 0,
-            filter: 'blur(6px)',
-            duration: 0.45,
-            ease: 'power3.in',
-          },
-          0,
+          '[data-roll="in"]',
+          { yPercent: 100, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.65, ease: 'expo.out' },
+          0.12,
         )
     },
     { dependencies: [pair], scope },
   )
 
   return (
+    // A fixed cell per digit: Poppins has no tabular figures, so a 1 would
+    // be half as wide as a 0 and the number would jump. clip-path keeps the
+    // rolling digits inside the cell on every browser.
     <span
       ref={scope}
-      className="relative -my-[0.12em] inline-block overflow-hidden py-[0.12em]"
+      className="relative -my-[0.1em] inline-block h-[1.2em] w-[0.6em] overflow-hidden text-center leading-[1.2em] [clip-path:inset(0)]"
     >
-      <span data-roll="in" className="inline-block">
+      <span data-roll="in" className="absolute inset-0">
         {pair.current}
       </span>
       {pair.previous === null ? null : (
-        <span
-          aria-hidden="true"
-          data-roll="out"
-          className="absolute inset-x-0 top-[0.12em] inline-block"
-        >
+        <span aria-hidden="true" data-roll="out" className="absolute inset-0">
           {pair.previous}
         </span>
       )}
