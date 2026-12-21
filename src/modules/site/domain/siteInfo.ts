@@ -1,3 +1,10 @@
+/**
+ * The site's public address. Sitemap, robots.txt and the JSON-LD always
+ * point here, whatever environment builds them: Vercel's system variables
+ * are not available when those files are prerendered.
+ */
+export const SITE_ORIGIN = new URL('https://navike21.com')
+
 /** Contact details shown on every public page (from the Figma web design). */
 export const SITE_CONTACT = {
   whatsappLabel: '+51 991 400 860',
