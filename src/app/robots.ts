@@ -1,10 +1,9 @@
-import { readAppEnv } from '@shared/infrastructure/config'
+import { SITE_ORIGIN } from '@modules/site'
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
-  const { publicUrl } = readAppEnv()
   return {
     rules: { userAgent: '*', allow: '/', disallow: '/admin' },
-    sitemap: new URL('/sitemap.xml', publicUrl).href,
+    sitemap: new URL('/sitemap.xml', SITE_ORIGIN).href,
   }
 }

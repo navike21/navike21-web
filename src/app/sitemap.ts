@@ -1,5 +1,4 @@
-import { PRIVACY_POLICY_PATH } from '@modules/site'
-import { readAppEnv } from '@shared/infrastructure/config'
+import { PRIVACY_POLICY_PATH, SITE_ORIGIN } from '@modules/site'
 import type { MetadataRoute } from 'next'
 
 /**
@@ -7,15 +6,14 @@ import type { MetadataRoute } from 'next'
  * (1 Mar 2027) this list grows with every public page, case and article.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const { publicUrl } = readAppEnv()
   return [
     {
-      url: new URL('/', publicUrl).href,
+      url: new URL('/', SITE_ORIGIN).href,
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: new URL(PRIVACY_POLICY_PATH, publicUrl).href,
+      url: new URL(PRIVACY_POLICY_PATH, SITE_ORIGIN).href,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
