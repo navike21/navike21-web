@@ -19,6 +19,11 @@ const HOME_PATH = '/'
 const MAINTENANCE_PATH = '/mantenimiento'
 /** Pages that stay reachable while the site shows the coming soon page. */
 const COMING_SOON_OPEN_PATHS = new Set([HOME_PATH, '/politica-de-privacidad'])
+/**
+ * Served in every mode: the sales deck PDF, whose link goes to prospects
+ * (rewritten to the file in next.config.ts).
+ */
+const ALWAYS_OPEN_PATHS = new Set(['/presentacion'])
 
 /**
  * SITE_MODE decides what the public site shows. The admin always works, so
@@ -27,6 +32,7 @@ const COMING_SOON_OPEN_PATHS = new Set([HOME_PATH, '/politica-de-privacidad'])
 const siteModeResponse = (request: NextRequest): NextResponse => {
   const { mode } = readSiteEnv()
   const { pathname } = request.nextUrl
+  if (ALWAYS_OPEN_PATHS.has(pathname)) return NextResponse.next()
   if (mode === 'maintenance' && pathname !== MAINTENANCE_PATH) {
     return NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
       status: 503,

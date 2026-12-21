@@ -7,5 +7,7 @@ export {
   readSmtpEnv,
 } from './env'
 export type { AppEnv, BlobEnv, DatabaseEnv, SessionEnv, SmtpEnv } from './env'
+export { readAnalyticsEnv } from './analytics'
+export type { AnalyticsEnv } from './analytics'
 export { readSiteEnv } from './siteMode'
 export type { SiteEnv, SiteMode } from './siteMode'

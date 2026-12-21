@@ -1,3 +1,4 @@
+import { CookieChoiceButton } from '@shared/infrastructure/analytics'
 import { Eyebrow, Glow } from '@shared/ui'
 
 import {
@@ -11,19 +12,22 @@ import { SITE_CONTAINER } from './siteLayout'
 
 const TEXT = 'text-body-lg text-content-primary/74'
 
-const Block = ({ block }: { readonly block: PolicyBlock }) =>
-  block.kind === 'paragraph' ? (
-    <p className={TEXT}>{block.text}</p>
-  ) : (
+const Block = ({ block }: { readonly block: PolicyBlock }) => {
+  if (block.kind === 'cookieChoice') return <CookieChoiceButton />
+  if (block.kind === 'paragraph') return <p className={TEXT}>{block.text}</p>
+  return (
     <ul className={`${TEXT} flex list-disc flex-col gap-2 pl-6`}>
       {block.items.map((item) => (
         <li key={item}>{item}</li>
       ))}
     </ul>
   )
+}
 
-const blockKey = (block: PolicyBlock): string =>
-  block.kind === 'paragraph' ? block.text : block.items.join('|')
+const blockKey = (block: PolicyBlock): string => {
+  if (block.kind === 'cookieChoice') return 'cookie-choice'
+  return block.kind === 'paragraph' ? block.text : block.items.join('|')
+}
 
 const Section = ({ section }: { readonly section: PolicySection }) => (
   <section
