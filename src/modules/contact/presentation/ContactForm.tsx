@@ -1,5 +1,6 @@
 'use client'
 
+import { trackEvent } from '@shared/infrastructure/analytics'
 import {
   Alert,
   ArrowRightIcon,
@@ -76,6 +77,12 @@ export const ContactForm = ({
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now())
   }, [])
+
+  useEffect(() => {
+    if (state.status === 'success') {
+      trackEvent('generate_lead', { form: 'conversemos', page_path: page })
+    }
+  }, [state, page])
 
   if (state.status === 'success') {
     return (

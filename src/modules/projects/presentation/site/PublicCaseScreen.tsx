@@ -1,5 +1,5 @@
 import 'server-only'
-import { SITE_CONTAINER } from '@modules/site'
+import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
 import { ArrowRightIcon, Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -156,6 +156,7 @@ export const publicCaseMetadata = async (slug: string): Promise<Metadata> => {
     description: view.seoDescription,
     alternates: { canonical: view.card.href },
     openGraph: {
+      ...SITE_OPEN_GRAPH,
       type: 'article',
       title: view.seoTitle,
       description: view.seoDescription,

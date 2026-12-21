@@ -1,4 +1,9 @@
 export { PRIVACY_POLICY_PATH } from './domain/privacyPolicy'
+export {
+  organizationJsonLd,
+  serializeJsonLd,
+  SITE_OPEN_GRAPH,
+} from './domain/seo'
 export { mailtoUrl, SITE_CONTACT, whatsappUrl } from './domain/siteInfo'
 export { ComingSoonScreen } from './presentation/ComingSoonScreen'
 export { ContactSection } from './presentation/ContactSection'
