@@ -22,14 +22,17 @@ type RootLayoutProps = {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
-  const { measurementId } = readAnalyticsEnv()
+  const { measurementId, askConsent } = readAnalyticsEnv()
 
   return (
     <html lang="es" className={fontVariables} suppressHydrationWarning>
       <body>
         {children}
         <Analytics />
-        <GoogleAnalytics measurementId={measurementId} />
+        <GoogleAnalytics
+          measurementId={measurementId}
+          askConsent={askConsent}
+        />
       </body>
     </html>
   )

@@ -43,4 +43,26 @@ describe('analytics env', () => {
     // Assert
     expect(analytics.measurementId).toBe(expected)
   })
+
+  it.each([
+    [
+      {
+        VERCEL_ENV: 'production',
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-ABC123XYZ',
+      },
+      true,
+    ],
+    [{ VERCEL_ENV: 'production' }, false],
+    [{ VERCEL_ENV: 'preview' }, true],
+    [{}, false],
+  ])('asks for consent with %j: %s', (source, expected) => {
+    // Arrange
+    const env = source
+
+    // Act
+    const analytics = readAnalyticsEnv(env)
+
+    // Assert
+    expect(analytics.askConsent).toBe(expected)
+  })
 })

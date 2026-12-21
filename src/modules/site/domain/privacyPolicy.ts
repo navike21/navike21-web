@@ -12,6 +12,8 @@ export const PRIVACY_POLICY_UPDATED_ON = '21 de diciembre de 2026'
 export type PolicyBlock =
   | { readonly kind: 'paragraph'; readonly text: string }
   | { readonly kind: 'list'; readonly items: readonly string[] }
+  /** The button that shows the cookie notice again. */
+  | { readonly kind: 'cookieChoice' }
 
 export type PolicySection = {
   readonly id: string
@@ -22,6 +24,8 @@ export type PolicySection = {
 const paragraph = (text: string): PolicyBlock => ({ kind: 'paragraph', text })
 
 const list = (...items: string[]): PolicyBlock => ({ kind: 'list', items })
+
+const cookieChoice: PolicyBlock = { kind: 'cookieChoice' }
 
 export const PRIVACY_POLICY_INTRO =
   'En navike21 cuidamos los datos que nos confías. Aquí te contamos qué datos recogemos en navike21.com, para qué los usamos, con quién los compartimos y cómo puedes ejercer tus derechos.'
@@ -70,7 +74,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Cuando navegas por navike21.com usamos Vercel Web Analytics para contar visitas de forma agregada: páginas vistas, país, tipo de dispositivo y navegador, y la página de la que vienes. Esta herramienta no usa cookies y no nos permite saber quién eres.',
       ),
       paragraph(
-        'También usamos Google Analytics 4, un servicio de Google, para medir cómo se usa navike21.com. Google Analytics guarda cookies en tu navegador que le asignan un identificador aleatorio y, con ellas, registra:',
+        'Si lo aceptas en el aviso de cookies, también usamos Google Analytics 4, un servicio de Google, para medir cómo se usa navike21.com. Google Analytics guarda cookies en tu navegador que le asignan un identificador aleatorio y, con ellas, registra:',
       ),
       list(
         'Las páginas que ves, cuánto tiempo pasas en ellas y los enlaces o botones en los que haces clic.',
@@ -112,7 +116,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Tratamos tus datos con tu consentimiento, que nos das al marcar la casilla de aceptación de esta política antes de enviar el formulario de contacto o al dejar tu correo en la lista de espera, y para dar los pasos previos a un posible contrato que tú nos pides. Puedes retirar tu consentimiento en cualquier momento, sin que eso afecte lo que hicimos antes de que lo retiraras.',
       ),
       paragraph(
-        'La medición con Google Analytics es opcional: puedes evitarla en cualquier momento como te explicamos en la sección "Cookies y cómo desactivar la medición", y el sitio funciona igual.',
+        'La medición con Google Analytics se basa en tu consentimiento, que nos das al pulsar Aceptar en el aviso de cookies. Si pulsas Rechazar, Google Analytics no se carga y el sitio funciona igual. Puedes cambiar tu elección cuando quieras, como te explicamos en la sección "Cookies y cómo desactivar la medición".',
       ),
     ],
   },
@@ -154,16 +158,21 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '8. Cookies y cómo desactivar la medición',
     blocks: [
       paragraph(
-        'Una cookie es un pequeño archivo que un sitio guarda en tu navegador. En navike21.com solo usan cookies Google Analytics, con las cookies _ga y _ga_ seguida del código de nuestra propiedad, y el gestor de contenido, con una cookie de sesión que solo existe cuando una persona del equipo inicia sesión.',
+        'Una cookie es un pequeño archivo que un sitio guarda en tu navegador. En navike21.com solo usan cookies Google Analytics, si lo aceptas, con las cookies _ga y _ga_ seguida del código de nuestra propiedad, y el gestor de contenido, con una cookie de sesión que solo existe cuando una persona del equipo inicia sesión.',
+      ),
+      paragraph(
+        'Tu respuesta al aviso de cookies se guarda solo en tu navegador, en su almacenamiento local, y no la enviamos a ningún servidor.',
       ),
       paragraph(
         'Puedes evitar la medición de Google Analytics de estas formas:',
       ),
       list(
+        'Pulsar Rechazar en el aviso de cookies o, si ya lo aceptaste, cambiar tu elección con el botón de abajo. Al rechazar, borramos las cookies de Google Analytics de tu navegador.',
         'Bloquear o borrar las cookies desde la configuración de tu navegador.',
         'Instalar el complemento de inhabilitación de Google Analytics que Google ofrece para los principales navegadores.',
         'Navegar en modo privado o con un bloqueador de rastreadores.',
       ),
+      cookieChoice,
     ],
   },
   {
