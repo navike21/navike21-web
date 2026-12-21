@@ -10,6 +10,13 @@ const securityHeaders = [
   },
 ]
 
+/** Short link to the sales deck, the PDF exported from Figma. */
+const SALES_DECK_PATH = '/presentacion'
+const SALES_DECK_FILE = '/docs/navike21-presentacion.pdf'
+
+/** The deck goes to prospects by link only: keep it out of search results. */
+const noIndex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' }
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -22,7 +29,24 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: SALES_DECK_PATH,
+        headers: [
+          noIndex,
+          {
+            key: 'Content-Disposition',
+            value: 'inline; filename="navike21-presentacion.pdf"',
+          },
+        ],
+      },
+      { source: '/docs/:path*', headers: [noIndex] },
+    ]
+  },
+  // Until the PDF is in public/docs, the link answers with the 404 page.
+  async rewrites() {
+    return [{ source: SALES_DECK_PATH, destination: SALES_DECK_FILE }]
   },
 }
 
