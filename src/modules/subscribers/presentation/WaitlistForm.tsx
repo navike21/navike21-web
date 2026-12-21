@@ -1,5 +1,6 @@
 'use client'
 
+import { trackEvent } from '@shared/infrastructure/analytics'
 import {
   AlertCircleIcon,
   ArrowRightIcon,
@@ -43,6 +44,11 @@ export const WaitlistForm = ({
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now())
   }, [])
+
+  useEffect(() => {
+    if (state.status === 'success')
+      trackEvent('sign_up', { method: 'waitlist' })
+  }, [state])
 
   if (state.status === 'success') {
     return (
