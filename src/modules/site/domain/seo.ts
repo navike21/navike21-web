@@ -39,4 +39,4 @@ export const organizationJsonLd = (siteUrl: URL) => ({
 
 /** Escapes < so the JSON can't close the script tag it lives in. */
 export const serializeJsonLd = (data: object): string =>
-  JSON.stringify(data).replaceAll('<', '\\u003c')
+  JSON.stringify(data).replaceAll('<', String.raw`\u003c`)
