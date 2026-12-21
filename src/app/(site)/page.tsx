@@ -5,9 +5,9 @@ import {
   serializeJsonLd,
   SITE_CONTACT,
   SITE_OPEN_GRAPH,
+  SITE_ORIGIN,
 } from '@modules/site'
 import { WaitlistForm } from '@modules/subscribers/client'
-import { readAppEnv } from '@shared/infrastructure/config'
 import type { Metadata } from 'next'
 
 const TITLE = 'navike21 · Nueva web en camino'
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 }
 
 export default function HomePage() {
-  const organization = organizationJsonLd(readAppEnv().publicUrl)
+  const organization = organizationJsonLd(SITE_ORIGIN)
 
   return (
     <ComingSoonScreen>
