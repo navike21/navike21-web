@@ -7,7 +7,7 @@ import { COMPANY, SITE_CONTACT } from './siteInfo'
  */
 export const PRIVACY_POLICY_PATH = '/politica-de-privacidad'
 
-export const PRIVACY_POLICY_UPDATED_ON = '19 de diciembre de 2026'
+export const PRIVACY_POLICY_UPDATED_ON = '21 de diciembre de 2026'
 
 export type PolicyBlock =
   | { readonly kind: 'paragraph'; readonly text: string }
@@ -70,6 +70,17 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Cuando navegas por navike21.com usamos Vercel Web Analytics para contar visitas de forma agregada: páginas vistas, país, tipo de dispositivo y navegador, y la página de la que vienes. Esta herramienta no usa cookies y no nos permite saber quién eres.',
       ),
       paragraph(
+        'También usamos Google Analytics 4, un servicio de Google, para medir cómo se usa navike21.com. Google Analytics guarda cookies en tu navegador que le asignan un identificador aleatorio y, con ellas, registra:',
+      ),
+      list(
+        'Las páginas que ves, cuánto tiempo pasas en ellas y los enlaces o botones en los que haces clic.',
+        'Cómo llegaste al sitio, por ejemplo desde un buscador, una red social o un enlace.',
+        'Tu ciudad o país aproximados, el tipo de dispositivo, el sistema operativo, el navegador y el idioma.',
+      ),
+      paragraph(
+        'Google Analytics 4 no guarda tu dirección IP, no te pide tu nombre ni tu correo y no cruzamos sus datos con los de nuestros formularios.',
+      ),
+      paragraph(
         'No te pedimos datos sensibles, como datos de salud, origen racial o étnico, opiniones políticas o creencias religiosas. Te pedimos que no los incluyas en tu mensaje.',
       ),
     ],
@@ -83,10 +94,10 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Enviarte un correo automático que confirma que recibimos tu mensaje.',
         'Si te anotaste en la lista de espera, escribirte una sola vez, el día del lanzamiento de la nueva web.',
         'Mantener la seguridad del sitio y evitar spam y abusos.',
-        'Conocer, de forma agregada y anónima, cómo se usa el sitio para mejorarlo.',
+        'Medir, con estadísticas de conjunto, cómo se usa el sitio y de dónde llegan las visitas, para mejorarlo.',
       ),
       paragraph(
-        'No usamos tus datos para enviarte publicidad sin tu permiso, no los vendemos y no tomamos decisiones automatizadas ni elaboramos perfiles sobre ti.',
+        'No usamos tus datos para enviarte publicidad sin tu permiso, no los vendemos y no tomamos decisiones automatizadas ni elaboramos perfiles sobre ti. No usamos Google Analytics para publicidad: no activamos sus funciones publicitarias ni Google Signals.',
       ),
       paragraph(
         'Los datos del formulario son necesarios para responderte. Si no nos los das, no podremos atender tu consulta por este medio, pero siempre puedes escribirnos por WhatsApp o correo.',
@@ -100,6 +111,9 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
       paragraph(
         'Tratamos tus datos con tu consentimiento, que nos das al marcar la casilla de aceptación de esta política antes de enviar el formulario de contacto o al dejar tu correo en la lista de espera, y para dar los pasos previos a un posible contrato que tú nos pides. Puedes retirar tu consentimiento en cualquier momento, sin que eso afecte lo que hicimos antes de que lo retiraras.',
       ),
+      paragraph(
+        'La medición con Google Analytics es opcional: puedes evitarla en cualquier momento como te explicamos en la sección "Cookies y cómo desactivar la medición", y el sitio funciona igual.',
+      ),
     ],
   },
   {
@@ -111,6 +125,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
       ),
       list(
         'Vercel Inc., que aloja el sitio y ofrece la analítica de visitas, con servidores en Estados Unidos.',
+        'Google LLC, que presta Google Analytics, con servidores en Estados Unidos y otros países.',
         'Neon, el servicio de base de datos donde guardamos los mensajes, con servidores en Estados Unidos.',
         'Nuestro proveedor de correo electrónico del dominio navike21.com, con el que te respondemos y te enviamos la confirmación.',
       ),
@@ -129,11 +144,31 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
       paragraph(
         'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde nuestra última comunicación. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
       ),
+      paragraph(
+        'Google Analytics guarda los datos de cada visita durante 14 meses y luego los borra. Sus cookies duran hasta 2 años en tu navegador, salvo que las borres antes.',
+      ),
+    ],
+  },
+  {
+    id: 'cookies',
+    title: '8. Cookies y cómo desactivar la medición',
+    blocks: [
+      paragraph(
+        'Una cookie es un pequeño archivo que un sitio guarda en tu navegador. En navike21.com solo usan cookies Google Analytics, con las cookies _ga y _ga_ seguida del código de nuestra propiedad, y el gestor de contenido, con una cookie de sesión que solo existe cuando una persona del equipo inicia sesión.',
+      ),
+      paragraph(
+        'Puedes evitar la medición de Google Analytics de estas formas:',
+      ),
+      list(
+        'Bloquear o borrar las cookies desde la configuración de tu navegador.',
+        'Instalar el complemento de inhabilitación de Google Analytics que Google ofrece para los principales navegadores.',
+        'Navegar en modo privado o con un bloqueador de rastreadores.',
+      ),
     ],
   },
   {
     id: 'seguridad',
-    title: '8. Cómo los protegemos',
+    title: '9. Cómo los protegemos',
     blocks: [
       paragraph(
         'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash.',
@@ -142,7 +177,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
   },
   {
     id: 'derechos',
-    title: '9. Tus derechos',
+    title: '10. Tus derechos',
     blocks: [
       paragraph(
         'Puedes ejercer en cualquier momento, de forma gratuita, tus derechos de información, acceso (incluida la portabilidad de tus datos), rectificación, cancelación o supresión, y oposición, así como retirar tu consentimiento.',
@@ -160,7 +195,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
   },
   {
     id: 'menores',
-    title: '10. Menores de edad',
+    title: '11. Menores de edad',
     blocks: [
       paragraph(
         'Nuestros servicios están pensados para personas adultas y empresas. Si tienes menos de 14 años, no nos envíes tus datos: pide a tu madre, padre o tutor que se comunique con nosotros.',
@@ -169,7 +204,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
   },
   {
     id: 'cambios',
-    title: '11. Cambios en esta política',
+    title: '12. Cambios en esta política',
     blocks: [
       paragraph(
         'Podemos actualizar esta política cuando cambien nuestros servicios o la ley. Publicaremos siempre aquí la versión vigente con su fecha de actualización, y si el cambio es importante te lo avisaremos antes de usar tus datos de otra forma.',

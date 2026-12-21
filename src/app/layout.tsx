@@ -1,4 +1,5 @@
-import { readAppEnv } from '@shared/infrastructure/config'
+import { GoogleAnalytics } from '@shared/infrastructure/analytics'
+import { readAnalyticsEnv, readAppEnv } from '@shared/infrastructure/config'
 import { fontVariables } from '@shared/styles/fonts'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
@@ -21,11 +22,14 @@ type RootLayoutProps = {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  const { measurementId } = readAnalyticsEnv()
+
   return (
     <html lang="es" className={fontVariables} suppressHydrationWarning>
       <body>
         {children}
         <Analytics />
+        <GoogleAnalytics measurementId={measurementId} />
       </body>
     </html>
   )
