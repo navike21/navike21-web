@@ -1,3 +1,4 @@
+import { SITE_OPEN_GRAPH } from '@modules/site'
 import { GoogleAnalytics } from '@shared/infrastructure/analytics'
 import { readAnalyticsEnv, readAppEnv } from '@shared/infrastructure/config'
 import { fontVariables } from '@shared/styles/fonts'
@@ -10,11 +11,13 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: readAppEnv().appUrl,
   title: {
-    default: 'navike21 · Software, web y marketing digital',
+    default: 'navike21 · Software, web y apps a medida',
     template: '%s · navike21',
   },
   description:
-    'Desarrollamos webs, software, apps y estrategias digitales para empresas.',
+    'Empresa de software de Lima: desarrollamos webs, sistemas y apps a medida para pymes y emprendedores.',
+  openGraph: { ...SITE_OPEN_GRAPH, type: 'website' },
+  twitter: { card: 'summary_large_image' },
 }
 
 type RootLayoutProps = {

@@ -1,4 +1,9 @@
-import { readSiteEnv } from '@shared/infrastructure/config'
+import {
+  HOME_PATH,
+  MAINTENANCE_PATH,
+  readSiteEnv,
+  siteRoute,
+} from '@shared/infrastructure/config'
 import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
   SESSION_COOKIE_NAME,
@@ -15,32 +20,22 @@ const PUBLIC_ADMIN_PATHS = [
 const isPublicAdminPath = (pathname: string): boolean =>
   PUBLIC_ADMIN_PATHS.some((path) => pathname.startsWith(path))
 
-const HOME_PATH = '/'
-const MAINTENANCE_PATH = '/mantenimiento'
-/** Pages that stay reachable while the site shows the coming soon page. */
-const COMING_SOON_OPEN_PATHS = new Set([HOME_PATH, '/politica-de-privacidad'])
 /**
- * Served in every mode: the sales deck PDF, whose link goes to prospects
- * (rewritten to the file in next.config.ts).
- */
-const ALWAYS_OPEN_PATHS = new Set(['/presentacion'])
-
-/**
- * SITE_MODE decides what the public site shows. The admin always works, so
- * the team can keep editing during the coming soon period or maintenance.
+ * SITE_MODE decides what the public site shows (see siteRoute). The admin
+ * always works, so the team can keep editing during the coming soon period
+ * or maintenance.
  */
 const siteModeResponse = (request: NextRequest): NextResponse => {
   const { mode } = readSiteEnv()
-  const { pathname } = request.nextUrl
-  if (ALWAYS_OPEN_PATHS.has(pathname)) return NextResponse.next()
-  if (mode === 'maintenance' && pathname !== MAINTENANCE_PATH) {
+  const route = siteRoute(mode, request.nextUrl.pathname)
+  if (route === 'maintenance') {
     return NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
       status: 503,
       headers: { 'Retry-After': '1800' },
     })
   }
-  if (mode === 'coming_soon' && !COMING_SOON_OPEN_PATHS.has(pathname)) {
-    return NextResponse.rewrite(new URL(HOME_PATH, request.url))
+  if (route === 'home') {
+    return NextResponse.redirect(new URL(HOME_PATH, request.url), 307)
   }
   return NextResponse.next()
 }

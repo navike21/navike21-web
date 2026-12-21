@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 
 import { removeAnalyticsCookies } from './consent'
 import { CookieNotice } from './CookieNotice'
+import { trackWhatsappClicks } from './events'
 import { useAnalyticsConsent } from './useAnalyticsConsent'
 
 type GoogleAnalyticsProps = {
@@ -35,6 +36,9 @@ export function GoogleAnalytics({
     }
     removeAnalyticsCookies()
   }, [consent, measurementId])
+
+  const measuring = consent === 'granted' && measurementId !== null
+  useEffect(() => (measuring ? trackWhatsappClicks() : undefined), [measuring])
 
   if (!askConsent) return null
   if (consent === 'unanswered') return <CookieNotice />
