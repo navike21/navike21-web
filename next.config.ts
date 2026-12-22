@@ -14,7 +14,11 @@ const securityHeaders = [
 const SALES_DECK_PATH = '/presentacion'
 const SALES_DECK_FILE = '/docs/navike21-presentacion.pdf'
 
-/** The deck goes to prospects by link only: keep it out of search results. */
+/**
+ * Out of search results: the deck goes to prospects by link only, and the
+ * content manager is private. Google has to crawl these to see the header,
+ * so robots.txt does not block them.
+ */
 const noIndex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' }
 
 const nextConfig: NextConfig = {
@@ -42,6 +46,8 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: '/docs/:path*', headers: [noIndex] },
+      { source: '/admin', headers: [noIndex] },
+      { source: '/admin/:path*', headers: [noIndex] },
     ]
   },
   // Until the PDF is in public/docs, the link answers with the 404 page.

@@ -12,10 +12,16 @@ vi.mock('next/script', () => ({
   ),
 }))
 
+const pathname = vi.hoisted(() => ({ current: '/' }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => pathname.current,
+}))
+
 const ID = 'G-ABC123XYZ'
 
 describe('GoogleAnalytics', () => {
   afterEach(() => {
+    pathname.current = '/'
     localStorage.clear()
     Reflect.deleteProperty(globalThis, `ga-disable-${ID}`)
   })
@@ -117,5 +123,50 @@ describe('GoogleAnalytics', () => {
 
     // Assert
     expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull()
+  })
+
+  it('shows no notice and loads no GA in the content manager', () => {
+    // Arrange
+    pathname.current = '/admin/iniciar-sesion'
+    saveConsent('granted')
+
+    // Act
+    const { container } = render(
+      <GoogleAnalytics measurementId={ID} askConsent />,
+    )
+
+    // Assert
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('turns GA off while the visitor is in the content manager', () => {
+    // Arrange
+    saveConsent('granted')
+    const { rerender } = render(
+      <GoogleAnalytics measurementId={ID} askConsent />,
+    )
+
+    // Act
+    pathname.current = '/admin'
+    rerender(<GoogleAnalytics measurementId={ID} askConsent />)
+
+    // Assert
+    expect(Reflect.get(globalThis, `ga-disable-${ID}`)).toBe(true)
+  })
+
+  it('turns GA back on when the visitor returns to the site', () => {
+    // Arrange
+    saveConsent('granted')
+    pathname.current = '/admin'
+    const { rerender } = render(
+      <GoogleAnalytics measurementId={ID} askConsent />,
+    )
+
+    // Act
+    pathname.current = '/'
+    rerender(<GoogleAnalytics measurementId={ID} askConsent />)
+
+    // Assert
+    expect(Reflect.get(globalThis, `ga-disable-${ID}`)).toBe(false)
   })
 })
