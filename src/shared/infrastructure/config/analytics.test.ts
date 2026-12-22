@@ -17,7 +17,14 @@ describe('analytics env', () => {
       'G-ABC123XYZ',
     ],
     [
-      { VERCEL_ENV: 'preview', NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-ABC123XYZ' },
+      { VERCEL_ENV: 'preview', NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-QA123XYZ' },
+      'G-QA123XYZ',
+    ],
+    [
+      {
+        VERCEL_ENV: 'development',
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-ABC123XYZ',
+      },
       null,
     ],
     [{ NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-ABC123XYZ' }, null],
@@ -54,6 +61,10 @@ describe('analytics env', () => {
     ],
     [{ VERCEL_ENV: 'production' }, false],
     [{ VERCEL_ENV: 'preview' }, true],
+    [
+      { VERCEL_ENV: 'preview', NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-QA123XYZ' },
+      true,
+    ],
     [{}, false],
   ])('asks for consent with %j: %s', (source, expected) => {
     // Arrange
