@@ -18,14 +18,33 @@ cp .env.example .env.local
 pnpm dev
 ```
 
+## Environments
+
+Production data never leaves production: each environment has its own Neon
+database and its own Google Analytics property.
+
+| Environment | Vercel      | Neon database          | Google Analytics |
+| ----------- | ----------- | ---------------------- | ---------------- |
+| Production  | Production  | `neon-amethyst-bridge` | navike21         |
+| QA          | Preview     | `navike21-qa`          | navike21 QA      |
+| Development | Development | `navike21-desarrollo`  | none             |
+
+QA is the preview deployment Vercel builds for every pull request. `release`
+is only a git branch name, not an environment.
+
 ## Database and first administrator
 
-1. Create a Neon database (Vercel → Storage → Neon) and copy `DATABASE_URL` into `.env.local`.
-2. Fill `SESSION_SECRET` (`openssl rand -base64 48`) and the SMTP variables.
+1. Link the project and pull the development variables:
+   `vercel link` and `vercel env pull .env.local`. `DATABASE_URL` then points
+   to `navike21-desarrollo`, never to production.
+2. Fill `SESSION_SECRET` (`openssl rand -base64 48`) and the SMTP variables if
+   the pull left them empty.
 3. Apply the migrations: `pnpm db:migrate`.
 4. Create the first administrator: `pnpm admin:create "Full Name" you@navike21.com` (asks for the password).
 
 After a schema change, `pnpm db:generate` writes a new migration to `drizzle/`.
+Apply it to each database in order: development, QA, then production when the
+change ships.
 
 ## Scripts
 
