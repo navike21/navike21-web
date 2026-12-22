@@ -1,4 +1,4 @@
-import { siteRoute } from './siteRouting'
+import { isAdminPath, siteRoute } from './siteRouting'
 
 describe('siteRoute', () => {
   it.each([
@@ -24,5 +24,24 @@ describe('siteRoute', () => {
 
     // Assert
     expect(route).toBe(expected)
+  })
+})
+
+describe('isAdminPath', () => {
+  it.each([
+    ['/admin', true],
+    ['/admin/iniciar-sesion', true],
+    ['/administracion', false],
+    ['/', false],
+    [null, false],
+  ])('%s is the content manager: %s', (pathname, expected) => {
+    // Arrange
+    const path = pathname
+
+    // Act
+    const result = isAdminPath(path)
+
+    // Assert
+    expect(result).toBe(expected)
   })
 })

@@ -4,6 +4,8 @@ export type SiteRoute = 'pass' | 'maintenance' | 'home'
 
 export const HOME_PATH = '/'
 export const MAINTENANCE_PATH = '/mantenimiento'
+/** The content manager: hidden from Google and never measured by GA. */
+export const ADMIN_PATH = '/admin'
 
 /** Served in every mode: the sales deck PDF, whose link goes to prospects. */
 const ALWAYS_OPEN_PATHS = new Set(['/presentacion'])
@@ -23,6 +25,9 @@ const LAUNCH_SECTIONS = [
 
 const isInSection = (pathname: string, section: string): boolean =>
   pathname === section || pathname.startsWith(`${section}/`)
+
+export const isAdminPath = (pathname: string | null): boolean =>
+  pathname !== null && isInSection(pathname, ADMIN_PATH)
 
 /**
  * What the public site does with a path in each SITE_MODE. The admin never
