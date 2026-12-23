@@ -98,6 +98,12 @@ describe('public services list', () => {
       '/servicios/web-y-ecommerce',
       '/servicios/software-y-apps',
     ])
+    const photos = [...document.querySelectorAll('[data-src]')].map((photo) =>
+      photo.getAttribute('data-src'),
+    )
+    expect(photos).toHaveLength(2)
+    expect(photos[0]).toContain('blob.vercel-storage.com')
+    expect(photos[1]).toContain('software-y-apps')
   })
 })
 
@@ -123,6 +129,9 @@ describe('public service detail', () => {
     expect(
       screen.getByRole('link', { name: /Escríbenos/ }).getAttribute('href'),
     ).toMatch(/^https:\/\/wa\.me\//)
+    expect(
+      document.querySelector('[data-src]')?.getAttribute('data-src'),
+    ).toContain('software-y-apps')
   })
 
   it('answers 404 for an unknown address', async () => {
@@ -139,6 +148,8 @@ describe('public service detail', () => {
       absolute: 'Software a medida en Lima | navike21',
     })
     expect(appsMeta.alternates?.canonical).toBe('/servicios/software-y-apps')
+    // Without a chosen image, the design photo is still the share image.
+    expect(appsMeta.openGraph?.images).toHaveLength(1)
   })
 })
 
