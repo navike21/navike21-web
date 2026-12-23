@@ -58,6 +58,7 @@ export {
   IDLE_FORM_STATE,
   MOTION_OK,
   motionAllowed,
+  ScrollTrigger,
   useGSAP,
   useReorder,
 } from './lib'

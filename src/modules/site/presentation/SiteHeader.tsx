@@ -13,7 +13,7 @@ const NAV_LINK =
 export const SiteHeader = async () => {
   const contact = await loadPublicSiteSettings()
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line-subtle bg-night-950/35 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-line-subtle bg-night-950/70 backdrop-blur-xl">
       <div
         className={`${SITE_CONTAINER} flex h-16 items-center justify-between gap-6 md:h-22`}
       >
