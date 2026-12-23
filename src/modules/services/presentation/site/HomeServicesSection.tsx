@@ -1,24 +1,11 @@
 import 'server-only'
 import { HighlightedText, HorizontalLane, SITE_CONTAINER } from '@modules/site'
 import { ArrowRightIcon, Eyebrow } from '@shared/ui'
-import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 
-import type { ServiceKey } from '../../domain/service'
-import design from './images/diseno-ux-ui-y-marca.jpg'
-import marketing from './images/marketing-digital-y-seo.jpg'
-import apps from './images/software-y-apps.jpg'
-import web from './images/web-y-ecommerce.jpg'
 import { loadPublicServices } from './publicServiceData'
 import type { PublicService } from './publicServiceView'
-
-/** The design's photo of each service, until one is chosen in the gestor. */
-const FALLBACK_IMAGES: Readonly<Record<ServiceKey, StaticImageData>> = {
-  web,
-  apps,
-  brand: design,
-  marketing,
-}
+import { ServicePhoto } from './ServicePhoto'
 
 const LINK =
   'inline-flex items-center gap-2.5 rounded-control font-semibold text-cyan-300 transition-colors hover:text-content-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300'
@@ -30,24 +17,12 @@ const ServiceCard = ({ service }: { readonly service: PublicService }) => (
       className="group flex h-full flex-col rounded-card border border-line-subtle bg-night-900 p-3 pb-8 transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
     >
       <span className="block overflow-hidden rounded-image">
-        {service.image ? (
-          <Image
-            src={service.image.url}
-            alt=""
-            width={service.image.width}
-            height={service.image.height}
-            sizes="(min-width: 768px) 436px, 78vw"
-            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
-          />
-        ) : (
-          <Image
-            src={FALLBACK_IMAGES[service.key]}
-            alt=""
-            placeholder="blur"
-            sizes="(min-width: 768px) 436px, 78vw"
-            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
-          />
-        )}
+        <ServicePhoto
+          service={service}
+          decorative
+          sizes="(min-width: 768px) 436px, 78vw"
+          className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
+        />
       </span>
       <span className="flex flex-1 flex-col gap-3.5 px-3 pt-7 md:px-5">
         <span className="font-mono text-label text-cyan-300">

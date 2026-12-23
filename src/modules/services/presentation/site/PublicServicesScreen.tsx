@@ -1,11 +1,11 @@
 import 'server-only'
 import { SITE_CONTAINER } from '@modules/site'
 import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
-import Image from 'next/image'
 import Link from 'next/link'
 
 import { loadPublicServices } from './publicServiceData'
 import type { PublicService } from './publicServiceView'
+import { ServicePhoto } from './ServicePhoto'
 
 const KeyPoints = ({ points }: { readonly points: readonly string[] }) => (
   <ul className="flex flex-col gap-3">
@@ -31,19 +31,12 @@ const ServiceRow = ({
   readonly service: PublicService
   readonly flip: boolean
 }) => (
-  <article
-    className={`grid items-center gap-10 lg:gap-20 ${service.image ? 'lg:grid-cols-2' : ''}`}
-  >
-    {service.image ? (
-      <Image
-        src={service.image.url}
-        alt={service.image.alt}
-        width={service.image.width}
-        height={service.image.height}
-        sizes="(min-width: 1440px) 560px, (min-width: 1024px) 45vw, 100vw"
-        className={`aspect-[600/480] w-full rounded-card object-cover ${flip ? 'lg:order-2' : ''}`}
-      />
-    ) : null}
+  <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <ServicePhoto
+      service={service}
+      sizes="(min-width: 1440px) 560px, (min-width: 1024px) 45vw, 100vw"
+      className={`aspect-[600/480] w-full rounded-card object-cover ${flip ? 'lg:order-2' : ''}`}
+    />
     <div className="flex flex-col gap-6">
       <p className="font-mono text-label text-cyan-300">{service.number}</p>
       <h2 className="font-display text-h2 font-light md:text-h1">

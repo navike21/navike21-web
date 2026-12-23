@@ -21,6 +21,9 @@ const SALES_DECK_FILE = '/docs/navike21-presentacion.pdf'
  */
 const noIndex = { key: 'X-Robots-Tag', value: 'noindex, nofollow' }
 
+/** Previews (develop.navike21.com included) and local runs stay out of search. */
+const isProduction = process.env['VERCEL_ENV'] === 'production'
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -35,6 +38,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      ...(isProduction ? [] : [{ source: '/:path*', headers: [noIndex] }]),
       {
         source: SALES_DECK_PATH,
         headers: [
