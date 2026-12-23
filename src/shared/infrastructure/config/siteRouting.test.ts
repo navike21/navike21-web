@@ -6,6 +6,8 @@ describe('siteRoute', () => {
     ['coming_soon', '/politica-de-privacidad', 'pass'],
     ['coming_soon', '/presentacion', 'pass'],
     ['coming_soon', '/apple-icon', 'pass'],
+    ['coming_soon', '/opengraph-image-12o0cb', 'pass'],
+    ['maintenance', '/opengraph-image-12o0cb', 'pass'],
     ['coming_soon', '/proyectos', 'home'],
     ['coming_soon', '/proyectos/tentaciones', 'home'],
     ['coming_soon', '/servicios', 'home'],

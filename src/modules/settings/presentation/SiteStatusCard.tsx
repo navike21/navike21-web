@@ -4,7 +4,6 @@ import {
   Alert,
   Button,
   cardClassName,
-  CardHeader,
   ConfirmDialog,
   Field,
   type FormState,
@@ -102,10 +101,9 @@ export const SiteStatusCard = ({
 
   return (
     <section className={cardClassName}>
-      <CardHeader
-        title="Estado del sitio"
-        description={`Hoy: ${MODE_LABELS[savedMode]}. ${source}`}
-      />
+      <p className="text-admin-small text-content-secondary">
+        Hoy: {MODE_LABELS[savedMode]}. {source}
+      </p>
       <ModeOptions value={mode} onChange={setMode} />
       {mode === 'maintenance' ? (
         <Field

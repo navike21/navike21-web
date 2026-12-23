@@ -53,6 +53,16 @@ In QA and development, the gestor's switch «Ver la web sin pantalla de
 estado» sets a cookie that shows the site as if it were `live`, in that
 browser only. Production ignores the cookie and never shows the switch.
 
+### Site settings
+
+Ajustes in the gestor (administrators only) also keeps the contact details,
+opening hours, social links and default SEO: title, description and the image
+seen when a link is shared. Public pages read them on every request. Until
+someone saves them in an environment, or when the database does not answer,
+the site uses the defaults in `src/modules/settings/domain/siteSettings.ts`.
+«Avisos de mensajes nuevos a» comes before `CONTACT_INBOX_EMAIL`. The privacy
+policy keeps its own email, since it is a legal text.
+
 QA is the preview deployment Vercel builds for every pull request. `release`
 is only a git branch name, not an environment.
 

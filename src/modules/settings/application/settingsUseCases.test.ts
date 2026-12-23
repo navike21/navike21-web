@@ -1,9 +1,16 @@
-import type { SiteStatusRepository } from '../domain/settingsPorts'
+import type {
+  SettingsMedia,
+  SiteSettingsRepository,
+  SiteStatusRepository,
+} from '../domain/settingsPorts'
+import { DEFAULT_SITE_SETTINGS } from '../domain/siteSettings'
 import { tidyStatus } from '../domain/siteStatus'
 import {
   createModeReader,
   listStatusChanges,
+  loadSiteSettings,
   loadSiteStatus,
+  saveSiteSettings,
   saveSiteStatus,
   type SettingsDeps,
 } from './settingsUseCases'
@@ -17,9 +24,87 @@ const createDeps = () => {
     save: vi.fn<SiteStatusRepository['save']>(async () => undefined),
     recentChanges: vi.fn<SiteStatusRepository['recentChanges']>(async () => []),
   } satisfies SiteStatusRepository
-  const deps: SettingsDeps = { status, clock: () => NOW }
-  return { deps, status }
+  const settings = {
+    find: vi.fn<SiteSettingsRepository['find']>(async () => null),
+    save: vi.fn<SiteSettingsRepository['save']>(async () => undefined),
+  } satisfies SiteSettingsRepository
+  const media = {
+    findExisting: vi.fn<SettingsMedia['findExisting']>(
+      async (ids) => new Set(ids.filter((id) => id !== 'gone')),
+    ),
+    syncShareImage: vi.fn<SettingsMedia['syncShareImage']>(
+      async () => undefined,
+    ),
+  } satisfies SettingsMedia
+  const deps: SettingsDeps = { status, settings, media, clock: () => NOW }
+  return { deps, status, settings, media }
 }
+
+describe('site settings', () => {
+  it('reads what was saved, or null before the first save', async () => {
+    // Arrange
+    const { deps, settings } = createDeps()
+
+    // Act
+    const saved = await loadSiteSettings(deps)
+
+    // Assert
+    expect(saved).toBeNull()
+    expect(settings.find).toHaveBeenCalled()
+  })
+
+  it('saves tidy settings and keeps the share image as in use', async () => {
+    // Arrange
+    const { deps, settings, media } = createDeps()
+
+    // Act
+    const result = await saveSiteSettings(deps, ADMIN, {
+      ...DEFAULT_SITE_SETTINGS,
+      contactEmail: '  Hola@Navike21.com ',
+      shareImageId: 'img-1',
+    })
+
+    // Assert
+    expect(result.ok).toBe(true)
+    expect(settings.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactEmail: 'hola@navike21.com',
+        shareImageId: 'img-1',
+      }),
+      'admin-1',
+    )
+    expect(media.syncShareImage).toHaveBeenCalledWith('img-1')
+  })
+
+  it('refuses editors, broken fields and a deleted image', async () => {
+    // Arrange
+    const { deps, settings } = createDeps()
+
+    // Act
+    const editor = await saveSiteSettings(
+      deps,
+      { id: 'editor-1', role: 'editor' },
+      DEFAULT_SITE_SETTINGS,
+    )
+    const invalid = await saveSiteSettings(deps, ADMIN, {
+      ...DEFAULT_SITE_SETTINGS,
+      city: '',
+    })
+    const gone = await saveSiteSettings(deps, ADMIN, {
+      ...DEFAULT_SITE_SETTINGS,
+      shareImageId: 'gone',
+    })
+
+    // Assert
+    expect(editor).toEqual({ ok: false, error: { code: 'FORBIDDEN' } })
+    expect(invalid).toEqual({
+      ok: false,
+      error: { code: 'INVALID', problems: { city: 'REQUIRED' } },
+    })
+    expect(gone).toEqual({ ok: false, error: { code: 'MEDIA_NOT_FOUND' } })
+    expect(settings.save).not.toHaveBeenCalled()
+  })
+})
 
 describe('site status', () => {
   it('drops the return time outside maintenance', () => {

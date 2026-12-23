@@ -1,4 +1,7 @@
-import { COMPANY, SITE_CONTACT } from './siteInfo'
+import { COMPANY } from './siteInfo'
+
+/** Fixed in the legal text: a change goes through a new version of the policy. */
+const PRIVACY_EMAIL = 'contacto@navike21.com'
 
 /**
  * Privacy policy of navike21.com, written under Peruvian law (Ley N.° 29733
@@ -39,7 +42,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         `El titular del banco de datos y responsable del tratamiento es ${COMPANY.registeredName}, con RUC ${COMPANY.ruc}, con domicilio en ${COMPANY.address}.`,
       ),
       paragraph(
-        `Para cualquier tema sobre tus datos personales puedes escribirnos a ${SITE_CONTACT.email}.`,
+        `Para cualquier tema sobre tus datos personales puedes escribirnos a ${PRIVACY_EMAIL}.`,
       ),
     ],
   },
@@ -192,7 +195,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Puedes ejercer en cualquier momento, de forma gratuita, tus derechos de información, acceso (incluida la portabilidad de tus datos), rectificación, cancelación o supresión, y oposición, así como retirar tu consentimiento.',
       ),
       paragraph(
-        `Para hacerlo, escríbenos a ${SITE_CONTACT.email} con el asunto "Datos personales", tu nombre completo, el derecho que quieres ejercer y un documento que acredite tu identidad o la de tu representante.`,
+        `Para hacerlo, escríbenos a ${PRIVACY_EMAIL} con el asunto "Datos personales", tu nombre completo, el derecho que quieres ejercer y un documento que acredite tu identidad o la de tu representante.`,
       ),
       paragraph(
         'Te responderemos dentro de los plazos de ley, contados en días hábiles: 8 días para el derecho de información, 20 días para el de acceso y 10 días para los de rectificación, cancelación y oposición. Si un caso lo justifica, podemos ampliar el plazo una vez por el mismo tiempo, y te avisaremos antes de que venza.',

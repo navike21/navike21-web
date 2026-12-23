@@ -24,9 +24,9 @@ const setup = (teamInbox: string | null) => {
   const send = vi.fn<TemplateMailer['send']>(async () => true)
   const notifier = createContactNotifier({
     mailer: { send },
-    teamInbox: () => teamInbox,
+    teamInbox: async () => teamInbox,
     inboxUrl: (id) => new URL(`https://navike21.com/admin/mensajes?id=${id}`),
-    whatsappUrl: new URL('https://wa.me/51991400860'),
+    whatsappUrl: async () => new URL('https://wa.me/51991400860'),
     projectsUrl: new URL('https://navike21.com/proyectos'),
   })
   return { send, notifier }
