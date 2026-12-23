@@ -2,14 +2,14 @@ import 'server-only'
 import { RelatedProjectSection } from '@modules/projects'
 import { loadPublicSiteSettings } from '@modules/settings'
 import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { Eyebrow, Glow } from '@shared/ui'
+import { Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 
 import { loadPublicService } from './publicServiceData'
 import { splitLastWord, type PublicService } from './publicServiceView'
 import { ServiceCta } from './ServiceCta'
+import { SERVICE_PHOTOS, ServicePhoto } from './ServicePhoto'
 
 /** The four steps of every project, as in the sales deck. */
 const STEPS = [
@@ -43,18 +43,13 @@ const Hero = ({
   const [lead, last] = splitLastWord(service.name)
   return (
     <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:min-h-[760px] md:pb-24">
-      {service.image ? (
-        <Image
-          src={service.image.url}
-          alt={service.image.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover opacity-50"
-        />
-      ) : (
-        <Glow color="violet" className="-top-60 -right-40 size-[900px]" />
-      )}
+      <ServicePhoto
+        service={service}
+        fill
+        priority
+        sizes="100vw"
+        className="-z-20 object-cover opacity-50"
+      />
       <span
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.2))]"
@@ -202,16 +197,17 @@ export const publicServiceMetadata = async (
   const service = await loadPublicService(slug)
   if (!service) return { title: 'Servicio no encontrado' }
   const title = service.seoTitle ?? service.name
-  const images = service.image
-    ? [
-        {
+  const photo = SERVICE_PHOTOS[service.key]
+  const images = [
+    service.image
+      ? {
           url: service.image.url,
           width: service.image.width,
           height: service.image.height,
           alt: service.image.alt,
-        },
-      ]
-    : []
+        }
+      : { url: photo.src, width: photo.width, height: photo.height, alt: '' },
+  ]
   return {
     title: service.seoTitle ? { absolute: service.seoTitle } : service.name,
     description: service.seoDescription,
