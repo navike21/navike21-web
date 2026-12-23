@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 
 import type { Service } from '../../domain/service'
 import type { ServiceImage } from '../../domain/servicePorts'
 import { buildService } from '../../testFixtures'
+import { HomeServicesSection } from './HomeServicesSection'
 import {
   publicServiceMetadata,
   PublicServiceScreen,
@@ -138,5 +139,37 @@ describe('public service detail', () => {
       absolute: 'Software a medida en Lima | navike21',
     })
     expect(appsMeta.alternates?.canonical).toBe('/servicios/software-y-apps')
+  })
+})
+
+describe('Inicio · Servicios', () => {
+  it('lays the services out as cards, with the design photo when none is chosen', async () => {
+    // Act
+    render(
+      await HomeServicesSection({
+        number: '03',
+        title: 'Todo lo que tu negocio necesita para crecer en digital.',
+      }),
+    )
+
+    // Assert
+    expect(screen.getByText('03 — Servicios')).toBeInTheDocument()
+    expect(screen.getByText('crecer')).toHaveClass('text-gradient-luminous')
+    const cards = within(
+      screen.getByRole('list', { name: 'Servicios' }),
+    ).getAllByRole('link')
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+      '/servicios/web-y-ecommerce',
+      '/servicios/software-y-apps',
+    ])
+    expect(
+      cards[0]?.querySelector('[data-src]')?.getAttribute('data-src'),
+    ).toContain('blob.vercel-storage.com')
+    expect(
+      cards[1]?.querySelector('[data-src]')?.getAttribute('data-src'),
+    ).toContain('software-y-apps')
+    expect(
+      screen.getByRole('link', { name: /Ver todos los servicios/ }),
+    ).toHaveAttribute('href', '/servicios')
   })
 })

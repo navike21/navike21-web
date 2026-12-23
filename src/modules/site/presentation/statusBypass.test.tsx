@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react'
 
-import { ProvisionalHome } from './ProvisionalHome'
 import { setStatusBypassAction } from './statusBypassActions'
 import { StatusBypassToggle } from './StatusBypassToggle'
 
@@ -118,27 +117,5 @@ describe('setStatusBypassAction', () => {
 
     // Assert
     expect(mocks.set).not.toHaveBeenCalled()
-  })
-})
-
-describe('ProvisionalHome', () => {
-  it('says Inicio is coming and links the pages that exist', () => {
-    // Act
-    render(<ProvisionalHome />)
-
-    // Assert
-    expect(
-      screen.getByRole('heading', {
-        name: 'La página de Inicio todavía está en construcción.',
-      }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Servicios' })).toHaveAttribute(
-      'href',
-      '/servicios',
-    )
-    expect(screen.getByRole('link', { name: 'Proyectos' })).toHaveAttribute(
-      'href',
-      '/proyectos',
-    )
   })
 })

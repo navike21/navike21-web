@@ -6,3 +6,7 @@ export {
 } from './presentation/site/PublicCaseScreen'
 export { PublicProjectsScreen } from './presentation/site/PublicProjectsScreen'
 export { RelatedProjectSection } from './presentation/site/RelatedProjectSection'
+export {
+  HomeProjectsSection,
+  loadHomeProjects,
+} from './presentation/site/HomeProjectsSection'
