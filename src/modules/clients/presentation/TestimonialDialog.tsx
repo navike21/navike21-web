@@ -24,6 +24,15 @@ const STATUS_OPTIONS = [
   { value: 'published', label: 'Publicado en la web' },
 ] as const
 
+const SHOWN_COMPANIES = 4
+
+/** "Tus clientes: A, B, C, D…", as a reminder of how each client is written. */
+const companiesHint = (companies: readonly string[]): string | undefined => {
+  if (companies.length === 0) return undefined
+  const more = companies.length > SHOWN_COMPANIES ? '…' : ''
+  return `Tus clientes: ${companies.slice(0, SHOWN_COMPANIES).join(', ')}${more}`
+}
+
 type TestimonialDialogProps = {
   readonly testimonial: (TestimonialContent & { readonly id: string }) | null
   /** Client names, offered as suggestions for the company. */
@@ -94,11 +103,7 @@ export const TestimonialDialog = ({
             value={content.company}
             maxLength={LIMITS.company}
             error={errors['company']}
-            hint={
-              companies.length > 0
-                ? `Tus clientes: ${companies.slice(0, 4).join(', ')}${companies.length > 4 ? '…' : ''}`
-                : undefined
-            }
+            hint={companiesHint(companies)}
             onChange={(company) => update({ company })}
           />
           <Field
