@@ -2,10 +2,9 @@ import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import type { Route } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Fragment } from 'react'
 
+import { RisingWords } from '../scroll/RisingWords'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from '../siteLayout'
-import { tokensOf } from './highlight'
 import portada from './images/portada-estudio-de-noche.jpg'
 
 export type HomeHeroTexts = {
@@ -20,29 +19,6 @@ export type HomeHeroTexts = {
 }
 
 const SECONDARY = `${buttonStyles({ variant: 'secondary', size: 'lg' })} bg-white/4`
-
-/** Each word sits in a mask, so it can rise into place line by line. */
-const RisingWords = ({
-  text,
-  className,
-}: {
-  readonly text: string
-  readonly className?: string
-}) =>
-  tokensOf(text).map((token) =>
-    token.text.trim() === '' ? (
-      <Fragment key={`s${token.at}`}> </Fragment>
-    ) : (
-      <span
-        key={`w${token.at}`}
-        className="inline-block overflow-hidden pb-[0.12em]"
-      >
-        <span data-intro="word" className={`inline-block ${className ?? ''}`}>
-          {token.text}
-        </span>
-      </span>
-    ),
-  )
 
 /** 01 · Portada: the photo of the night studio and the main promise. */
 export const HomeHero = ({ texts }: { readonly texts: HomeHeroTexts }) => (

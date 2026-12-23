@@ -110,3 +110,32 @@ export const loadHomeTexts = async (): Promise<HomeTexts> => {
   ])
   return toHomeTexts(home, process)
 }
+
+/** Numbered items, such as deliverables: blank titles are dropped. */
+const itemsOf = (texts: PageTexts, prefix: string, count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    title: texts[`${prefix}.${index + 1}.title`] ?? '',
+    text: texts[`${prefix}.${index + 1}.text`] ?? '',
+  })).filter((item) => item.title !== '')
+
+export type ProcessTexts = ReturnType<typeof toProcessTexts>
+
+/** The texts of Cómo trabajamos, grouped by section. */
+export const toProcessTexts = (texts: PageTexts) => ({
+  hero: {
+    title: texts['hero.title'] ?? '',
+    text: texts['hero.text'] ?? '',
+  },
+  steps: processSteps(texts),
+  deliverables: {
+    title: texts['deliverables.title'] ?? '',
+    items: itemsOf(texts, 'deliverables', 4),
+  },
+  principles: {
+    title: texts['principles.title'] ?? '',
+    items: itemsOf(texts, 'principles', 3),
+  },
+})
+
+export const loadProcessTexts = async (): Promise<ProcessTexts> =>
+  toProcessTexts(await loadPublicPageTexts('process'))

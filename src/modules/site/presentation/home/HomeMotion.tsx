@@ -7,29 +7,16 @@ import {
   ScrollTrigger,
   useGSAP,
 } from '@shared/ui'
-import Lenis from 'lenis'
 import { useRef, type ReactNode } from 'react'
 
-import { laneIndex } from './HorizontalLane'
-
-const WIDE = '(min-width: 1024px)'
-const NARROW = '(max-width: 1023.98px)'
-
-/* Curves of the design: "salida suave" and the linear scroll scenes. */
-const EASE_OUT = 'expo.out'
-
-/** Light inertia on a mouse or trackpad; phones keep their own scroll. */
-const startSmoothScroll = (): (() => void) => {
-  const lenis = new Lenis({ anchors: true, lerp: 0.12 })
-  lenis.on('scroll', () => ScrollTrigger.update())
-  const tick = (seconds: number): void => lenis.raf(seconds * 1000)
-  gsap.ticker.add(tick)
-  gsap.ticker.lagSmoothing(0)
-  return () => {
-    gsap.ticker.remove(tick)
-    lenis.destroy()
-  }
-}
+import {
+  EASE_OUT,
+  NARROW,
+  pinChapter,
+  revealOnEnter,
+  startSmoothScroll,
+  WIDE,
+} from '../scroll/scenes'
 
 /** Revelado de portada: slow zoom on the photo, the title rises line by line. */
 const playHeroEntrance = (): void => {
@@ -93,33 +80,6 @@ const lightUpManifesto = (): void => {
   )
 }
 
-/** Capítulo fijado: the photo stays and the steps take turns. */
-const pinProcessChapter = (scope: HTMLElement): (() => void) | undefined => {
-  const section = scope.querySelector<HTMLElement>('[data-scene="process"]')
-  const steps = [
-    ...(section?.querySelectorAll<HTMLElement>('[data-step]') ?? []),
-  ]
-  if (!section || steps.length < 2) return undefined
-  const show = (active: number): void => {
-    steps.forEach((step, index) => {
-      step.dataset['state'] = index === active ? 'active' : 'idle'
-    })
-  }
-  show(0)
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top top',
-    end: () => `+=${window.innerHeight * 0.5 * steps.length}`,
-    pin: true,
-    onUpdate: (self) => show(laneIndex(self.progress, steps.length)),
-  })
-  return () => {
-    steps.forEach((step) => {
-      delete step.dataset['state']
-    })
-  }
-}
-
 /** Parallax suave: the story photo moves slower than the page. */
 const parallaxStory = (shift: number): void => {
   gsap.fromTo(
@@ -136,24 +96,6 @@ const parallaxStory = (shift: number): void => {
       },
     },
   )
-}
-
-/** Cards, figures and titles rise softly the first time they come in. */
-const revealOnEnter = (): void => {
-  gsap.set('[data-reveal]', { opacity: 0, y: 40 })
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 88%',
-    once: true,
-    onEnter: (items) =>
-      gsap.to(items, {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: EASE_OUT,
-        stagger: 0.1,
-        overwrite: true,
-      }),
-  })
 }
 
 /** The featured project grows into place as it comes up. */
@@ -200,7 +142,9 @@ export const HomeMotion = ({ children }: HomeMotionProps) => {
       })
       media.add(`${MOTION_OK} and ${WIDE}`, () => {
         parallaxStory(7)
-        return pinProcessChapter(scope)
+        return pinChapter(
+          scope.querySelector<HTMLElement>('[data-scene="process"]'),
+        )
       })
       media.add(`${MOTION_OK} and ${NARROW}`, () => parallaxStory(3))
       media.add(`${MOTION_OK} and ${FINE_POINTER}`, startSmoothScroll)
