@@ -9,7 +9,7 @@ import {
   IDLE_FORM_STATE,
   SubmitButton,
 } from '@shared/ui'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useActionState, useEffect, useRef } from 'react'
 
 import {
@@ -55,13 +55,17 @@ const PublicField = ({ id, label, error, children }: PublicFieldProps) => (
   </div>
 )
 
+/** The page that thanks the visitor once the message is saved. */
+const THANKS_PATH = '/gracias'
+
 type ContactFormProps = {
   readonly whatsappHref: string
   /** Privacy policy page, opened in a new tab from the consent checkbox. */
   readonly privacyHref: string
 }
 
-/** Short form of the Conversemos section, on every public page. */
+/** Short form of the Conversemos section, on every public page. Once sent, it
+ * shows its confirmation and moves on to the Gracias page. */
 export const ContactForm = ({
   whatsappHref,
   privacyHref,
@@ -71,6 +75,7 @@ export const ContactForm = ({
     IDLE_FORM_STATE,
   )
   const page = usePathname()
+  const router = useRouter()
   const startedRef = useRef<HTMLInputElement>(null)
   const errors = state.fieldErrors ?? {}
 
@@ -81,8 +86,9 @@ export const ContactForm = ({
   useEffect(() => {
     if (state.status === 'success') {
       trackEvent('generate_lead', { form: 'conversemos', page_path: page })
+      router.push(THANKS_PATH)
     }
-  }, [state, page])
+  }, [state, page, router])
 
   if (state.status === 'success') {
     return (

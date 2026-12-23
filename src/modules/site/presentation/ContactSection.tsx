@@ -1,4 +1,7 @@
-import { loadPublicSiteSettings } from '@modules/settings'
+import {
+  loadPublicSiteSettings,
+  type PublicSiteSettings,
+} from '@modules/settings'
 import { Eyebrow, Glow } from '@shared/ui'
 import type { ReactNode } from 'react'
 
@@ -24,6 +27,57 @@ const ContactLine = ({ label, value, href }: ContactLineProps) => (
         {value}
       </a>
     </dd>
+  </div>
+)
+
+/** WhatsApp, correo and horario, from Ajustes del sitio. */
+export const ContactDetails = ({
+  contact,
+}: {
+  readonly contact: PublicSiteSettings
+}) => (
+  <dl className="flex flex-col gap-6 pt-4">
+    <ContactLine
+      label="WhatsApp"
+      value={contact.whatsappLabel}
+      href={whatsappUrl(contact.whatsappNumber)}
+    />
+    <ContactLine
+      label="Correo"
+      value={contact.email}
+      href={mailtoUrl(contact.email)}
+    />
+    {contact.hoursLines.length > 0 ? (
+      <div className="flex flex-col gap-1.5">
+        <dt className="font-mono text-xs tracking-[0.5px] text-content-tertiary uppercase">
+          Horario
+        </dt>
+        {contact.hoursLines.map((line) => (
+          <dd key={line} className="text-body-lg text-content-secondary">
+            {line}
+          </dd>
+        ))}
+      </div>
+    ) : null}
+  </dl>
+)
+
+/** The glass card that holds the contact form. */
+export const FormCard = ({
+  title,
+  note,
+  children,
+}: {
+  readonly title: string
+  readonly note: string
+  readonly children: ReactNode
+}) => (
+  <div className="flex flex-col gap-6 rounded-[28px] border border-line-base bg-night-900/82 p-8 backdrop-blur-xl md:p-10">
+    <div className="flex flex-col gap-1.5">
+      <h3 className="font-display text-h4 font-semibold">{title}</h3>
+      <p className="text-note text-content-tertiary">{note}</p>
+    </div>
+    {children}
   </div>
 )
 
@@ -80,43 +134,11 @@ export const ContactSection = async ({
           <p className="max-w-115 text-body-lg text-content-secondary">
             {texts.text}
           </p>
-          <dl className="flex flex-col gap-6 pt-4">
-            <ContactLine
-              label="WhatsApp"
-              value={contact.whatsappLabel}
-              href={whatsappUrl(contact.whatsappNumber)}
-            />
-            <ContactLine
-              label="Correo"
-              value={contact.email}
-              href={mailtoUrl(contact.email)}
-            />
-            {contact.hoursLines.length > 0 ? (
-              <div className="flex flex-col gap-1.5">
-                <dt className="font-mono text-xs tracking-[0.5px] text-content-tertiary uppercase">
-                  Horario
-                </dt>
-                {contact.hoursLines.map((line) => (
-                  <dd
-                    key={line}
-                    className="text-body-lg text-content-secondary"
-                  >
-                    {line}
-                  </dd>
-                ))}
-              </div>
-            ) : null}
-          </dl>
+          <ContactDetails contact={contact} />
         </div>
-        <div className="flex flex-col gap-6 rounded-[28px] border border-line-base bg-night-900/82 p-8 backdrop-blur-xl md:p-10">
-          <div className="flex flex-col gap-1.5">
-            <h3 className="font-display text-h4 font-semibold">
-              {texts.formTitle}
-            </h3>
-            <p className="text-note text-content-tertiary">{texts.formNote}</p>
-          </div>
+        <FormCard title={texts.formTitle} note={texts.formNote}>
           {children}
-        </div>
+        </FormCard>
       </div>
     </section>
   )
