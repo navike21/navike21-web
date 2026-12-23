@@ -32,8 +32,7 @@ src/modules/<module>/
 | `media`        | Image library on Vercel Blob                         |
 | `services`     | The four services and their detail pages             |
 | `site-content` | Editable texts of each public page                   |
-| `clients`      | Client logos                                         |
-| `testimonials` | Testimonials                                         |
+| `clients`      | Client logos and testimonials                        |
 | `contact`      | Contact form, inbox and SMTP notifications           |
 | `subscribers`  | Newsletter subscribers and export                    |
 | `settings`     | Contact data, schedule, social links and default SEO |
