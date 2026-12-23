@@ -36,6 +36,18 @@ the Hobby quota (1 GB and 2,000 advanced operations a month); going over it
 turns Blob off for 30 days in every environment, production included, so keep
 QA uploads small.
 
+### Status screens
+
+`SITE_MODE` decides what the public site shows: `live`, `coming_soon` (the
+countdown) or `maintenance` (503). All three environments use the same mode,
+so QA shows what visitors see. While a status screen is up, every public
+address leads to it except the privacy policy and `/presentacion`; the gestor
+always works.
+
+In QA and development, the gestor's switch «Ver la web sin pantalla de
+estado» sets a cookie that shows the site as if it were `live`, in that
+browser only. Production ignores the cookie and never shows the switch.
+
 QA is the preview deployment Vercel builds for every pull request. `release`
 is only a git branch name, not an environment.
 
