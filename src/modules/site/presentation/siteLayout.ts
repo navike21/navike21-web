@@ -13,12 +13,10 @@ export type SiteLink =
       readonly href: `#${string}`
     }
 
-/**
- * Only pages that exist today. Cómo trabajamos and Nosotros join the menu
- * when their pages are built.
- */
+/** Only pages that exist today. Nosotros joins the menu when it is built. */
 export const SITE_LINKS: readonly SiteLink[] = [
   { label: 'Servicios', kind: 'page', href: '/servicios' },
   { label: 'Proyectos', kind: 'page', href: '/proyectos' },
+  { label: 'Cómo trabajamos', kind: 'page', href: '/como-trabajamos' },
   { label: 'Contacto', kind: 'section', href: `#${CONTACT_ANCHOR}` },
 ]

@@ -1,11 +1,11 @@
-import { Eyebrow } from '@shared/ui'
+import { ArrowRightIcon, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
+import Link from 'next/link'
 
+import { StepItem, type ProcessStep } from '../process/StepItem'
 import { SITE_CONTAINER } from '../siteLayout'
 import { HighlightedText } from './highlight'
 import equipo from './images/equipo-reunion-clara.jpg'
-
-type ProcessStep = { readonly title: string; readonly text: string }
 
 export type HomeProcessTexts = {
   readonly number: string
@@ -13,40 +13,11 @@ export type HomeProcessTexts = {
   readonly steps: readonly ProcessStep[]
 }
 
-const KEY_WORDS = ['paso a paso.', 'paso a paso']
+/** Secundario claro: the outlined button on light backgrounds. */
+const LIGHT_BUTTON =
+  'mt-4 inline-flex h-14 w-fit items-center gap-2.5 rounded-full border border-charcoal-900/24 px-7 font-semibold text-content-on-light transition-colors hover:bg-charcoal-900/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700'
 
-/*
- * Without motion every step shows its text. With motion the section stays in
- * place while the steps light up one by one, and the motion marks the other
- * steps as idle (data-state="idle").
- */
-const Step = ({
-  step,
-  index,
-}: {
-  readonly step: ProcessStep
-  readonly index: number
-}) => (
-  <li data-step="" className="group/step flex gap-6 py-6">
-    <span
-      aria-hidden="true"
-      className="w-0.5 shrink-0 rounded-full bg-gradient-brand transition-colors duration-(--duration-slow) group-data-[state=idle]/step:bg-charcoal-900/12 group-data-[state=idle]/step:bg-none"
-    />
-    <div className="flex flex-col gap-2">
-      <h3 className="flex items-baseline gap-4">
-        <span className="font-mono text-label text-cyan-700 transition-colors group-data-[state=idle]/step:text-gray-600">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-        <span className="font-display text-h4 font-semibold text-content-on-light transition-colors group-data-[state=idle]/step:text-content-on-light/62">
-          {step.title}
-        </span>
-      </h3>
-      <div className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-(--duration-slow) ease-out-soft group-data-[state=idle]/step:grid-rows-[0fr] group-data-[state=idle]/step:opacity-0">
-        <p className="overflow-hidden text-body text-gray-600">{step.text}</p>
-      </div>
-    </div>
-  </li>
-)
+const KEY_WORDS = ['paso a paso.', 'paso a paso']
 
 /** 04 · Cómo trabajamos: the photo stays while the steps change. */
 export const HomeProcess = ({
@@ -79,9 +50,13 @@ export const HomeProcess = ({
         </h2>
         <ol data-steps="" className="flex flex-col pt-4">
           {texts.steps.map((step, index) => (
-            <Step key={step.title} step={step} index={index} />
+            <StepItem key={step.title} step={step} index={index} />
           ))}
         </ol>
+        <Link href="/como-trabajamos" className={LIGHT_BUTTON}>
+          Ver cómo trabajamos
+          <ArrowRightIcon width={20} height={20} />
+        </Link>
       </div>
     </div>
   </section>
