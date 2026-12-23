@@ -12,8 +12,14 @@ vi.mock('../../composition', () => ({
   }),
 }))
 
-const { loadClosingSection, loadHomeTexts, toClosingSection, toHomeTexts } =
-  await import('./publicTexts')
+const {
+  loadClosingSection,
+  loadHomeTexts,
+  loadProcessTexts,
+  toClosingSection,
+  toHomeTexts,
+  toProcessTexts,
+} = await import('./publicTexts')
 
 describe('toClosingSection', () => {
   it('builds the closing section from the Contacto texts', () => {
@@ -110,5 +116,38 @@ describe('toHomeTexts', () => {
     // Assert
     expect(texts.hero.cta.label).toBe('Ver proyectos')
     expect(texts.steps).toHaveLength(4)
+  })
+})
+
+describe('toProcessTexts', () => {
+  it('groups the Cómo trabajamos texts by section', () => {
+    // Act
+    const texts = toProcessTexts(defaultTexts('process'))
+
+    // Assert
+    expect(texts.hero.title).toBe('Contigo, paso a paso.')
+    expect(texts.steps).toHaveLength(4)
+    expect(texts.deliverables.title).toBe('Algo concreto en cada etapa.')
+    expect(texts.deliverables.items.map((item) => item.title)).toEqual([
+      'Plan y alcance',
+      'Diseño para aprobar',
+      'Avances semanales',
+      'Publicación y soporte',
+    ])
+    expect(texts.principles.items).toHaveLength(3)
+  })
+
+  it('drops empty items and reads the page on each request', async () => {
+    // Arrange
+    mocks.find.mockResolvedValue(null)
+
+    // Act
+    const empty = toProcessTexts({})
+    const loaded = await loadProcessTexts()
+
+    // Assert
+    expect(empty.deliverables.items).toEqual([])
+    expect(empty.hero).toEqual({ title: '', text: '' })
+    expect(loaded.principles.title).toBe('Socios, no proveedores.')
   })
 })

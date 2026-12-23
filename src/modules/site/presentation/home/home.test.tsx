@@ -206,6 +206,9 @@ describe('HomeScreen', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('paso a paso.')).toHaveClass('text-gradient-deep')
     expect(screen.getByText('Te mostramos cómo se verá.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Ver cómo trabajamos/ }),
+    ).toHaveAttribute('href', '/como-trabajamos')
     expect(screen.getByText('12+')).toBeInTheDocument()
     expect(
       screen.getByText('proyectos entregados · dato por confirmar'),
