@@ -2,18 +2,15 @@
 
 import {
   Alert,
-  ArrowDownIcon,
-  ArrowUpIcon,
-  GripIcon,
   IconButton,
+  OrderControls,
   StarIcon,
   StatusChip,
+  useReorder,
 } from '@shared/ui'
 import type { Route } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useState, useTransition, type DragEvent } from 'react'
 
 import type { ProjectCategory } from '../domain/project'
 import { reorderProjectsAction, setFeaturedAction } from './projectActions'
@@ -39,51 +36,8 @@ export type ProjectRow = {
 const headerClassName =
   'px-4 py-3 text-left font-mono text-admin-label font-medium text-content-tertiary uppercase'
 
-const move = (
-  ids: readonly string[],
-  from: number,
-  to: number,
-): readonly string[] => {
-  const next = [...ids]
-  const [moved] = next.splice(from, 1)
-  if (moved !== undefined) next.splice(to, 0, moved)
-  return next
-}
-
 const editHref = (id: string): Route<`/admin/proyectos/${string}`> =>
   `/admin/proyectos/${id}`
-
-const OrderControls = ({
-  title,
-  isFirst,
-  isLast,
-  onMove,
-}: {
-  readonly title: string
-  readonly isFirst: boolean
-  readonly isLast: boolean
-  readonly onMove: (offset: number) => void
-}) => (
-  <div className="flex items-center gap-1 text-content-tertiary">
-    <GripIcon aria-hidden="true" className="cursor-grab" />
-    <IconButton
-      size="sm"
-      label={`Subir ${title}`}
-      disabled={isFirst}
-      onClick={() => onMove(-1)}
-    >
-      <ArrowUpIcon width={14} height={14} />
-    </IconButton>
-    <IconButton
-      size="sm"
-      label={`Bajar ${title}`}
-      disabled={isLast}
-      onClick={() => onMove(1)}
-    >
-      <ArrowDownIcon width={14} height={14} />
-    </IconButton>
-  </div>
-)
 
 const ProjectCard = ({ row }: { readonly row: ProjectRow }) => (
   <Link
@@ -171,36 +125,11 @@ type ProjectsTableProps = {
 }
 
 export const ProjectsTable = ({ rows, canReorder }: ProjectsTableProps) => {
-  const router = useRouter()
-  const [order, setOrder] = useState(rows.map((row) => row.id))
-  const [dragged, setDragged] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-  const [, startTransition] = useTransition()
+  const { order, dragged, problem, moveBy, dragProps } = useReorder(
+    rows.map((row) => row.id),
+    reorderProjectsAction,
+  )
   const byId = new Map(rows.map((row) => [row.id, row]))
-
-  const commit = (next: readonly string[]) => {
-    setOrder([...next])
-    setProblem(null)
-    void reorderProjectsAction(next).then((state) => {
-      if (state.status === 'error') setProblem(state.message ?? null)
-      startTransition(() => router.refresh())
-      return state
-    })
-  }
-
-  const handleDrop = (event: DragEvent, targetId: string) => {
-    event.preventDefault()
-    if (!dragged || dragged === targetId) return
-    commit(move(order, order.indexOf(dragged), order.indexOf(targetId)))
-    setDragged(null)
-  }
-
-  const moveBy = (id: string, offset: number) => {
-    const from = order.indexOf(id)
-    const to = from + offset
-    if (to < 0 || to >= order.length) return
-    commit(move(order, from, to))
-  }
 
   return (
     <>
@@ -235,10 +164,7 @@ export const ProjectsTable = ({ rows, canReorder }: ProjectsTableProps) => {
             return (
               <tr
                 key={row.id}
-                draggable={canReorder}
-                onDragStart={() => setDragged(row.id)}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => handleDrop(event, row.id)}
+                {...(canReorder ? dragProps(row.id) : {})}
                 className={`border-t border-line-subtle ${dragged === row.id ? 'opacity-50' : ''}`}
               >
                 <td className="px-4 py-4">
