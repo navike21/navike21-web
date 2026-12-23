@@ -1,4 +1,4 @@
-import { readSiteEnv } from './siteMode'
+import { isStatusBypassAllowed, readSiteEnv } from './siteMode'
 
 describe('site mode', () => {
   it.each([
@@ -30,5 +30,20 @@ describe('site mode', () => {
 
     // Assert
     expect(site.maintenanceUntil).toEqual(expected)
+  })
+})
+
+describe('status bypass', () => {
+  it.each([
+    [{ VERCEL_ENV: 'production' }, false],
+    [{ VERCEL_ENV: 'preview' }, true],
+    [{ VERCEL_ENV: 'development' }, true],
+    [{}, true],
+  ])('with %j it is allowed: %s', (source, expected) => {
+    // Act
+    const allowed = isStatusBypassAllowed(source)
+
+    // Assert
+    expect(allowed).toBe(expected)
   })
 })

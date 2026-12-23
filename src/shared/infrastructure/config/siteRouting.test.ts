@@ -2,19 +2,26 @@ import { isAdminPath, siteRoute } from './siteRouting'
 
 describe('siteRoute', () => {
   it.each([
-    ['coming_soon', '/', 'pass'],
+    ['coming_soon', '/', 'coming_soon'],
     ['coming_soon', '/politica-de-privacidad', 'pass'],
     ['coming_soon', '/presentacion', 'pass'],
+    ['coming_soon', '/apple-icon', 'pass'],
     ['coming_soon', '/proyectos', 'home'],
     ['coming_soon', '/proyectos/tentaciones', 'home'],
     ['coming_soon', '/servicios', 'home'],
     ['coming_soon', '/mantenimiento', 'home'],
-    ['coming_soon', '/no-existe', 'pass'],
-    ['coming_soon', '/proyectoss', 'pass'],
+    ['coming_soon', '/en-construccion', 'home'],
+    ['coming_soon', '/no-existe', 'home'],
+    ['coming_soon', '/proyectoss', 'home'],
     ['maintenance', '/', 'maintenance'],
+    ['maintenance', '/politica-de-privacidad', 'maintenance'],
     ['maintenance', '/mantenimiento', 'pass'],
     ['maintenance', '/presentacion', 'pass'],
+    ['live', '/', 'pass'],
     ['live', '/proyectos', 'pass'],
+    ['live', '/no-existe', 'pass'],
+    ['live', '/en-construccion', 'home'],
+    ['live', '/mantenimiento', 'home'],
   ] as const)('in %s mode sends %s to %s', (mode, pathname, expected) => {
     // Arrange
     const path = pathname

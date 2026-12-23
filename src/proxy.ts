@@ -1,14 +1,21 @@
+import { getSiteMode } from '@modules/settings'
 import {
+  COMING_SOON_PATH,
   HOME_PATH,
+  isStatusBypassAllowed,
   MAINTENANCE_PATH,
-  readSiteEnv,
   siteRoute,
+  STATUS_BYPASS_COOKIE,
 } from '@shared/infrastructure/config'
 import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
   SESSION_COOKIE_NAME,
 } from '@shared/infrastructure/security'
-import { NextResponse, type NextRequest } from 'next/server'
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from 'next/server'
 
 const PUBLIC_ADMIN_PATHS = [
   '/admin/iniciar-sesion',
@@ -20,14 +27,30 @@ const PUBLIC_ADMIN_PATHS = [
 const isPublicAdminPath = (pathname: string): boolean =>
   PUBLIC_ADMIN_PATHS.some((path) => pathname.startsWith(path))
 
+/** Outside production, the gestor's switch shows the site as if it were live. */
+const isBypassingStatus = (request: NextRequest): boolean =>
+  isStatusBypassAllowed() &&
+  request.cookies.get(STATUS_BYPASS_COOKIE)?.value === '1'
+
+/** The part of Next's fetch event the proxy uses: work after the answer. */
+type BackgroundWork = Pick<NextFetchEvent, 'waitUntil'>
+
 /**
- * SITE_MODE decides what the public site shows (see siteRoute). The admin
- * always works, so the team can keep editing during the coming soon period
- * or maintenance.
+ * The status saved in the gestor decides what the public site shows (see
+ * siteRoute), with SITE_MODE as the fallback. The admin always works, so the
+ * team can keep editing during the coming soon period or maintenance.
  */
-const siteModeResponse = (request: NextRequest): NextResponse => {
-  const { mode } = readSiteEnv()
+const siteModeResponse = async (
+  request: NextRequest,
+  event: BackgroundWork,
+): Promise<NextResponse> => {
+  const mode = isBypassingStatus(request)
+    ? 'live'
+    : await getSiteMode((promise) => event.waitUntil(promise))
   const route = siteRoute(mode, request.nextUrl.pathname)
+  if (route === 'coming_soon') {
+    return NextResponse.rewrite(new URL(COMING_SOON_PATH, request.url))
+  }
   if (route === 'maintenance') {
     return NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
       status: 503,
@@ -64,13 +87,13 @@ const adminResponse = (request: NextRequest): NextResponse => {
   return response
 }
 
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest, event: BackgroundWork) {
   return request.nextUrl.pathname.startsWith('/admin')
     ? adminResponse(request)
-    : siteModeResponse(request)
+    : siteModeResponse(request, event)
 }
 
 export const config = {
-  // Pages only: Next.js files, public images and anything with an extension skip it.
-  matcher: ['/((?!_next/|images/|brand/|.*[.][a-z0-9]+$).*)'],
+  // Pages only: Next.js and Vercel files, public images and anything with an extension skip it.
+  matcher: ['/((?!_next/|_vercel/|images/|brand/|.*[.][a-z0-9]+$).*)'],
 }
