@@ -1,3 +1,4 @@
+import { loadPublicSiteSettings } from '@modules/settings'
 import { Eyebrow } from '@shared/ui'
 import { getImageProps } from 'next/image'
 import { connection } from 'next/server'
@@ -102,11 +103,16 @@ type ComingSoonScreenProps = {
 /** Home page until the launch: countdown and the waitlist form. */
 export const ComingSoonScreen = async ({ children }: ComingSoonScreenProps) => {
   await connection()
+  const contact = await loadPublicSiteSettings()
   return (
     <ComingSoonMotion>
       {/* oxlint-disable-next-line react/no-danger -- fixed inline script, no user input */}
       <script dangerouslySetInnerHTML={{ __html: INTRO_PENDING_SCRIPT }} />
-      <StatusFrame withContactButton background={<ComingSoonPhoto />}>
+      <StatusFrame
+        contact={contact}
+        withContactButton
+        background={<ComingSoonPhoto />}
+      >
         <div data-intro="eyebrow">
           <Eyebrow>Nueva web en camino</Eyebrow>
         </div>

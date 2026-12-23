@@ -1,11 +1,7 @@
+import { loadPublicSiteSettings } from '@modules/settings'
 import { ArrowRightIcon, buttonStyles, Eyebrow } from '@shared/ui'
 
-import {
-  mailtoUrl,
-  SITE_CONTACT,
-  SITE_SOCIAL,
-  whatsappUrl,
-} from '../domain/siteInfo'
+import { mailtoUrl, whatsappUrl } from '../domain/siteInfo'
 import { StatusFrame } from './StatusFrame'
 
 const LIMA_TIME = new Intl.DateTimeFormat('es-PE', {
@@ -35,10 +31,16 @@ type MaintenanceScreenProps = {
 }
 
 /** What every public page shows while the site is in maintenance. */
-export const MaintenanceScreen = ({ until, now }: MaintenanceScreenProps) => {
-  const instagram = SITE_SOCIAL.find((social) => social.label === 'Instagram')
+export const MaintenanceScreen = async ({
+  until,
+  now,
+}: MaintenanceScreenProps) => {
+  const contact = await loadPublicSiteSettings()
+  const instagram = contact.social.find(
+    (social) => social.network === 'instagram',
+  )
   return (
-    <StatusFrame>
+    <StatusFrame contact={contact}>
       <Eyebrow>Mantenimiento en curso</Eyebrow>
       <h1 className="font-display text-[38px] leading-[1.08] font-light tracking-[-1px] md:text-[80px] md:leading-[0.98] md:tracking-[-4px]">
         <span className="text-gradient-luminous">Estamos mejorando</span>{' '}
@@ -65,7 +67,7 @@ export const MaintenanceScreen = ({ until, now }: MaintenanceScreenProps) => {
       ) : null}
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <a
-          href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+          href={whatsappUrl(contact.whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonStyles({ size: 'lg' })}
@@ -88,10 +90,10 @@ export const MaintenanceScreen = ({ until, now }: MaintenanceScreenProps) => {
       <p className="max-w-150 text-note text-content-secondary">
         Si es urgente, escríbenos a{' '}
         <a
-          href={mailtoUrl(SITE_CONTACT.email)}
+          href={mailtoUrl(contact.email)}
           className="underline-offset-4 hover:text-content-primary hover:underline"
         >
-          {SITE_CONTACT.email}
+          {contact.email}
         </a>{' '}
         y te respondemos apenas volvamos.
       </p>

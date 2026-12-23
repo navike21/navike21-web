@@ -64,6 +64,13 @@
       "when": 1798034330708,
       "tag": "0008_site_status",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798036016268,
+      "tag": "0009_site_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import 'server-only'
-import { SITE_CONTACT, whatsappUrl } from '@modules/site'
+import { readSiteSettings } from '@modules/settings'
+import { whatsappUrl } from '@modules/site'
 import { systemClock } from '@shared/domain'
 import {
   readAppEnv,
@@ -14,8 +15,13 @@ import type { ContactDeps } from './application/contactUseCases'
 import { createContactNotifier } from './infrastructure/contactNotifier'
 import { createDrizzleMessageRepository } from './infrastructure/drizzleMessageRepository'
 
-/** CONTACT_INBOX_EMAIL when set, otherwise the SMTP mailbox itself. */
-const teamInbox = (): string | null => {
+/**
+ * «Avisos de mensajes nuevos a» from Ajustes, then CONTACT_INBOX_EMAIL, then
+ * the SMTP mailbox itself.
+ */
+const teamInbox = async (): Promise<string | null> => {
+  const { notifyEmail } = await readSiteSettings()
+  if (notifyEmail) return notifyEmail
   const configured = process.env['CONTACT_INBOX_EMAIL']?.trim()
   if (configured) return configured
   try {
@@ -33,7 +39,8 @@ export const getContactDeps = (): ContactDeps => {
       mailer: createTemplateMailer(getMailer, () => publicUrl),
       teamInbox,
       inboxUrl: (id) => new URL(`/admin/mensajes?id=${id}`, appUrl),
-      whatsappUrl: new URL(whatsappUrl(SITE_CONTACT.whatsappNumber)),
+      whatsappUrl: async () =>
+        new URL(whatsappUrl((await readSiteSettings()).whatsappNumber)),
       projectsUrl: new URL('/proyectos', publicUrl),
     }),
     clock: systemClock,

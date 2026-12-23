@@ -20,6 +20,10 @@ export const ADMIN_PATH = '/admin'
  */
 const ALWAYS_OPEN_PATHS = new Set(['/presentacion', '/apple-icon'])
 
+/** Next names the share image route …/opengraph-image-<hash>, with no extension. */
+const isShareImage = (pathname: string): boolean =>
+  /(^|\/)opengraph-image(-[a-z0-9]+)?$/.test(pathname)
+
 /** The status pages themselves are never visited by their own address. */
 const STATUS_PATHS = new Set([COMING_SOON_PATH, MAINTENANCE_PATH])
 
@@ -45,7 +49,7 @@ const comingSoonRoute = (pathname: string): SiteRoute => {
  * comes here: it always works.
  */
 export const siteRoute = (mode: SiteMode, pathname: string): SiteRoute => {
-  if (ALWAYS_OPEN_PATHS.has(pathname)) return 'pass'
+  if (ALWAYS_OPEN_PATHS.has(pathname) || isShareImage(pathname)) return 'pass'
   if (mode === 'maintenance') {
     return pathname === MAINTENANCE_PATH ? 'pass' : 'maintenance'
   }

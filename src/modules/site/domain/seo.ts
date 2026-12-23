@@ -1,4 +1,6 @@
-import { COMPANY, SITE_CONTACT, SITE_SOCIAL } from './siteInfo'
+import type { OpeningDay, PublicSiteSettings } from '@modules/settings'
+
+import { COMPANY } from './siteInfo'
 
 /**
  * Open Graph fields every page shares. A page that sets its own openGraph
@@ -16,11 +18,35 @@ const ADDRESS = {
   addressCountry: 'PE',
 } as const
 
+const SCHEMA_DAYS: Readonly<Record<OpeningDay, readonly string[]>> = {
+  weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  saturday: ['Saturday'],
+  sunday: ['Sunday'],
+}
+
+const openingHours = (hours: NonNullable<PublicSiteSettings['hours']>) =>
+  (['weekdays', 'saturday', 'sunday'] as const)
+    .filter((day) => hours[day].open)
+    .map((day) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: SCHEMA_DAYS[day],
+      opens: hours[day].from,
+      closes: hours[day].to,
+    }))
+
+type OrganizationContact = Pick<
+  PublicSiteSettings,
+  'email' | 'whatsappNumber' | 'social' | 'hours'
+>
+
 /**
- * schema.org Organization for Google (name, legal name, RUC, logo, contact).
- * sameAs fills in on its own once SITE_SOCIAL lists the profiles.
+ * schema.org Organization for Google (name, legal name, RUC, logo, contact),
+ * with the profiles and hours saved in Ajustes when there are any.
  */
-export const organizationJsonLd = (siteUrl: URL) => ({
+export const organizationJsonLd = (
+  siteUrl: URL,
+  contact: OrganizationContact,
+) => ({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'navike21',
@@ -28,12 +54,15 @@ export const organizationJsonLd = (siteUrl: URL) => ({
   taxID: COMPANY.ruc,
   url: siteUrl.href,
   logo: new URL('/apple-icon', siteUrl).href,
-  email: SITE_CONTACT.email,
-  telephone: `+${SITE_CONTACT.whatsappNumber}`,
+  email: contact.email,
+  telephone: `+${contact.whatsappNumber}`,
   foundingDate: '2021',
   address: { '@type': 'PostalAddress', ...ADDRESS },
-  ...(SITE_SOCIAL.length > 0 && {
-    sameAs: SITE_SOCIAL.map((profile) => profile.href),
+  ...(contact.social.length > 0 && {
+    sameAs: contact.social.map((profile) => profile.href),
+  }),
+  ...(contact.hours && {
+    openingHoursSpecification: openingHours(contact.hours),
   }),
 })
 

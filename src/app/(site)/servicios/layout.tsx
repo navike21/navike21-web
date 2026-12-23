@@ -1,10 +1,10 @@
 import { ContactForm } from '@modules/contact/client'
+import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ContactSection,
   PRIVACY_POLICY_PATH,
   SiteFooter,
   SiteHeader,
-  SITE_CONTACT,
   whatsappUrl,
 } from '@modules/site'
 import { loadClosingSection } from '@modules/texts'
@@ -22,7 +22,9 @@ export default async function ServicesLayout({ children }: SiteLayoutProps) {
         {children}
         <ContactSection texts={await loadClosingSection()}>
           <ContactForm
-            whatsappHref={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+            whatsappHref={whatsappUrl(
+              (await loadPublicSiteSettings()).whatsappNumber,
+            )}
             privacyHref={PRIVACY_POLICY_PATH}
           />
         </ContactSection>

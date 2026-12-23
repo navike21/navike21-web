@@ -1,9 +1,9 @@
+import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ComingSoonScreen,
   organizationJsonLd,
   PRIVACY_POLICY_PATH,
   serializeJsonLd,
-  SITE_CONTACT,
   SITE_OPEN_GRAPH,
   SITE_ORIGIN,
 } from '@modules/site'
@@ -27,8 +27,9 @@ export const metadata: Metadata = {
   },
 }
 
-export default function ComingSoonPage() {
-  const organization = organizationJsonLd(SITE_ORIGIN)
+export default async function ComingSoonPage() {
+  const contact = await loadPublicSiteSettings()
+  const organization = organizationJsonLd(SITE_ORIGIN, contact)
 
   return (
     <ComingSoonScreen>
@@ -38,7 +39,7 @@ export default function ComingSoonPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(organization) }}
       />
       <WaitlistForm
-        contactEmail={SITE_CONTACT.email}
+        contactEmail={contact.email}
         privacyHref={PRIVACY_POLICY_PATH}
       />
     </ComingSoonScreen>

@@ -1,7 +1,17 @@
 import { err, ok, type Result } from '@shared/domain'
 
 import type { SettingsError } from '../domain/settingsErrors'
-import type { SiteStatusRepository } from '../domain/settingsPorts'
+import type {
+  SavedSiteSettings,
+  SettingsMedia,
+  SiteSettingsRepository,
+  SiteStatusRepository,
+} from '../domain/settingsPorts'
+import {
+  findSettingsProblems,
+  tidySettings,
+  type SiteSettings,
+} from '../domain/siteSettings'
 import {
   tidyStatus,
   type SiteStatus,
@@ -12,6 +22,8 @@ import {
 
 export type SettingsDeps = {
   readonly status: SiteStatusRepository
+  readonly settings: SiteSettingsRepository
+  readonly media: SettingsMedia
   readonly clock: () => Date
 }
 
@@ -39,6 +51,34 @@ export const saveSiteStatus = async (
     return err({ code: 'UNTIL_IN_PAST' })
   }
   await deps.status.save(status, actor.id)
+  return ok(undefined)
+}
+
+export const loadSiteSettings = (
+  deps: Pick<SettingsDeps, 'settings'>,
+): Promise<SavedSiteSettings | null> => deps.settings.find()
+
+/** Contact, hours, social links and default SEO. Administrators only. */
+export const saveSiteSettings = async (
+  deps: Pick<SettingsDeps, 'settings' | 'media'>,
+  actor: Actor,
+  input: SiteSettings,
+): Promise<Result<void, SettingsError>> => {
+  if (actor.role !== 'admin') return err({ code: 'FORBIDDEN' })
+  const content = tidySettings(input)
+  const problems = findSettingsProblems(content)
+  if (Object.keys(problems).length > 0) {
+    return err({ code: 'INVALID', problems })
+  }
+  if (input.shareImageId) {
+    const found = await deps.media.findExisting([input.shareImageId])
+    if (!found.has(input.shareImageId)) return err({ code: 'MEDIA_NOT_FOUND' })
+  }
+  await deps.settings.save(
+    { ...content, shareImageId: input.shareImageId },
+    actor.id,
+  )
+  await deps.media.syncShareImage(input.shareImageId)
   return ok(undefined)
 }
 

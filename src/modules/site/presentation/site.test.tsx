@@ -10,11 +10,32 @@ import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
 vi.mock('next/server', () => ({ connection: async () => undefined }))
+vi.mock('@modules/settings', () => ({
+  loadPublicSiteSettings: async () => ({
+    whatsappLabel: '+51 991 400 860',
+    whatsappNumber: '51991400860',
+    email: 'contacto@navike21.com',
+    city: 'Lima, Perú',
+    hoursLines: ['Lunes a viernes, 9:00 a 18:00'],
+    hours: null,
+    social: [
+      {
+        network: 'instagram',
+        label: 'Instagram',
+        href: 'https://www.instagram.com/navike21',
+      },
+    ],
+    seoTitle: 'navike21',
+    seoDescription: 'Software.',
+    shareImage: null,
+    notifyEmail: '',
+  }),
+}))
 
 describe('public site shell', () => {
-  it('links the existing pages and the contact section from the header', () => {
+  it('links the existing pages and the contact section from the header', async () => {
     // Arrange
-    render(<SiteHeader />)
+    render(await SiteHeader())
 
     // Act
     const nav = screen.getByRole('navigation', { name: 'Principal' })
@@ -31,9 +52,9 @@ describe('public site shell', () => {
     )
   })
 
-  it('opens and closes the phone menu', () => {
+  it('opens and closes the phone menu', async () => {
     // Arrange
-    render(<SiteHeader />)
+    render(await SiteHeader())
     const dialog = document.querySelector('dialog')
 
     // Act
@@ -53,20 +74,19 @@ describe('public site shell', () => {
     )
   })
 
-  it('shows the contact details next to the form it is given', () => {
+  it('shows the contact details next to the form it is given', async () => {
     // Arrange
     render(
-      <ContactSection
-        texts={{
+      await ContactSection({
+        texts: {
           eyebrow: 'Antes de irte',
           title: { before: '¿', word: 'Hablamos', after: '?' },
           text: 'Cuéntanos qué necesitas.',
           formTitle: 'Escríbenos',
           formNote: 'Respondemos en el día.',
-        }}
-      >
-        <form aria-label="Formulario de contacto" />
-      </ContactSection>,
+        },
+        children: <form aria-label="Formulario de contacto" />,
+      }),
     )
 
     // Act
