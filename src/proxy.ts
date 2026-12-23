@@ -1,8 +1,11 @@
 import {
+  COMING_SOON_PATH,
   HOME_PATH,
+  isStatusBypassAllowed,
   MAINTENANCE_PATH,
   readSiteEnv,
   siteRoute,
+  STATUS_BYPASS_COOKIE,
 } from '@shared/infrastructure/config'
 import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
@@ -20,14 +23,22 @@ const PUBLIC_ADMIN_PATHS = [
 const isPublicAdminPath = (pathname: string): boolean =>
   PUBLIC_ADMIN_PATHS.some((path) => pathname.startsWith(path))
 
+/** Outside production, the gestor's switch shows the site as if it were live. */
+const isBypassingStatus = (request: NextRequest): boolean =>
+  isStatusBypassAllowed() &&
+  request.cookies.get(STATUS_BYPASS_COOKIE)?.value === '1'
+
 /**
  * SITE_MODE decides what the public site shows (see siteRoute). The admin
  * always works, so the team can keep editing during the coming soon period
  * or maintenance.
  */
 const siteModeResponse = (request: NextRequest): NextResponse => {
-  const { mode } = readSiteEnv()
+  const mode = isBypassingStatus(request) ? 'live' : readSiteEnv().mode
   const route = siteRoute(mode, request.nextUrl.pathname)
+  if (route === 'coming_soon') {
+    return NextResponse.rewrite(new URL(COMING_SOON_PATH, request.url))
+  }
   if (route === 'maintenance') {
     return NextResponse.rewrite(new URL(MAINTENANCE_PATH, request.url), {
       status: 503,
@@ -71,6 +82,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: Next.js files, public images and anything with an extension skip it.
-  matcher: ['/((?!_next/|images/|brand/|.*[.][a-z0-9]+$).*)'],
+  // Pages only: Next.js and Vercel files, public images and anything with an extension skip it.
+  matcher: ['/((?!_next/|_vercel/|images/|brand/|.*[.][a-z0-9]+$).*)'],
 }

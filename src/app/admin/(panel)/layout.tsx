@@ -1,5 +1,6 @@
 import { canManageUsers, requireUser, signOutAction } from '@modules/auth'
 import { readNewMessagesCount } from '@modules/contact'
+import { StatusBypassToggle } from '@modules/site'
 import {
   AdminNavLink,
   AdminNavPlaceholder,
@@ -98,6 +99,7 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
           ) : null}
           <AdminNavPlaceholder icon={<SlidersIcon />} label="Ajustes" />
         </nav>
+        <StatusBypassToggle />
         <Link
           href="/"
           target="_blank"

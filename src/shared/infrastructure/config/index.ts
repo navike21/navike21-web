@@ -9,9 +9,14 @@ export {
 export type { AppEnv, BlobEnv, DatabaseEnv, SessionEnv, SmtpEnv } from './env'
 export { readAnalyticsEnv } from './analytics'
 export type { AnalyticsEnv } from './analytics'
-export { readSiteEnv } from './siteMode'
+export {
+  isStatusBypassAllowed,
+  readSiteEnv,
+  STATUS_BYPASS_COOKIE,
+} from './siteMode'
 export {
   ADMIN_PATH,
+  COMING_SOON_PATH,
   HOME_PATH,
   isAdminPath,
   MAINTENANCE_PATH,

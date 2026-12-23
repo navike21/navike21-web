@@ -21,6 +21,17 @@ export type SiteEnv = {
   readonly maintenanceUntil: Date | null
 }
 
+/**
+ * Browsers with this cookie see the site as if SITE_MODE were live, so the team
+ * can keep building and testing behind a status screen. Set from the gestor.
+ */
+export const STATUS_BYPASS_COOKIE = 'navike21_sin_estado'
+
+/** Only in development and Vercel previews: production always shows its status screen. */
+export const isStatusBypassAllowed = (
+  source: Readonly<Record<string, string | undefined>> = process.env,
+): boolean => source['VERCEL_ENV'] !== 'production'
+
 export const readSiteEnv = (
   source: Readonly<Record<string, string | undefined>> = process.env,
 ): SiteEnv => ({
