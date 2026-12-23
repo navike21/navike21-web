@@ -5,3 +5,4 @@ export {
   PublicCaseScreen,
 } from './presentation/site/PublicCaseScreen'
 export { PublicProjectsScreen } from './presentation/site/PublicProjectsScreen'
+export { RelatedProjectSection } from './presentation/site/RelatedProjectSection'
