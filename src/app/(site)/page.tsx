@@ -1,46 +1,24 @@
-import {
-  ComingSoonScreen,
-  organizationJsonLd,
-  PRIVACY_POLICY_PATH,
-  serializeJsonLd,
-  SITE_CONTACT,
-  SITE_OPEN_GRAPH,
-  SITE_ORIGIN,
-} from '@modules/site'
-import { WaitlistForm } from '@modules/subscribers/client'
+import { ProvisionalHome, SiteFooter, SiteHeader } from '@modules/site'
 import type { Metadata } from 'next'
 
-const TITLE = 'navike21 · Nueva web en camino'
-const DESCRIPTION =
-  'Software, web y apps a medida para pymes y emprendedores. Abrimos el lunes 1 de marzo de 2027.'
-
+/*
+ * While SITE_MODE is coming_soon, / shows the countdown through a rewrite in
+ * src/proxy.ts. This page is what / shows once the site is open.
+ */
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: '/' },
-  openGraph: {
-    ...SITE_OPEN_GRAPH,
-    type: 'website',
-    title: TITLE,
-    description: DESCRIPTION,
-    url: '/',
-  },
+  title: { absolute: 'navike21' },
+  // Provisional until Inicio is built: never indexed.
+  robots: { index: false, follow: false },
 }
 
 export default function HomePage() {
-  const organization = organizationJsonLd(SITE_ORIGIN)
-
   return (
-    <ComingSoonScreen>
-      <script
-        type="application/ld+json"
-        // Static data built here and escaped, never user input.
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organization) }}
-      />
-      <WaitlistForm
-        contactEmail={SITE_CONTACT.email}
-        privacyHref={PRIVACY_POLICY_PATH}
-      />
-    </ComingSoonScreen>
+    <>
+      <SiteHeader />
+      <main>
+        <ProvisionalHome />
+      </main>
+      <SiteFooter />
+    </>
   )
 }

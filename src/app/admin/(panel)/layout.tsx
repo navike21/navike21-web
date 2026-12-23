@@ -1,8 +1,8 @@
 import { canManageUsers, requireUser, signOutAction } from '@modules/auth'
 import { readNewMessagesCount } from '@modules/contact'
+import { StatusBypassToggle } from '@modules/site'
 import {
   AdminNavLink,
-  AdminNavPlaceholder,
   Avatar,
   BriefcaseIcon,
   ExternalLinkIcon,
@@ -66,7 +66,8 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             icon={<FileTextIcon />}
             label="Textos de páginas"
           />
-          <AdminNavPlaceholder
+          <AdminNavLink
+            href="/admin/clientes"
             icon={<QuoteIcon />}
             label="Clientes y testimonios"
           />
@@ -88,16 +89,23 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             icon={<MailIcon />}
             label="Suscriptores"
           />
-          <p className={groupTitleClassName}>Sistema</p>
           {canManageUsers(user.role) ? (
-            <AdminNavLink
-              href="/admin/usuarios"
-              icon={<UsersIcon />}
-              label="Usuarios"
-            />
+            <>
+              <p className={groupTitleClassName}>Sistema</p>
+              <AdminNavLink
+                href="/admin/usuarios"
+                icon={<UsersIcon />}
+                label="Usuarios"
+              />
+              <AdminNavLink
+                href="/admin/ajustes"
+                icon={<SlidersIcon />}
+                label="Ajustes"
+              />
+            </>
           ) : null}
-          <AdminNavPlaceholder icon={<SlidersIcon />} label="Ajustes" />
         </nav>
+        <StatusBypassToggle />
         <Link
           href="/"
           target="_blank"
