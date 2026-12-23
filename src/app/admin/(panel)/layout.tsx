@@ -67,7 +67,8 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             icon={<FileTextIcon />}
             label="Textos de páginas"
           />
-          <AdminNavPlaceholder
+          <AdminNavLink
+            href="/admin/clientes"
             icon={<QuoteIcon />}
             label="Clientes y testimonios"
           />

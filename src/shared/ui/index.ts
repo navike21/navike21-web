@@ -37,6 +37,7 @@ export {
 } from './molecules/field'
 export { CardHeader, cardClassName, TextField } from './molecules/editor-card'
 export { EmptyState } from './molecules/empty-state'
+export { OrderControls } from './molecules/order-controls'
 export { Select } from './molecules/select'
 export type { SelectOption } from './molecules/select'
 export { SubmitButton } from './molecules/submit-button'
@@ -58,5 +59,6 @@ export {
   MOTION_OK,
   motionAllowed,
   useGSAP,
+  useReorder,
 } from './lib'
 export type { FormState } from './lib'
