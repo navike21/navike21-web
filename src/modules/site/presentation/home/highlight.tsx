@@ -31,6 +31,16 @@ export const highlightParts = (
   return parts
 }
 
+/** The words and spaces of a text, each with where it starts. */
+export const tokensOf = (
+  text: string,
+): readonly { readonly text: string; readonly at: number }[] => {
+  const tokens: { text: string; at: number }[] = []
+  for (const match of text.matchAll(/\s+|\S+/g))
+    tokens.push({ text: match[0], at: match.index })
+  return tokens
+}
+
 type HighlightedTextProps = {
   readonly text: string
   readonly phrases: readonly string[]
@@ -47,14 +57,12 @@ const Words = ({
   readonly text: string
   readonly className: string | undefined
 }) =>
-  text.split(/(\s+)/).map((chunk, index) =>
-    chunk.trim() === '' ? (
-      // oxlint-disable-next-line react/no-array-index-key -- spaces have no identity
-      <Fragment key={index}>{chunk}</Fragment>
+  tokensOf(text).map((token) =>
+    token.text.trim() === '' ? (
+      <Fragment key={`s${token.at}`}>{token.text}</Fragment>
     ) : (
-      // oxlint-disable-next-line react/no-array-index-key -- the order of words is the identity
-      <span key={index} data-word="" className={className}>
-        {chunk}
+      <span key={`w${token.at}`} data-word="" className={className}>
+        {token.text}
       </span>
     ),
   )
@@ -65,23 +73,26 @@ export const HighlightedText = ({
   phrases,
   byWord = false,
   tone = 'dark',
-}: HighlightedTextProps) =>
-  highlightParts(text, phrases).map((part, index) => {
-    const gradient =
-      tone === 'dark' ? 'text-gradient-luminous' : 'text-gradient-deep'
+}: HighlightedTextProps) => {
+  const gradient =
+    tone === 'dark' ? 'text-gradient-luminous' : 'text-gradient-deep'
+  let at = 0
+  return highlightParts(text, phrases).map((part) => {
+    const key = `${at}`
+    at += part.text.length
     const className = part.highlighted ? gradient : undefined
-    const content = byWord ? (
-      <Words text={part.text} className={className} />
-    ) : (
-      part.text
-    )
-    return part.highlighted && !byWord ? (
-      // oxlint-disable-next-line react/no-array-index-key -- parts keep their order
-      <span key={index} className={className}>
-        {content}
+    if (byWord)
+      return (
+        <Fragment key={key}>
+          <Words text={part.text} className={className} />
+        </Fragment>
+      )
+    return part.highlighted ? (
+      <span key={key} className={className}>
+        {part.text}
       </span>
     ) : (
-      // oxlint-disable-next-line react/no-array-index-key -- parts keep their order
-      <Fragment key={index}>{content}</Fragment>
+      <Fragment key={key}>{part.text}</Fragment>
     )
   })
+}

@@ -2,8 +2,10 @@ import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import type { Route } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Fragment } from 'react'
 
 import { CONTACT_ANCHOR, SITE_CONTAINER } from '../siteLayout'
+import { tokensOf } from './highlight'
 import portada from './images/portada-estudio-de-noche.jpg'
 
 export type HomeHeroTexts = {
@@ -27,18 +29,20 @@ const RisingWords = ({
   readonly text: string
   readonly className?: string
 }) =>
-  text
-    .split(/\s+/)
-    .filter((word) => word !== '')
-    .map((word, index) => (
-      // oxlint-disable-next-line react/no-array-index-key -- the order of words is the identity
-      <span key={index} className="inline-block overflow-hidden pb-[0.12em]">
+  tokensOf(text).map((token) =>
+    token.text.trim() === '' ? (
+      <Fragment key={`s${token.at}`}> </Fragment>
+    ) : (
+      <span
+        key={`w${token.at}`}
+        className="inline-block overflow-hidden pb-[0.12em]"
+      >
         <span data-intro="word" className={`inline-block ${className ?? ''}`}>
-          {word}
+          {token.text}
         </span>
       </span>
-    ))
-    .flatMap((node, index) => (index === 0 ? [node] : [' ', node]))
+    ),
+  )
 
 /** 01 · Portada: the photo of the night studio and the main promise. */
 export const HomeHero = ({ texts }: { readonly texts: HomeHeroTexts }) => (
@@ -71,12 +75,10 @@ export const HomeHero = ({ texts }: { readonly texts: HomeHeroTexts }) => (
       </div>
       <h1 className="max-w-300 font-display text-[44px] leading-[1.06] font-light tracking-[-1.5px] sm:text-h1 lg:text-[112px] lg:leading-[1.08] lg:tracking-[-4px]">
         <RisingWords text={texts.title.before} />
-        {/\s$/.test(texts.title.before) ? ' ' : null}
         <RisingWords
           text={texts.title.word}
           className="text-gradient-luminous"
         />
-        {/^\s/.test(texts.title.after) ? ' ' : null}
         <RisingWords text={texts.title.after} />
       </h1>
       <p
