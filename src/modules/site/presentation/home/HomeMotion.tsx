@@ -10,93 +10,16 @@ import {
 import { useRef, type ReactNode } from 'react'
 
 import {
-  EASE_OUT,
+  driftHeroPhoto,
+  lightUpWords,
   NARROW,
+  parallaxPhoto,
   pinChapter,
+  playHeroEntrance,
   revealOnEnter,
   startSmoothScroll,
   WIDE,
 } from '../scroll/scenes'
-
-/** Revelado de portada: slow zoom on the photo, the title rises line by line. */
-const playHeroEntrance = (): void => {
-  gsap
-    .timeline({ defaults: { ease: EASE_OUT } })
-    .fromTo(
-      '[data-intro="photo"]',
-      { opacity: 0, scale: 1.18 },
-      { opacity: 1, scale: 1.04, duration: 2.6 },
-      0,
-    )
-    .from(
-      '[data-intro="glows"] > *',
-      { opacity: 0, scale: 0.6, duration: 2.4, stagger: 0.2 },
-      0.1,
-    )
-    .from('[data-intro="eyebrow"]', { opacity: 0, y: 14, duration: 1 }, 0.4)
-    .from(
-      '[data-intro="word"]',
-      { yPercent: 110, opacity: 0, duration: 1.3, stagger: 0.06 },
-      0.5,
-    )
-    .from(
-      '[data-intro="lead"]',
-      { opacity: 0, y: 20, duration: 1.1, stagger: 0.12 },
-      0.95,
-    )
-    .from('[data-intro="footer"]', { opacity: 0, duration: 1.2 }, 1.3)
-}
-
-/** The hero photo drifts down a little as the page moves on. */
-const driftHeroPhoto = (): void => {
-  gsap.to('[data-intro="photo"]', {
-    yPercent: 12,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '[data-scene="hero"]',
-      start: 'top top',
-      end: 'bottom top',
-      scrub: true,
-    },
-  })
-}
-
-/** Texto que se enciende: the manifesto words go from dim to bright. */
-const lightUpManifesto = (): void => {
-  gsap.fromTo(
-    '[data-scene="manifesto"] [data-word]',
-    { opacity: 0.16 },
-    {
-      opacity: 1,
-      ease: 'none',
-      stagger: 0.1,
-      scrollTrigger: {
-        trigger: '[data-scene="manifesto"] [data-word]',
-        start: 'top 85%',
-        end: () => `+=${window.innerHeight * 0.6}`,
-        scrub: true,
-      },
-    },
-  )
-}
-
-/** Parallax suave: the story photo moves slower than the page. */
-const parallaxStory = (shift: number): void => {
-  gsap.fromTo(
-    '[data-scene="story"] [data-parallax]',
-    { yPercent: -shift },
-    {
-      yPercent: shift,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '[data-scene="story"]',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true,
-      },
-    },
-  )
-}
 
 /** The featured project grows into place as it comes up. */
 const growProjects = (): void => {
@@ -136,17 +59,17 @@ export const HomeMotion = ({ children }: HomeMotionProps) => {
       media.add(MOTION_OK, () => {
         playHeroEntrance()
         driftHeroPhoto()
-        lightUpManifesto()
+        lightUpWords('manifesto')
         revealOnEnter()
         growProjects()
       })
       media.add(`${MOTION_OK} and ${WIDE}`, () => {
-        parallaxStory(7)
+        parallaxPhoto('story', 7)
         return pinChapter(
           scope.querySelector<HTMLElement>('[data-scene="process"]'),
         )
       })
-      media.add(`${MOTION_OK} and ${NARROW}`, () => parallaxStory(3))
+      media.add(`${MOTION_OK} and ${NARROW}`, () => parallaxPhoto('story', 3))
       media.add(`${MOTION_OK} and ${FINE_POINTER}`, startSmoothScroll)
       // The entrance now holds the hero hidden: let the CSS let go.
       document.documentElement.classList.remove('intro-pending')

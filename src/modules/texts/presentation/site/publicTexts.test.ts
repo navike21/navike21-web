@@ -18,6 +18,7 @@ const {
   loadProcessTexts,
   toClosingSection,
   toHomeTexts,
+  toAboutTexts,
   toProcessTexts,
 } = await import('./publicTexts')
 
@@ -149,5 +150,33 @@ describe('toProcessTexts', () => {
     expect(empty.deliverables.items).toEqual([])
     expect(empty.hero).toEqual({ title: '', text: '' })
     expect(loaded.principles.title).toBe('Socios, no proveedores.')
+  })
+})
+
+describe('toAboutTexts', () => {
+  it('groups the Nosotros texts by section', () => {
+    // Act
+    const texts = toAboutTexts(defaultTexts('about'))
+
+    // Assert
+    expect(texts.hero.title).toBe('Somos navike21.')
+    expect(texts.history.mission).toContain('pymes y emprendedores')
+    expect(texts.origin.stats).toEqual([
+      { value: '12+', label: 'años creando software' },
+      { value: '2021', label: 'empresa formal' },
+    ])
+    expect(texts.values.items).toHaveLength(4)
+    expect(texts.pillars.items).toHaveLength(5)
+    expect(texts.pillars.items[4]?.title).toBe('Contigo después')
+  })
+
+  it('drops the figures and items left blank', () => {
+    // Act
+    const texts = toAboutTexts({ 'origin.stats.2.value': '2021' })
+
+    // Assert
+    expect(texts.origin.stats).toEqual([{ value: '2021', label: '' }])
+    expect(texts.values.items).toEqual([])
+    expect(texts.hero.title).toBe('')
   })
 })
