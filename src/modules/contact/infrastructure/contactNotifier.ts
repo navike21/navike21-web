@@ -12,9 +12,10 @@ import type { ContactNotifier } from '../domain/messagePorts'
 type NotifierConfig = {
   readonly mailer: TemplateMailer
   /** Where the team receives the notice; null skips it. */
-  readonly teamInbox: () => string | null
+  readonly teamInbox: () => Promise<string | null>
   readonly inboxUrl: (id: string) => URL
-  readonly whatsappUrl: URL
+  /** Read when sending, so a number changed in Ajustes is used at once. */
+  readonly whatsappUrl: () => Promise<URL>
   readonly projectsUrl: URL
 }
 
@@ -33,7 +34,7 @@ export const createContactNotifier = (
   config: NotifierConfig,
 ): ContactNotifier => ({
   async notifyTeam(message) {
-    const to = config.teamInbox()
+    const to = await config.teamInbox()
     if (!to) return false
     return config.mailer.send(
       to,
@@ -43,11 +44,11 @@ export const createContactNotifier = (
       message.email ? { replyTo: message.email } : {},
     )
   },
-  sendAutoReply(message) {
+  async sendAutoReply(message) {
     return config.mailer.send(
       message.email,
       contactAutoReplyEmail(toEmailContact(message), {
-        whatsappUrl: config.whatsappUrl,
+        whatsappUrl: await config.whatsappUrl(),
         projectsUrl: config.projectsUrl,
       }),
     )

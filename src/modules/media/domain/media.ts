@@ -54,7 +54,12 @@ export const toMediaChoice = (asset: MediaAsset): MediaChoice => ({
   height: asset.height,
 })
 
-export const MEDIA_OWNER_TYPES = ['project', 'service', 'client'] as const
+export const MEDIA_OWNER_TYPES = [
+  'project',
+  'service',
+  'client',
+  'site',
+] as const
 
 export type MediaOwnerType = (typeof MEDIA_OWNER_TYPES)[number]
 

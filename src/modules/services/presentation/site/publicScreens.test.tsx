@@ -19,6 +19,27 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('next/server', () => ({ connection: async () => undefined }))
+vi.mock('@modules/settings', () => ({
+  loadPublicSiteSettings: async () => ({
+    whatsappLabel: '+51 991 400 860',
+    whatsappNumber: '51991400860',
+    email: 'contacto@navike21.com',
+    city: 'Lima, Perú',
+    hoursLines: ['Lunes a viernes, 9:00 a 18:00'],
+    hours: null,
+    social: [
+      {
+        network: 'instagram',
+        label: 'Instagram',
+        href: 'https://www.instagram.com/navike21',
+      },
+    ],
+    seoTitle: 'navike21',
+    seoDescription: 'Software.',
+    shareImage: null,
+    notifyEmail: '',
+  }),
+}))
 vi.mock('next/navigation', () => ({ notFound: mocks.notFound }))
 vi.mock('next/image', () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (

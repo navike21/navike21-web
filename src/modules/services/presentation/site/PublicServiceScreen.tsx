@@ -1,5 +1,6 @@
 import 'server-only'
 import { RelatedProjectSection } from '@modules/projects'
+import { loadPublicSiteSettings } from '@modules/settings'
 import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
 import { Eyebrow, Glow } from '@shared/ui'
 import type { Metadata } from 'next'
@@ -32,7 +33,13 @@ const STEPS = [
 
 const number = (index: number): string => String(index + 1).padStart(2, '0')
 
-const Hero = ({ service }: { readonly service: PublicService }) => {
+const Hero = ({
+  service,
+  whatsappNumber,
+}: {
+  readonly service: PublicService
+  readonly whatsappNumber: string
+}) => {
   const [lead, last] = splitLastWord(service.name)
   return (
     <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:min-h-[760px] md:pb-24">
@@ -65,7 +72,11 @@ const Hero = ({ service }: { readonly service: PublicService }) => {
         <p className="max-w-140 text-body-lg text-content-primary/74">
           {service.summary}
         </p>
-        <ServiceCta label={service.ctaLabel} target={service.ctaTarget} />
+        <ServiceCta
+          label={service.ctaLabel}
+          target={service.ctaTarget}
+          whatsappNumber={whatsappNumber}
+        />
       </div>
     </section>
   )
@@ -167,12 +178,15 @@ type PublicServiceScreenProps = {
 export const PublicServiceScreen = async ({
   slug,
 }: PublicServiceScreenProps) => {
-  const service = await loadPublicService(slug)
+  const [service, contact] = await Promise.all([
+    loadPublicService(slug),
+    loadPublicSiteSettings(),
+  ])
   if (!service) notFound()
 
   return (
     <>
-      <Hero service={service} />
+      <Hero service={service} whatsappNumber={contact.whatsappNumber} />
       {service.intro === '' ? null : <Problem intro={service.intro} />}
       {service.includes.length > 0 ? <Includes service={service} /> : null}
       <Steps />

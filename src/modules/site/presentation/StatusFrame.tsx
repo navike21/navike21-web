@@ -1,20 +1,22 @@
+import type { PublicSiteSettings } from '@modules/settings'
 import { buttonStyles, Glow, Logo } from '@shared/ui'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import {
-  COMPANY,
-  mailtoUrl,
-  SITE_CONTACT,
-  SITE_SOCIAL,
-  whatsappUrl,
-} from '../domain/siteInfo'
+import { COMPANY, mailtoUrl, whatsappUrl } from '../domain/siteInfo'
 import { SITE_CONTAINER } from './siteLayout'
 
 const FOOTER_LINK =
   'text-content-secondary/80 transition-colors hover:text-content-primary'
 
+type StatusContact = Pick<
+  PublicSiteSettings,
+  'whatsappNumber' | 'email' | 'social'
+>
+
 type StatusFrameProps = {
+  /** From Ajustes: the WhatsApp button, the email and the profiles. */
+  readonly contact: StatusContact
   /** Shows "Conversemos" at the top right, on wide screens. */
   readonly withContactButton?: boolean
   /** Photo or other layers behind the content. */
@@ -24,6 +26,7 @@ type StatusFrameProps = {
 
 /** Shared page of the coming soon and maintenance screens. */
 export const StatusFrame = ({
+  contact,
   withContactButton = false,
   background,
   children,
@@ -54,7 +57,7 @@ export const StatusFrame = ({
       </Link>
       {withContactButton ? (
         <a
-          href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+          href={whatsappUrl(contact.whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
           className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} hidden bg-white/4 md:inline-flex`}
@@ -71,11 +74,11 @@ export const StatusFrame = ({
     <footer data-intro="footer" className={SITE_CONTAINER}>
       <div className="flex flex-col items-center gap-3 border-t border-white/8 py-5 text-note md:h-18 md:flex-row-reverse md:justify-between md:py-0">
         <ul className="flex flex-col items-center gap-3 md:flex-row md:gap-7">
-          {SITE_SOCIAL.length > 0 ? (
+          {contact.social.length > 0 ? (
             <li className="flex gap-5 md:gap-7">
-              {SITE_SOCIAL.map((social) => (
+              {contact.social.map((social) => (
                 <a
-                  key={social.label}
+                  key={social.network}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -87,8 +90,8 @@ export const StatusFrame = ({
             </li>
           ) : null}
           <li>
-            <a href={mailtoUrl(SITE_CONTACT.email)} className={FOOTER_LINK}>
-              {SITE_CONTACT.email}
+            <a href={mailtoUrl(contact.email)} className={FOOTER_LINK}>
+              {contact.email}
             </a>
           </li>
         </ul>

@@ -6,6 +6,27 @@ import { ErrorCodeScreen } from './ErrorCodeScreen'
 import { MaintenanceScreen } from './MaintenanceScreen'
 
 vi.mock('next/server', () => ({ connection: async () => undefined }))
+vi.mock('@modules/settings', () => ({
+  loadPublicSiteSettings: async () => ({
+    whatsappLabel: '+51 991 400 860',
+    whatsappNumber: '51991400860',
+    email: 'contacto@navike21.com',
+    city: 'Lima, Perú',
+    hoursLines: ['Lunes a viernes, 9:00 a 18:00'],
+    hours: null,
+    social: [
+      {
+        network: 'instagram',
+        label: 'Instagram',
+        href: 'https://www.instagram.com/navike21',
+      },
+    ],
+    seoTitle: 'navike21',
+    seoDescription: 'Software.',
+    shareImage: null,
+    notifyEmail: '',
+  }),
+}))
 vi.mock('next/image', () => ({
   getImageProps: ({
     src,
@@ -73,12 +94,12 @@ describe('coming soon screen', () => {
 describe('maintenance screen', () => {
   const now = new Date('2026-12-20T00:00:00Z')
 
-  it('shows today’s return time in Lima', () => {
+  it('shows today’s return time in Lima', async () => {
     // Arrange
     const until = new Date('2026-12-20T02:30:00Z')
 
     // Act
-    render(<MaintenanceScreen until={until} now={now} />)
+    render(await MaintenanceScreen({ until, now }))
 
     // Assert
     expect(screen.getByText(/Regreso estimado/)).toHaveTextContent(
@@ -90,12 +111,12 @@ describe('maintenance screen', () => {
     )
   })
 
-  it('names the day when the return is not today', () => {
+  it('names the day when the return is not today', async () => {
     // Arrange
     const until = new Date('2026-12-21T15:00:00Z')
 
     // Act
-    render(<MaintenanceScreen until={until} now={now} />)
+    render(await MaintenanceScreen({ until, now }))
 
     // Assert
     expect(screen.getByText(/Regreso estimado/)).toHaveTextContent(
@@ -105,12 +126,12 @@ describe('maintenance screen', () => {
 
   it.each([null, new Date('2026-12-19T23:00:00Z')])(
     'hides the return time when it is %j',
-    (until) => {
+    async (until) => {
       // Arrange
       const props = { until, now }
 
       // Act
-      render(<MaintenanceScreen {...props} />)
+      render(await MaintenanceScreen(props))
 
       // Assert
       expect(screen.queryByText(/Regreso estimado/)).not.toBeInTheDocument()

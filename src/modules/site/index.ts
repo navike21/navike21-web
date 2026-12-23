@@ -4,12 +4,7 @@ export {
   serializeJsonLd,
   SITE_OPEN_GRAPH,
 } from './domain/seo'
-export {
-  mailtoUrl,
-  SITE_CONTACT,
-  SITE_ORIGIN,
-  whatsappUrl,
-} from './domain/siteInfo'
+export { mailtoUrl, SITE_ORIGIN, whatsappUrl } from './domain/siteInfo'
 export { ComingSoonScreen } from './presentation/ComingSoonScreen'
 export { ContactSection } from './presentation/ContactSection'
 export type { ContactSectionTexts } from './presentation/ContactSection'

@@ -1,4 +1,4 @@
-import { CONTACT_ANCHOR, SITE_CONTACT, whatsappUrl } from '@modules/site'
+import { CONTACT_ANCHOR, whatsappUrl } from '@modules/site'
 import { ArrowRightIcon, buttonStyles } from '@shared/ui'
 
 import type { CtaTarget } from '../../domain/service'
@@ -6,13 +6,16 @@ import type { CtaTarget } from '../../domain/service'
 export const ServiceCta = ({
   label,
   target,
+  whatsappNumber,
 }: {
   readonly label: string
   readonly target: CtaTarget
+  /** From Ajustes → Contacto. */
+  readonly whatsappNumber: string
 }) =>
   target === 'whatsapp' ? (
     <a
-      href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
+      href={whatsappUrl(whatsappNumber)}
       target="_blank"
       rel="noopener noreferrer"
       className={`${buttonStyles({ size: 'lg' })} w-fit`}

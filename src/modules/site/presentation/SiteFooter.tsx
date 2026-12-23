@@ -1,4 +1,5 @@
 import 'server-only'
+import { loadPublicSiteSettings } from '@modules/settings'
 import { Logo } from '@shared/ui'
 import Link from 'next/link'
 import { connection } from 'next/server'
@@ -9,7 +10,6 @@ import {
   COMPANY,
   mailtoUrl,
   SERVICE_NAMES,
-  SITE_CONTACT,
   whatsappUrl,
 } from '../domain/siteInfo'
 import { SITE_CONTAINER, SITE_LINKS } from './siteLayout'
@@ -37,6 +37,7 @@ const LIMA_YEAR = new Intl.DateTimeFormat('es-PE', {
 
 export const SiteFooter = async () => {
   await connection()
+  const contact = await loadPublicSiteSettings()
   const year = LIMA_YEAR.format(new Date())
   return (
     <footer className="border-t border-line-subtle bg-[#070b17] pt-24 pb-10">
@@ -65,25 +66,39 @@ export const SiteFooter = async () => {
             </FooterColumn>
             <FooterColumn title="Conversemos">
               <li>
-                <a
-                  href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
-                  className={LINK}
-                >
-                  WhatsApp {SITE_CONTACT.whatsappLabel}
+                <a href={whatsappUrl(contact.whatsappNumber)} className={LINK}>
+                  WhatsApp {contact.whatsappLabel}
                 </a>
               </li>
               <li>
-                <a href={mailtoUrl(SITE_CONTACT.email)} className={LINK}>
-                  {SITE_CONTACT.email}
+                <a href={mailtoUrl(contact.email)} className={LINK}>
+                  {contact.email}
                 </a>
               </li>
-              <li className={ITEM}>{SITE_CONTACT.city}</li>
+              <li className={ITEM}>{contact.city}</li>
+              {contact.hoursLines.map((line) => (
+                <li key={line} className={ITEM}>
+                  {line}
+                </li>
+              ))}
+              {contact.social.map((profile) => (
+                <li key={profile.network}>
+                  <a
+                    href={profile.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK}
+                  >
+                    {profile.label}
+                  </a>
+                </li>
+              ))}
             </FooterColumn>
           </div>
         </div>
         <div className="flex flex-col gap-3 border-t border-line-subtle pt-8 text-note text-content-tertiary sm:flex-row sm:justify-between">
           <p>
-            © {year} {COMPANY.legalName} · {SITE_CONTACT.city}
+            © {year} {COMPANY.legalName} · {contact.city}
           </p>
           <Link
             href={PRIVACY_POLICY_PATH}

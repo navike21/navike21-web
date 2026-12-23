@@ -1,7 +1,8 @@
+import { loadPublicSiteSettings } from '@modules/settings'
 import { Eyebrow, Glow } from '@shared/ui'
 import type { ReactNode } from 'react'
 
-import { mailtoUrl, SITE_CONTACT, whatsappUrl } from '../domain/siteInfo'
+import { mailtoUrl, whatsappUrl } from '../domain/siteInfo'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from './siteLayout'
 
 type ContactLineProps = {
@@ -47,55 +48,76 @@ type ContactSectionProps = {
   readonly children: ReactNode
 }
 
-export const ContactSection = ({ texts, children }: ContactSectionProps) => (
-  <section
-    id={CONTACT_ANCHOR}
-    aria-labelledby="contact-title"
-    className="relative isolate scroll-mt-24 overflow-hidden bg-night-950 py-24 md:py-40"
-  >
-    <Glow
-      className="top-1/2 -left-60 size-[720px] -translate-y-1/2"
-      color="violet"
-    />
-    <Glow className="-right-40 -bottom-60 size-[640px]" />
-    <div
-      className={`${SITE_CONTAINER} grid items-center gap-16 lg:grid-cols-[1fr_600px] lg:gap-24`}
+export const ContactSection = async ({
+  texts,
+  children,
+}: ContactSectionProps) => {
+  const contact = await loadPublicSiteSettings()
+  return (
+    <section
+      id={CONTACT_ANCHOR}
+      aria-labelledby="contact-title"
+      className="relative isolate scroll-mt-24 overflow-hidden bg-night-950 py-24 md:py-40"
     >
-      <div className="flex flex-col gap-7">
-        <Eyebrow>{texts.eyebrow}</Eyebrow>
-        <h2
-          id="contact-title"
-          className="font-display text-h2 font-light md:text-statement"
-        >
-          {texts.title.before}
-          <span className="text-gradient-luminous">{texts.title.word}</span>
-          {texts.title.after}
-        </h2>
-        <p className="max-w-115 text-body-lg text-content-secondary">
-          {texts.text}
-        </p>
-        <dl className="flex flex-col gap-6 pt-4">
-          <ContactLine
-            label="WhatsApp"
-            value={SITE_CONTACT.whatsappLabel}
-            href={whatsappUrl(SITE_CONTACT.whatsappNumber)}
-          />
-          <ContactLine
-            label="Correo"
-            value={SITE_CONTACT.email}
-            href={mailtoUrl(SITE_CONTACT.email)}
-          />
-        </dl>
-      </div>
-      <div className="flex flex-col gap-6 rounded-[28px] border border-line-base bg-night-900/82 p-8 backdrop-blur-xl md:p-10">
-        <div className="flex flex-col gap-1.5">
-          <h3 className="font-display text-h4 font-semibold">
-            {texts.formTitle}
-          </h3>
-          <p className="text-note text-content-tertiary">{texts.formNote}</p>
+      <Glow
+        className="top-1/2 -left-60 size-[720px] -translate-y-1/2"
+        color="violet"
+      />
+      <Glow className="-right-40 -bottom-60 size-[640px]" />
+      <div
+        className={`${SITE_CONTAINER} grid items-center gap-16 lg:grid-cols-[1fr_600px] lg:gap-24`}
+      >
+        <div className="flex flex-col gap-7">
+          <Eyebrow>{texts.eyebrow}</Eyebrow>
+          <h2
+            id="contact-title"
+            className="font-display text-h2 font-light md:text-statement"
+          >
+            {texts.title.before}
+            <span className="text-gradient-luminous">{texts.title.word}</span>
+            {texts.title.after}
+          </h2>
+          <p className="max-w-115 text-body-lg text-content-secondary">
+            {texts.text}
+          </p>
+          <dl className="flex flex-col gap-6 pt-4">
+            <ContactLine
+              label="WhatsApp"
+              value={contact.whatsappLabel}
+              href={whatsappUrl(contact.whatsappNumber)}
+            />
+            <ContactLine
+              label="Correo"
+              value={contact.email}
+              href={mailtoUrl(contact.email)}
+            />
+            {contact.hoursLines.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <dt className="font-mono text-xs tracking-[0.5px] text-content-tertiary uppercase">
+                  Horario
+                </dt>
+                {contact.hoursLines.map((line) => (
+                  <dd
+                    key={line}
+                    className="text-body-lg text-content-secondary"
+                  >
+                    {line}
+                  </dd>
+                ))}
+              </div>
+            ) : null}
+          </dl>
         </div>
-        {children}
+        <div className="flex flex-col gap-6 rounded-[28px] border border-line-base bg-night-900/82 p-8 backdrop-blur-xl md:p-10">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="font-display text-h4 font-semibold">
+              {texts.formTitle}
+            </h3>
+            <p className="text-note text-content-tertiary">{texts.formNote}</p>
+          </div>
+          {children}
+        </div>
       </div>
-    </div>
-  </section>
-)
+    </section>
+  )
+}
