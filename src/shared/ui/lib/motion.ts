@@ -2,8 +2,9 @@
 
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-gsap.registerPlugin(useGSAP)
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 /** Matches when the person has not asked the system for less motion. */
 export const MOTION_OK = '(prefers-reduced-motion: no-preference)'
@@ -17,4 +18,4 @@ export const motionAllowed = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia(MOTION_OK).matches
 
-export { gsap, useGSAP }
+export { gsap, ScrollTrigger, useGSAP }

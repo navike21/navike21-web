@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 
 import type { Project, ProjectContent } from '../../domain/project'
 import type { ProjectImage } from '../../domain/projectPorts'
+import { HomeProjectsSection, loadHomeProjects } from './HomeProjectsSection'
 import { publicCaseMetadata, PublicCaseScreen } from './PublicCaseScreen'
 import { PublicProjectsScreen } from './PublicProjectsScreen'
 
@@ -259,5 +260,50 @@ describe('public case', () => {
       },
     })
     expect(missing).toEqual({ title: 'Proyecto no encontrado' })
+  })
+})
+
+describe('Inicio · Proyectos', () => {
+  it('puts the featured projects first, each with its photo', async () => {
+    // Arrange
+    mocks.list.mockResolvedValue([
+      project({ id: 'project-2', ...second, published: second }),
+      project({ id: 'project-1', featured: true }),
+    ])
+    mocks.findByIds.mockImplementation(async (ids) => ids.map(image))
+
+    // Act
+    const cards = await loadHomeProjects()
+    render(
+      <HomeProjectsSection
+        number="05"
+        title="Proyectos reales, contados sin adornos."
+        cards={cards}
+      />,
+    )
+
+    // Assert
+    expect(screen.getByText('05 — Proyectos')).toBeInTheDocument()
+    expect(screen.getByText('reales')).toHaveClass('text-gradient-luminous')
+    const slides = within(screen.getByRole('list', { name: 'Proyectos' }))
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+    expect(slides).toEqual([
+      '/proyectos/tentaciones-gourmet',
+      '/proyectos/andina-cafe',
+    ])
+    expect(
+      screen.getByRole('link', { name: /Ver todos los proyectos/ }),
+    ).toHaveAttribute('href', '/proyectos')
+  })
+
+  it('shows nothing while no project is published', () => {
+    // Act
+    const { container } = render(
+      <HomeProjectsSection number="05" title="Proyectos" cards={[]} />,
+    )
+
+    // Assert
+    expect(container).toBeEmptyDOMElement()
   })
 })

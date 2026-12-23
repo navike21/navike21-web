@@ -44,3 +44,69 @@ export const toClosingSection = (texts: PageTexts): ClosingSectionTexts => ({
 
 export const loadClosingSection = async (): Promise<ClosingSectionTexts> =>
   toClosingSection(await loadPublicPageTexts('contact'))
+
+type CtaTarget = 'projects' | 'services' | 'contact'
+
+const CTA_HREFS: Readonly<
+  Record<CtaTarget, '/proyectos' | '/servicios' | '#conversemos'>
+> = {
+  projects: '/proyectos',
+  services: '/servicios',
+  contact: '#conversemos',
+}
+
+const ctaHref = (target: string | undefined) =>
+  CTA_HREFS[target === 'services' || target === 'contact' ? target : 'projects']
+
+/** The steps of «Cómo trabajamos», shared by Inicio and its own page. */
+const processSteps = (texts: PageTexts) =>
+  [1, 2, 3, 4]
+    .map((step) => ({
+      title: texts[`steps.${step}.title`] ?? '',
+      text: texts[`steps.${step}.text`] ?? '',
+    }))
+    .filter((step) => step.title !== '')
+
+export type HomeTexts = ReturnType<typeof toHomeTexts>
+
+/** The texts of Inicio, grouped by section, from the Inicio and Cómo trabajamos texts. */
+export const toHomeTexts = (home: PageTexts, process: PageTexts) => {
+  const read = (key: string): string => home[key] ?? ''
+  return {
+    hero: {
+      eyebrow: read('hero.eyebrow'),
+      title: splitHighlight(read('hero.title'), read('hero.highlight')),
+      text: read('hero.text'),
+      cta: {
+        label: read('hero.ctaLabel'),
+        href: ctaHref(read('hero.ctaTarget')),
+      },
+    },
+    manifesto: {
+      title: read('manifesto.title'),
+      text: read('manifesto.text'),
+    },
+    sections: {
+      services: read('sections.services'),
+      process: read('sections.process'),
+      projects: read('sections.projects'),
+    },
+    steps: processSteps(process),
+    stats: [1, 2, 3].map((stat) => ({
+      value: read(`stats.${stat}.value`),
+      label: read(`stats.${stat}.label`),
+    })),
+    story: {
+      title: read('story.title'),
+      text: read('story.text'),
+    },
+  }
+}
+
+export const loadHomeTexts = async (): Promise<HomeTexts> => {
+  const [home, process] = await Promise.all([
+    loadPublicPageTexts('home'),
+    loadPublicPageTexts('process'),
+  ])
+  return toHomeTexts(home, process)
+}
