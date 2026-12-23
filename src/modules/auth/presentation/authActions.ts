@@ -16,7 +16,7 @@ import {
   signOut,
 } from '../application/authUseCases'
 import { ADMIN_ROUTES, getAuthDeps, hashClientIp } from '../composition'
-import type { AuthError } from '../domain/authErrors'
+import { errorState } from './authMessages'
 import {
   changePasswordSchema,
   newPasswordSchema,
@@ -25,21 +25,12 @@ import {
   signInSchema,
   toFieldErrors,
 } from './authSchemas'
-import { readClientIp, readSessionToken, requireUser } from './currentSession'
-
-const AUTH_ERROR_MESSAGES: Record<AuthError['code'], string> = {
-  INVALID_CREDENTIALS: 'El correo o la contraseña no coinciden.',
-  TOO_MANY_ATTEMPTS:
-    'Hubo demasiados intentos. Espera 15 minutos y vuelve a intentarlo.',
-  WEAK_PASSWORD: 'Usa una contraseña de al menos 12 caracteres.',
-  INVALID_TOKEN: 'El enlace venció o ya se usó. Pide uno nuevo para continuar.',
-  WRONG_PASSWORD: 'Tu contraseña actual no coincide.',
-}
-
-const errorState = (error: AuthError): FormState => ({
-  status: 'error',
-  message: AUTH_ERROR_MESSAGES[error.code],
-})
+import {
+  readClientIp,
+  readSessionOrigin,
+  readSessionToken,
+  requireUser,
+} from './currentSession'
 
 export const signInAction = async (
   _previous: FormState,
@@ -52,6 +43,7 @@ export const signInAction = async (
 
   const result = await signIn(getAuthDeps(), {
     ...parsed.data,
+    ...(await readSessionOrigin()),
     ipHash: hashClientIp(await readClientIp()),
   })
   if (!result.ok) return errorState(result.error)

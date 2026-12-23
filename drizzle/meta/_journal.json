@@ -71,6 +71,13 @@
       "when": 1798036016268,
       "tag": "0009_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798049951926,
+      "tag": "0010_account_page",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@ import 'server-only'
 import { requireUserManager } from '@modules/auth'
 import { getMediaCatalog } from '@modules/media'
 import { readSiteEnv } from '@shared/infrastructure/config'
-import { Button } from '@shared/ui'
+import { Button, PageTabs, SettingsSection } from '@shared/ui'
 
 import {
   listStatusChanges,
@@ -11,13 +11,14 @@ import {
 } from '../application/settingsUseCases'
 import { getSettingsDeps } from '../composition'
 import { DEFAULT_SITE_SETTINGS } from '../domain/siteSettings'
-import {
-  SettingsSection,
-  SITE_SETTINGS_FORM_ID,
-  SiteSettingsForm,
-} from './SiteSettingsForm'
+import { SITE_SETTINGS_FORM_ID, SiteSettingsForm } from './SiteSettingsForm'
 import { SiteStatusCard } from './SiteStatusCard'
 import { limaLabel, MODE_LABELS, toLimaInput } from './siteStatusLabels'
+
+const SETTINGS_TABS = [
+  { href: '/admin/ajustes', label: 'Sitio' },
+  { href: '/admin/mi-cuenta', label: 'Mi cuenta' },
+] as const
 
 /** /admin/ajustes: the site's status, contact, hours, social and SEO. Admins only. */
 export const SiteSettingsScreen = async () => {
@@ -54,6 +55,7 @@ export const SiteSettingsScreen = async () => {
           Guardar cambios
         </Button>
       </header>
+      <PageTabs label="Ajustes" tabs={SETTINGS_TABS} current="/admin/ajustes" />
       <SettingsSection
         title="Estado del sitio"
         description="Qué ve el público. Se guarda aparte, con su propio botón."

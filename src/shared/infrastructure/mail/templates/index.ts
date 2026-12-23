@@ -1,4 +1,6 @@
 export {
+  emailChangeConfirmEmail,
+  emailChangedNoticeEmail,
   invitationEmail,
   passwordChangedEmail,
   passwordResetEmail,

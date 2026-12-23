@@ -21,6 +21,7 @@ import {
   createDrizzleSessionRepository,
   createDrizzleSignInAttemptRepository,
 } from './infrastructure/drizzleAuthRepositories'
+import { createEmailChangeSender } from './infrastructure/emailChangeEmails'
 import { createPasswordChangedSender } from './infrastructure/passwordChangedEmail'
 import { createPasswordResetSender } from './infrastructure/passwordResetEmail'
 import { hashPassword, verifyPassword } from './infrastructure/scrypt'
@@ -30,6 +31,8 @@ export const ADMIN_ROUTES = {
   newPassword: '/admin/nueva-contrasena',
   invitation: '/admin/invitacion',
   recoverPassword: '/admin/recuperar-contrasena',
+  confirmEmail: '/admin/confirmar-correo',
+  account: '/admin/mi-cuenta',
 } as const
 
 /** The token goes in the path: query strings can be dropped by mail apps and login redirects. */
@@ -54,7 +57,9 @@ export const getAuthDeps = (): AuthDeps => {
       mailer,
       () => new URL(ADMIN_ROUTES.recoverPassword, readAppEnv().appUrl),
     ),
+    emailChanges: createEmailChangeSender(mailer),
     resetUrl: (token) => buildUrl(ADMIN_ROUTES.newPassword, token),
+    confirmEmailUrl: (token) => buildUrl(ADMIN_ROUTES.confirmEmail, token),
     clock: systemClock,
   }
 }

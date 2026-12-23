@@ -10,12 +10,12 @@ import {
 } from '@shared/ui'
 import { useActionState } from 'react'
 
-import type { AccountTokenPurpose } from '../domain/authPolicy'
+import type { PasswordTokenPurpose } from '../domain/authPolicy'
 import { completeAccountTokenAction } from './authActions'
 
 type NewPasswordFormProps = {
   readonly token: string
-  readonly purpose: AccountTokenPurpose
+  readonly purpose: PasswordTokenPurpose
   readonly submitLabel: string
 }
 

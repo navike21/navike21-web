@@ -11,6 +11,8 @@ type AdminNavLinkProps = {
   readonly label: string
   /** Count shown at the end, like new messages; hidden at zero. */
   readonly badge?: number
+  /** Other pages that belong to this item, like a tab of it. */
+  readonly alsoActiveOn?: readonly string[]
 }
 
 const baseClassName =
@@ -24,8 +26,12 @@ export const AdminNavLink = ({
   icon,
   label,
   badge = 0,
+  alsoActiveOn = [],
 }: AdminNavLinkProps) => {
-  const active = isActivePath(usePathname(), href)
+  const pathname = usePathname()
+  const active = [href, ...alsoActiveOn].some((path) =>
+    isActivePath(pathname, path),
+  )
 
   return (
     <Link
