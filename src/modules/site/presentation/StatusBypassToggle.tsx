@@ -1,7 +1,7 @@
 import 'server-only'
+import { getSiteMode } from '@modules/settings'
 import {
   isStatusBypassAllowed,
-  readSiteEnv,
   STATUS_BYPASS_COOKIE,
 } from '@shared/infrastructure/config'
 import { Switch } from '@shared/ui'
@@ -19,8 +19,9 @@ const MODE_NAMES = {
  * status screen. Hidden in production and when the site is already open.
  */
 export const StatusBypassToggle = async () => {
-  const { mode } = readSiteEnv()
-  if (!isStatusBypassAllowed() || mode === 'live') return null
+  if (!isStatusBypassAllowed()) return null
+  const mode = await getSiteMode()
+  if (mode === 'live') return null
   const hidden = (await cookies()).get(STATUS_BYPASS_COOKIE)?.value === '1'
 
   return (

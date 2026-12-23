@@ -38,11 +38,16 @@ QA uploads small.
 
 ### Status screens
 
-`SITE_MODE` decides what the public site shows: `live`, `coming_soon` (the
-countdown) or `maintenance` (503). All three environments use the same mode,
-so QA shows what visitors see. While a status screen is up, every public
-address leads to it except the privacy policy and `/presentacion`; the gestor
-always works.
+An administrator picks what the public site shows in the gestor, under
+Ajustes → Estado del sitio: `live`, `coming_soon` (the countdown) or
+`maintenance` (503, with an optional return time). Each environment keeps its
+own status in its own database, with a history of who changed it. The proxy
+caches the status for 30 seconds and refreshes it in the background.
+
+`SITE_MODE` (and `SITE_MAINTENANCE_UNTIL`) is the fallback: it decides while
+nobody has saved a status in that environment, or when the database does not
+answer. While a status screen is up, every public address leads to it except
+the privacy policy and `/presentacion`; the gestor always works.
 
 In QA and development, the gestor's switch «Ver la web sin pantalla de
 estado» sets a cookie that shows the site as if it were `live`, in that

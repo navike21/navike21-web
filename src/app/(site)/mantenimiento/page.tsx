@@ -1,5 +1,5 @@
+import { readPublicSiteStatus } from '@modules/settings'
 import { MaintenanceScreen } from '@modules/site'
-import { readSiteEnv } from '@shared/infrastructure/config'
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 
@@ -10,10 +10,6 @@ export const metadata: Metadata = {
 
 export default async function MaintenancePage() {
   await connection()
-  return (
-    <MaintenanceScreen
-      until={readSiteEnv().maintenanceUntil}
-      now={new Date()}
-    />
-  )
+  const { maintenanceUntil } = await readPublicSiteStatus()
+  return <MaintenanceScreen until={maintenanceUntil} now={new Date()} />
 }

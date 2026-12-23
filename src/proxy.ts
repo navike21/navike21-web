@@ -1,9 +1,9 @@
+import { getSiteMode } from '@modules/settings'
 import {
   COMING_SOON_PATH,
   HOME_PATH,
   isStatusBypassAllowed,
   MAINTENANCE_PATH,
-  readSiteEnv,
   siteRoute,
   STATUS_BYPASS_COOKIE,
 } from '@shared/infrastructure/config'
@@ -11,7 +11,11 @@ import {
   SESSION_COOKIE_MAX_AGE_SECONDS,
   SESSION_COOKIE_NAME,
 } from '@shared/infrastructure/security'
-import { NextResponse, type NextRequest } from 'next/server'
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from 'next/server'
 
 const PUBLIC_ADMIN_PATHS = [
   '/admin/iniciar-sesion',
@@ -28,13 +32,21 @@ const isBypassingStatus = (request: NextRequest): boolean =>
   isStatusBypassAllowed() &&
   request.cookies.get(STATUS_BYPASS_COOKIE)?.value === '1'
 
+/** The part of Next's fetch event the proxy uses: work after the answer. */
+type BackgroundWork = Pick<NextFetchEvent, 'waitUntil'>
+
 /**
- * SITE_MODE decides what the public site shows (see siteRoute). The admin
- * always works, so the team can keep editing during the coming soon period
- * or maintenance.
+ * The status saved in the gestor decides what the public site shows (see
+ * siteRoute), with SITE_MODE as the fallback. The admin always works, so the
+ * team can keep editing during the coming soon period or maintenance.
  */
-const siteModeResponse = (request: NextRequest): NextResponse => {
-  const mode = isBypassingStatus(request) ? 'live' : readSiteEnv().mode
+const siteModeResponse = async (
+  request: NextRequest,
+  event: BackgroundWork,
+): Promise<NextResponse> => {
+  const mode = isBypassingStatus(request)
+    ? 'live'
+    : await getSiteMode((promise) => event.waitUntil(promise))
   const route = siteRoute(mode, request.nextUrl.pathname)
   if (route === 'coming_soon') {
     return NextResponse.rewrite(new URL(COMING_SOON_PATH, request.url))
@@ -75,10 +87,10 @@ const adminResponse = (request: NextRequest): NextResponse => {
   return response
 }
 
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest, event: BackgroundWork) {
   return request.nextUrl.pathname.startsWith('/admin')
     ? adminResponse(request)
-    : siteModeResponse(request)
+    : siteModeResponse(request, event)
 }
 
 export const config = {

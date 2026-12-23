@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@modules/auth', () => ({ requireUser: mocks.requireUser }))
+vi.mock('@modules/settings', () => ({
+  getSiteMode: async () => process.env['SITE_MODE'],
+}))
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }))
 vi.mock('next/headers', () => ({
   cookies: async () => ({
