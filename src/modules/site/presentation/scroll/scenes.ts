@@ -11,7 +11,7 @@ export const WIDE = '(min-width: 1024px)'
 export const NARROW = '(max-width: 1023.98px)'
 
 /* Curve of the design: "salida suave". */
-export const EASE_OUT = 'expo.out'
+const EASE_OUT = 'expo.out'
 
 /** Light inertia on a mouse or trackpad; phones keep their own scroll. */
 export const startSmoothScroll = (): (() => void) => {
@@ -41,6 +41,88 @@ export const playTitleEntrance = (): void => {
       { opacity: 0, y: 20, duration: 1.1, stagger: 0.12 },
       0.8,
     )
+}
+
+/** Revelado de portada: slow zoom on the photo, the title rises line by line. */
+export const playHeroEntrance = (): void => {
+  const timeline = gsap
+    .timeline({ defaults: { ease: EASE_OUT } })
+    .fromTo(
+      '[data-intro="photo"]',
+      { opacity: 0, scale: 1.18 },
+      { opacity: 1, scale: 1.04, duration: 2.6 },
+      0,
+    )
+    .from(
+      '[data-intro="glows"] > *',
+      { opacity: 0, scale: 0.6, duration: 2.4, stagger: 0.2 },
+      0.1,
+    )
+    .from('[data-intro="eyebrow"]', { opacity: 0, y: 14, duration: 1 }, 0.4)
+    .from(
+      '[data-intro="word"]',
+      { yPercent: 110, opacity: 0, duration: 1.3, stagger: 0.06 },
+      0.5,
+    )
+    .from(
+      '[data-intro="lead"]',
+      { opacity: 0, y: 20, duration: 1.1, stagger: 0.12 },
+      0.95,
+    )
+  if (document.querySelector('[data-intro="footer"]'))
+    timeline.from('[data-intro="footer"]', { opacity: 0, duration: 1.2 }, 1.3)
+}
+
+/** The hero photo drifts down a little as the page moves on. */
+export const driftHeroPhoto = (): void => {
+  gsap.to('[data-intro="photo"]', {
+    yPercent: 12,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '[data-scene="hero"]',
+      start: 'top top',
+      end: 'bottom top',
+      scrub: true,
+    },
+  })
+}
+
+/** Texto que se enciende: the words of a scene go from dim to bright. */
+export const lightUpWords = (scene: string): void => {
+  const words = `[data-scene="${scene}"] [data-word]`
+  gsap.fromTo(
+    words,
+    { opacity: 0.16 },
+    {
+      opacity: 1,
+      ease: 'none',
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: words,
+        start: 'top 85%',
+        end: () => `+=${window.innerHeight * 0.6}`,
+        scrub: true,
+      },
+    },
+  )
+}
+
+/** Parallax suave: the photo of a scene moves slower than the page. */
+export const parallaxPhoto = (scene: string, shift: number): void => {
+  gsap.fromTo(
+    `[data-scene="${scene}"] [data-parallax]`,
+    { yPercent: -shift },
+    {
+      yPercent: shift,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: `[data-scene="${scene}"]`,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true,
+      },
+    },
+  )
 }
 
 /** Cards, figures and titles rise softly the first time they come in. */

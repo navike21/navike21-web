@@ -1,5 +1,6 @@
-import { Eyebrow } from '@shared/ui'
+import { ArrowRightIcon, buttonStyles, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
+import Link from 'next/link'
 
 import { SITE_CONTAINER } from '../siteLayout'
 import costaVerde from './images/historia-costa-verde-lima.jpg'
@@ -67,6 +68,13 @@ export const HomeStory = ({ texts }: { readonly texts: HomeStoryTexts }) => {
           <p className="text-body text-content-secondary md:text-body-lg">
             {texts.text}
           </p>
+          <Link
+            href="/nosotros"
+            className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} mt-2 self-start bg-white/4`}
+          >
+            Conócenos
+            <ArrowRightIcon width={20} height={20} />
+          </Link>
         </div>
       </div>
     </section>

@@ -209,6 +209,10 @@ describe('HomeScreen', () => {
     expect(
       screen.getByRole('link', { name: /Ver cómo trabajamos/ }),
     ).toHaveAttribute('href', '/como-trabajamos')
+    expect(screen.getByRole('link', { name: /Conócenos/ })).toHaveAttribute(
+      'href',
+      '/nosotros',
+    )
     expect(screen.getByText('12+')).toBeInTheDocument()
     expect(
       screen.getByText('proyectos entregados · dato por confirmar'),

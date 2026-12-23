@@ -139,3 +139,45 @@ export const toProcessTexts = (texts: PageTexts) => ({
 
 export const loadProcessTexts = async (): Promise<ProcessTexts> =>
   toProcessTexts(await loadPublicPageTexts('process'))
+
+export type AboutTexts = ReturnType<typeof toAboutTexts>
+
+const statOf = (texts: PageTexts, index: number) => ({
+  value: texts[`origin.stats.${index}.value`] ?? '',
+  label: texts[`origin.stats.${index}.label`] ?? '',
+})
+
+/** The texts of Nosotros, grouped by section. */
+export const toAboutTexts = (texts: PageTexts) => {
+  const read = (key: string): string => texts[key] ?? ''
+  return {
+    hero: {
+      title: read('hero.title'),
+      text: read('hero.text'),
+    },
+    history: {
+      title: read('history.title'),
+      text: read('history.text'),
+      mission: read('mission'),
+      vision: read('vision'),
+    },
+    origin: {
+      title: read('origin.title'),
+      text: read('origin.text'),
+      stats: [statOf(texts, 1), statOf(texts, 2)].filter(
+        (stat) => stat.value !== '',
+      ),
+    },
+    values: {
+      title: read('values.title'),
+      items: itemsOf(texts, 'values', 4),
+    },
+    pillars: {
+      title: read('pillars.title'),
+      items: itemsOf(texts, 'pillars', 5),
+    },
+  }
+}
+
+export const loadAboutTexts = async (): Promise<AboutTexts> =>
+  toAboutTexts(await loadPublicPageTexts('about'))
