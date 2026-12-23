@@ -1,6 +1,6 @@
 'use client'
 
-import { describedBy, Field, inputClassName } from '@shared/ui'
+import { describedBy, Field, inputClassName } from '../field'
 
 const textareaClassName =
   'w-full resize-y rounded-field border border-line-subtle bg-surface-field px-4 py-3 text-admin-body text-content-primary placeholder:text-content-tertiary focus:border-line-focus focus:outline-none aria-invalid:border-status-error'
@@ -11,15 +11,25 @@ export const cardClassName =
 export const CardHeader = ({
   title,
   description,
+  number,
 }: {
   readonly title: string
-  readonly description?: string
+  readonly description?: string | undefined
+  /** Small mono label in front of the title, such as "01". */
+  readonly number?: string | undefined
 }) => (
-  <div className="flex flex-col gap-1">
-    <h2 className="font-display text-admin-section font-semibold">{title}</h2>
-    {description ? (
-      <p className="text-admin-small text-content-secondary">{description}</p>
+  <div className="flex items-start gap-3">
+    {number ? (
+      <span className="pt-1.5 font-mono text-admin-label text-content-accent">
+        {number}
+      </span>
     ) : null}
+    <div className="flex flex-col gap-1">
+      <h2 className="font-display text-admin-section font-semibold">{title}</h2>
+      {description ? (
+        <p className="text-admin-small text-content-secondary">{description}</p>
+      ) : null}
+    </div>
   </div>
 )
 
@@ -32,6 +42,7 @@ type TextFieldProps = {
   readonly error?: string | undefined
   readonly hint?: string | undefined
   readonly placeholder?: string
+  readonly disabled?: boolean
   readonly multiline?: boolean
   readonly showCount?: boolean
 }
@@ -45,6 +56,7 @@ export const TextField = ({
   error,
   hint,
   placeholder,
+  disabled = false,
   multiline = false,
   showCount = false,
 }: TextFieldProps) => {
@@ -53,6 +65,7 @@ export const TextField = ({
     value,
     maxLength,
     placeholder,
+    disabled,
     'aria-invalid': Boolean(error),
     'aria-describedby': describedBy(id, error),
   }
@@ -69,7 +82,7 @@ export const TextField = ({
         <input
           {...shared}
           onChange={(event) => onChange(event.target.value)}
-          className={inputClassName}
+          className={`${inputClassName} disabled:opacity-60`}
         />
       )}
       {showCount ? (

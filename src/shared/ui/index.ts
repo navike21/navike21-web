@@ -35,6 +35,7 @@ export {
   inputClassName,
   PasswordInput,
 } from './molecules/field'
+export { CardHeader, cardClassName, TextField } from './molecules/editor-card'
 export { EmptyState } from './molecules/empty-state'
 export { Select } from './molecules/select'
 export type { SelectOption } from './molecules/select'
