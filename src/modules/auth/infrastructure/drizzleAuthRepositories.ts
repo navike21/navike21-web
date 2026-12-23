@@ -1,6 +1,6 @@
 import 'server-only'
 import type { Database } from '@shared/infrastructure/database'
-import { and, count, eq, gt, gte, isNull, ne } from 'drizzle-orm'
+import { and, count, desc, eq, gt, gte, isNull, ne, sql } from 'drizzle-orm'
 
 import type {
   AccountTokenRepository,
@@ -14,6 +14,24 @@ import {
   signInAttemptsTable,
   usersTable,
 } from './auth.schema'
+
+const UNIQUE_VIOLATION = '23505'
+
+const codeOf = (value: unknown): unknown =>
+  typeof value === 'object' && value !== null && 'code' in value
+    ? value.code
+    : undefined
+
+/** Postgres' code for a duplicate key, on the error or on its cause. */
+const isUniqueViolation = (error: unknown): boolean => {
+  const cause =
+    typeof error === 'object' && error !== null && 'cause' in error
+      ? error.cause
+      : undefined
+  return (
+    codeOf(error) === UNIQUE_VIOLATION || codeOf(cause) === UNIQUE_VIOLATION
+  )
+}
 
 const credentialColumns = {
   userId: usersTable.id,
@@ -48,6 +66,21 @@ export const createDrizzleCredentialsRepository = (
       .set({ passwordHash })
       .where(eq(usersTable.id, userId))
   },
+  async setName(userId, name) {
+    await db.update(usersTable).set({ name }).where(eq(usersTable.id, userId))
+  },
+  async setEmail(userId, email) {
+    try {
+      await db
+        .update(usersTable)
+        .set({ email })
+        .where(eq(usersTable.id, userId))
+      return true
+    } catch (error) {
+      if (isUniqueViolation(error)) return false
+      throw error
+    }
+  },
   async activate(userId) {
     await db
       .update(usersTable)
@@ -62,6 +95,15 @@ export const createDrizzleCredentialsRepository = (
   },
 })
 
+const sessionColumns = {
+  id: sessionsTable.id,
+  userId: sessionsTable.userId,
+  expiresAt: sessionsTable.expiresAt,
+  userAgent: sessionsTable.userAgent,
+  city: sessionsTable.city,
+  lastSeenAt: sessionsTable.lastSeenAt,
+}
+
 export const createDrizzleSessionRepository = (
   db: Database,
 ): SessionRepository => ({
@@ -71,11 +113,7 @@ export const createDrizzleSessionRepository = (
   async findWithUser(sessionId) {
     const [row] = await db
       .select({
-        session: {
-          id: sessionsTable.id,
-          userId: sessionsTable.userId,
-          expiresAt: sessionsTable.expiresAt,
-        },
+        session: sessionColumns,
         user: {
           id: usersTable.id,
           email: usersTable.email,
@@ -98,8 +136,36 @@ export const createDrizzleSessionRepository = (
       .set({ expiresAt })
       .where(eq(sessionsTable.id, sessionId))
   },
+  async touch(sessionId, at) {
+    await db
+      .update(sessionsTable)
+      .set({ lastSeenAt: at })
+      .where(eq(sessionsTable.id, sessionId))
+  },
+  async listForUser(userId, now) {
+    return db
+      .select({ ...sessionColumns, createdAt: sessionsTable.createdAt })
+      .from(sessionsTable)
+      .where(
+        and(eq(sessionsTable.userId, userId), gt(sessionsTable.expiresAt, now)),
+      )
+      .orderBy(
+        desc(
+          sql`coalesce(${sessionsTable.lastSeenAt}, ${sessionsTable.createdAt})`,
+        ),
+      )
+  },
   async delete(sessionId) {
     await db.delete(sessionsTable).where(eq(sessionsTable.id, sessionId))
+  },
+  async deleteOwn(userId, sessionId) {
+    const deleted = await db
+      .delete(sessionsTable)
+      .where(
+        and(eq(sessionsTable.id, sessionId), eq(sessionsTable.userId, userId)),
+      )
+      .returning({ id: sessionsTable.id })
+    return deleted.length > 0
   },
   async deleteForUser(userId, exceptSessionId) {
     await db
@@ -139,6 +205,14 @@ export const createDrizzleSignInAttemptRepository = (
   },
 })
 
+const tokenColumns = {
+  id: accountTokensTable.id,
+  userId: accountTokensTable.userId,
+  purpose: accountTokensTable.purpose,
+  expiresAt: accountTokensTable.expiresAt,
+  newEmail: accountTokensTable.newEmail,
+}
+
 export const createDrizzleAccountTokenRepository = (
   db: Database,
 ): AccountTokenRepository => ({
@@ -147,12 +221,7 @@ export const createDrizzleAccountTokenRepository = (
   },
   async findUsable(tokenId, purpose, now) {
     const [row] = await db
-      .select({
-        id: accountTokensTable.id,
-        userId: accountTokensTable.userId,
-        purpose: accountTokensTable.purpose,
-        expiresAt: accountTokensTable.expiresAt,
-      })
+      .select(tokenColumns)
       .from(accountTokensTable)
       .where(
         and(
@@ -177,6 +246,22 @@ export const createDrizzleAccountTokenRepository = (
       )
       .returning({ id: accountTokensTable.id })
     return claimed.length > 0
+  },
+  async findPending(userId, purpose, now) {
+    const [row] = await db
+      .select(tokenColumns)
+      .from(accountTokensTable)
+      .where(
+        and(
+          eq(accountTokensTable.userId, userId),
+          eq(accountTokensTable.purpose, purpose),
+          isNull(accountTokensTable.usedAt),
+          gt(accountTokensTable.expiresAt, now),
+        ),
+      )
+      .orderBy(desc(accountTokensTable.createdAt))
+      .limit(1)
+    return row ?? null
   },
   async deleteForUser(userId, purpose) {
     await db

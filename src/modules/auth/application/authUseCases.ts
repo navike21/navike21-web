@@ -13,10 +13,12 @@ import {
   SESSION_TTL_MS,
   SIGN_IN_LOCK_WINDOW_MS,
   type AccountTokenPurpose,
+  type PasswordTokenPurpose,
 } from '../domain/authPolicy'
 import type {
   AccountTokenRepository,
   CredentialsRepository,
+  EmailChangeSender,
   PasswordChangedSender,
   PasswordHasher,
   PasswordResetSender,
@@ -28,6 +30,8 @@ import { checkPasswordStrength } from '../domain/password'
 import {
   isSessionExpired,
   shouldRenewSession,
+  shouldTouchSession,
+  type SessionOrigin,
   type SessionWithUser,
 } from '../domain/session'
 import { normalizeEmail, type User } from '../domain/user'
@@ -41,7 +45,9 @@ export type AuthDeps = {
   readonly tokens: TokenService
   readonly resetEmails: PasswordResetSender
   readonly changedEmails: PasswordChangedSender
+  readonly emailChanges: EmailChangeSender
   readonly resetUrl: (token: string) => URL
+  readonly confirmEmailUrl: (token: string) => URL
   readonly clock: Clock
 }
 
@@ -70,14 +76,23 @@ const decoyHash = (
 const startSession = async (
   deps: Pick<AuthDeps, 'sessions' | 'tokens' | 'clock'>,
   userId: string,
+  origin: SessionOrigin,
 ): Promise<IssuedSession> => {
   const token = deps.tokens.generate()
-  const expiresAt = addMilliseconds(deps.clock(), SESSION_TTL_MS)
-  await deps.sessions.create({ id: deps.tokens.hash(token), userId, expiresAt })
+  const now = deps.clock()
+  const expiresAt = addMilliseconds(now, SESSION_TTL_MS)
+  await deps.sessions.create({
+    id: deps.tokens.hash(token),
+    userId,
+    expiresAt,
+    userAgent: origin.userAgent,
+    city: origin.city,
+    lastSeenAt: now,
+  })
   return { token, expiresAt }
 }
 
-export type SignInInput = {
+export type SignInInput = SessionOrigin & {
   readonly email: string
   readonly password: string
   readonly ipHash: string
@@ -111,7 +126,12 @@ export const signIn = async (
   if (!succeeded || !credentials) return err({ code: 'INVALID_CREDENTIALS' })
 
   await deps.credentials.recordSignIn(credentials.userId, now)
-  return ok(await startSession(deps, credentials.userId))
+  return ok(
+    await startSession(deps, credentials.userId, {
+      userAgent: input.userAgent,
+      city: input.city,
+    }),
+  )
 }
 
 export type ValidatedSession = {
@@ -136,6 +156,9 @@ export const validateSession = async (
     await deps.sessions.delete(sessionId)
     return null
   }
+  if (shouldTouchSession(found.session, now)) {
+    await deps.sessions.touch(sessionId, now)
+  }
   if (!shouldRenewSession(found.session, now)) {
     return {
       user: found.user,
@@ -159,6 +182,7 @@ export const issueAccountToken = async (
   deps: Pick<AuthDeps, 'accountTokens' | 'tokens' | 'clock'>,
   userId: string,
   purpose: AccountTokenPurpose,
+  newEmail: string | null = null,
 ): Promise<IssuedSession> => {
   const token = deps.tokens.generate()
   const expiresAt = addMilliseconds(deps.clock(), ACCOUNT_TOKEN_TTL_MS[purpose])
@@ -168,6 +192,7 @@ export const issueAccountToken = async (
     userId,
     purpose,
     expiresAt,
+    newEmail,
   })
   return { token, expiresAt }
 }
@@ -211,7 +236,7 @@ const notifyPasswordChanged = async (
 export type CompleteAccountTokenInput = {
   readonly token: string
   readonly password: string
-  readonly purpose: AccountTokenPurpose
+  readonly purpose: PasswordTokenPurpose
 }
 
 /** Sets a password from a reset or invitation link and closes old sessions. */

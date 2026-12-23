@@ -15,6 +15,8 @@ export {
   contactAutoReplyEmail,
   contactNotificationEmail,
   invitationEmail,
+  emailChangeConfirmEmail,
+  emailChangedNoticeEmail,
   passwordChangedEmail,
   passwordResetEmail,
   subscriptionConfirmEmail,

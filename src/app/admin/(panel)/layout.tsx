@@ -101,6 +101,7 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
                 href="/admin/ajustes"
                 icon={<SlidersIcon />}
                 label="Ajustes"
+                alsoActiveOn={['/admin/mi-cuenta']}
               />
             </>
           ) : null}

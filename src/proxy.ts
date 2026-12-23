@@ -22,6 +22,7 @@ const PUBLIC_ADMIN_PATHS = [
   '/admin/recuperar-contrasena',
   '/admin/nueva-contrasena',
   '/admin/invitacion',
+  '/admin/confirmar-correo',
 ]
 
 const isPublicAdminPath = (pathname: string): boolean =>

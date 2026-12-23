@@ -2,72 +2,87 @@
 
 import {
   Alert,
+  cardClassName,
   describedBy,
   Field,
+  IDLE_FORM_STATE,
   PasswordInput,
   SubmitButton,
-  IDLE_FORM_STATE,
 } from '@shared/ui'
 import { useActionState } from 'react'
 
+import { PASSWORD_MIN_LENGTH } from '../domain/authPolicy'
 import { changePasswordAction } from './authActions'
 
-const FIELDS = [
-  {
-    name: 'currentPassword',
-    label: 'Contraseña actual',
-    autoComplete: 'current-password',
-  },
-  {
-    name: 'newPassword',
-    label: 'Nueva contraseña',
-    autoComplete: 'new-password',
-  },
-  {
-    name: 'confirmation',
-    label: 'Repite la nueva contraseña',
-    autoComplete: 'new-password',
-  },
-] as const
+type PasswordFieldProps = {
+  readonly name: string
+  readonly label: string
+  readonly autoComplete: string
+  readonly placeholder?: string
+  readonly error: string | undefined
+}
+
+const PasswordField = ({
+  name,
+  label,
+  autoComplete,
+  placeholder,
+  error,
+}: PasswordFieldProps) => (
+  <Field id={name} label={label} error={error}>
+    <PasswordInput
+      id={name}
+      name={name}
+      autoComplete={autoComplete}
+      placeholder={placeholder}
+      required
+      aria-invalid={Boolean(error)}
+      aria-describedby={describedBy(name, error)}
+    />
+  </Field>
+)
 
 export const ChangePasswordForm = () => {
   const [state, formAction] = useActionState(
     changePasswordAction,
     IDLE_FORM_STATE,
   )
+  const errorOf = (name: string) => state.fieldErrors?.[name]
 
   return (
-    <form
-      action={formAction}
-      className="flex max-w-md flex-col gap-6"
-      noValidate
-    >
+    <form action={formAction} className={cardClassName} noValidate>
       {state.message ? (
         <Alert tone={state.status === 'success' ? 'success' : 'error'}>
           {state.message}
         </Alert>
       ) : null}
-      {FIELDS.map((field) => {
-        const error = state.fieldErrors?.[field.name]
-        return (
-          <Field
-            key={field.name}
-            id={field.name}
-            label={field.label}
-            error={error}
-          >
-            <PasswordInput
-              id={field.name}
-              name={field.name}
-              autoComplete={field.autoComplete}
-              required
-              aria-invalid={Boolean(error)}
-              aria-describedby={describedBy(field.name, error)}
-            />
-          </Field>
-        )
-      })}
-      <SubmitButton pendingLabel="Guardando…" className="self-start">
+      <PasswordField
+        name="currentPassword"
+        label="Contraseña actual"
+        autoComplete="current-password"
+        error={errorOf('currentPassword')}
+      />
+      <div className="grid gap-4 md:grid-cols-2">
+        <PasswordField
+          name="newPassword"
+          label="Nueva contraseña"
+          autoComplete="new-password"
+          placeholder={`Al menos ${PASSWORD_MIN_LENGTH} caracteres`}
+          error={errorOf('newPassword')}
+        />
+        <PasswordField
+          name="confirmation"
+          label="Confirmar"
+          autoComplete="new-password"
+          placeholder="Repite la contraseña"
+          error={errorOf('confirmation')}
+        />
+      </div>
+      <SubmitButton
+        variant="secondary"
+        pendingLabel="Guardando…"
+        className="self-start"
+      >
         Cambiar contraseña
       </SubmitButton>
     </form>

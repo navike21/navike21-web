@@ -1,10 +1,10 @@
 import { AccessHeader, Alert } from '@shared/ui'
 
-import type { AccountTokenPurpose } from '../domain/authPolicy'
+import type { PasswordTokenPurpose } from '../domain/authPolicy'
 import { NewPasswordForm } from './NewPasswordForm'
 
 const SCREENS: Record<
-  AccountTokenPurpose,
+  PasswordTokenPurpose,
   {
     readonly eyebrow: string
     readonly title: string
@@ -33,7 +33,7 @@ const SCREENS: Record<
 }
 
 type AccountTokenScreenProps = {
-  readonly purpose: AccountTokenPurpose
+  readonly purpose: PasswordTokenPurpose
   readonly token: string | undefined
 }
 
