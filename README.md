@@ -21,13 +21,20 @@ pnpm dev
 ## Environments
 
 Production data never leaves production: each environment has its own Neon
-database and its own Google Analytics property.
+database, its own Vercel Blob store and its own Google Analytics property.
+Production files are never copied to QA or development.
 
-| Environment | Vercel      | Neon database          | Google Analytics |
-| ----------- | ----------- | ---------------------- | ---------------- |
-| Production  | Production  | `neon-amethyst-bridge` | navike21         |
-| QA          | Preview     | `navike21-qa`          | navike21 QA      |
-| Development | Development | `navike21-desarrollo`  | none             |
+| Environment | Vercel      | Neon database          | Blob store                 | Google Analytics |
+| ----------- | ----------- | ---------------------- | -------------------------- | ---------------- |
+| Production  | Production  | `neon-amethyst-bridge` | `navike21-blob`            | navike21         |
+| QA          | Preview     | `navike21-qa`          | `navike21-blob-qa`         | navike21 QA      |
+| Development | Development | `navike21-desarrollo`  | `navike21-blob-desarrollo` | none             |
+
+Each Blob store is public, in `iad1`, and connected with a read-write token
+(`BLOB_READ_WRITE_TOKEN`), which browser uploads need. The three stores share
+the Hobby quota (1 GB and 2,000 advanced operations a month); going over it
+turns Blob off for 30 days in every environment, production included, so keep
+QA uploads small.
 
 QA is the preview deployment Vercel builds for every pull request. `release`
 is only a git branch name, not an environment.
