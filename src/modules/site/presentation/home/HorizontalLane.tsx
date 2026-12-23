@@ -51,7 +51,11 @@ export const HorizontalLane = ({
           ease: 'none',
           scrollTrigger: {
             trigger: section,
-            start: 'top top',
+            // A section taller than the screen pins once its cards are fully in view.
+            start: () =>
+              section.offsetHeight > window.innerHeight
+                ? 'bottom bottom'
+                : 'top top',
             end: () => `+=${distance()}`,
             pin: true,
             scrub: 0.6,
