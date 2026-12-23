@@ -4,17 +4,19 @@ import { MediaPicker, type MediaChoice } from '@modules/media/client'
 import {
   Alert,
   Button,
+  cardClassName,
+  CardHeader,
   ChevronLeftIcon,
   ConfirmDialog,
   ExternalLinkIcon,
+  type FormState,
   IDLE_FORM_STATE,
   ImageIcon,
   StatusChip,
   SubmitButton,
   Switch,
-  TrashIcon,
   toast,
-  type FormState,
+  TrashIcon,
 } from '@shared/ui'
 import Link from 'next/link'
 import { useActionState, useEffect, useState } from 'react'
@@ -30,7 +32,6 @@ import {
   SeoCard,
   Thumb,
 } from './editorCards'
-import { CardHeader, cardClassName } from './editorFields'
 import { toEditorContent, withTitle, type EditorContent } from './editorState'
 import {
   deleteProjectAction,

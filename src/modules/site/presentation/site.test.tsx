@@ -56,7 +56,15 @@ describe('public site shell', () => {
   it('shows the contact details next to the form it is given', () => {
     // Arrange
     render(
-      <ContactSection>
+      <ContactSection
+        texts={{
+          eyebrow: 'Antes de irte',
+          title: { before: '¿', word: 'Hablamos', after: '?' },
+          text: 'Cuéntanos qué necesitas.',
+          formTitle: 'Escríbenos',
+          formNote: 'Respondemos en el día.',
+        }}
+      >
         <form aria-label="Formulario de contacto" />
       </ContactSection>,
     )
@@ -73,6 +81,11 @@ describe('public site shell', () => {
       screen.getByRole('form', { name: 'Formulario de contacto' }),
     ).toBeInTheDocument()
     expect(document.getElementById('conversemos')).not.toBeNull()
+    expect(document.getElementById('contact-title')).toHaveTextContent(
+      '¿Hablamos?',
+    )
+    expect(screen.getByText('Antes de irte')).toBeInTheDocument()
+    expect(screen.getByText('Respondemos en el día.')).toBeInTheDocument()
   })
 
   it('shows the current year in Lima in the footer', async () => {

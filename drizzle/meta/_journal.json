@@ -43,6 +43,13 @@
       "when": 1797997472417,
       "tag": "0005_services",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797999970483,
+      "tag": "0006_page_texts",
+      "breakpoints": true
     }
   ]
 }

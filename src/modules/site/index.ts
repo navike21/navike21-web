@@ -12,6 +12,7 @@ export {
 } from './domain/siteInfo'
 export { ComingSoonScreen } from './presentation/ComingSoonScreen'
 export { ContactSection } from './presentation/ContactSection'
+export type { ContactSectionTexts } from './presentation/ContactSection'
 export { ErrorCodeScreen } from './presentation/ErrorCodeScreen'
 export { MaintenanceScreen } from './presentation/MaintenanceScreen'
 export { PrivacyPolicyScreen } from './presentation/PrivacyPolicyScreen'
