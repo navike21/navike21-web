@@ -10,7 +10,7 @@ export const PASSWORD_MIN_LENGTH = 12
 export const PASSWORD_MAX_LENGTH = 128
 
 /** Activity refreshes a session's last seen time at most this often. */
-export const SESSION_TOUCH_INTERVAL_MS = HOUR_MS
+export const SESSION_TOUCH_INTERVAL_MS = 60 * MINUTE_MS
 
 export const ACCOUNT_TOKEN_PURPOSES = [
   'password_reset',
