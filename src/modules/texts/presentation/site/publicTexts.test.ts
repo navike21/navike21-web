@@ -19,6 +19,7 @@ const {
   toClosingSection,
   toHomeTexts,
   toAboutTexts,
+  toContactTexts,
   toProcessTexts,
 } = await import('./publicTexts')
 
@@ -178,5 +179,25 @@ describe('toAboutTexts', () => {
     expect(texts.origin.stats).toEqual([{ value: '2021', label: '' }])
     expect(texts.values.items).toEqual([])
     expect(texts.hero.title).toBe('')
+  })
+})
+
+describe('toContactTexts', () => {
+  it('groups the Contacto texts and the Gracias screen', () => {
+    // Act
+    const texts = toContactTexts(defaultTexts('contact'))
+
+    // Assert
+    expect(texts.hero.title).toBe('Conversemos.')
+    expect(texts.form).toEqual({
+      title: 'Escríbenos',
+      note: 'Te respondemos en horario de atención.',
+    })
+    expect(texts.next.items.map((item) => item.title)).toEqual([
+      'Te escribimos',
+      'Conversamos',
+      'Te proponemos',
+    ])
+    expect(texts.thanks.title).toBe('Gracias, ya tenemos tu mensaje.')
   })
 })

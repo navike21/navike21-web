@@ -8,6 +8,7 @@ import { MessageStatusSelect } from './MessageStatusSelect'
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn<(href: string) => void>(),
+  push: vi.fn<(href: string) => void>(),
   send: vi.fn<(state: FormState, formData: FormData) => Promise<FormState>>(),
   setStatus: vi.fn<(formData: FormData) => Promise<void>>(
     async () => undefined,
@@ -16,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/proyectos',
-  useRouter: () => ({ replace: mocks.replace }),
+  useRouter: () => ({ replace: mocks.replace, push: mocks.push }),
 }))
 vi.mock('./contactActions', () => ({
   sendContactMessageAction: mocks.send,
@@ -50,6 +51,7 @@ describe('contact form', () => {
     expect(Number(formData?.get('startedAt'))).toBeGreaterThan(0)
     expect(formData?.get('service')).toBe('web')
     expect(screen.getByRole('status')).toHaveTextContent('¡Gracias, Ana!')
+    expect(mocks.push).toHaveBeenCalledWith('/gracias')
   })
 
   it('opens the privacy policy in a new tab from the consent checkbox', () => {

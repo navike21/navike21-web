@@ -181,3 +181,20 @@ export const toAboutTexts = (texts: PageTexts) => {
 
 export const loadAboutTexts = async (): Promise<AboutTexts> =>
   toAboutTexts(await loadPublicPageTexts('about'))
+
+export type ContactTexts = ReturnType<typeof toContactTexts>
+
+/** The texts of Contacto and of the Gracias screen. */
+export const toContactTexts = (texts: PageTexts) => {
+  const read = (key: string): string => texts[key] ?? ''
+  const closing = toClosingSection(texts)
+  return {
+    hero: { title: read('hero.title'), text: read('hero.text') },
+    form: { title: closing.formTitle, note: closing.formNote },
+    next: { title: read('next.title'), items: itemsOf(texts, 'next', 3) },
+    thanks: { title: read('thanks.title'), text: read('thanks.text') },
+  }
+}
+
+export const loadContactTexts = async (): Promise<ContactTexts> =>
+  toContactTexts(await loadPublicPageTexts('contact'))
