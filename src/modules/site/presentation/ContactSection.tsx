@@ -26,13 +26,28 @@ const ContactLine = ({ label, value, href }: ContactLineProps) => (
   </div>
 )
 
+/** The section's words, edited in the gestor under Textos de páginas · Contacto. */
+export type ContactSectionTexts = {
+  readonly eyebrow: string
+  /** The title split around the word drawn with the gradient. */
+  readonly title: {
+    readonly before: string
+    readonly word: string
+    readonly after: string
+  }
+  readonly text: string
+  readonly formTitle: string
+  readonly formNote: string
+}
+
 /** Closing section of every public page: contact details and the form. */
 type ContactSectionProps = {
+  readonly texts: ContactSectionTexts
   /** The contact form; it lives in the contact module. */
   readonly children: ReactNode
 }
 
-export const ContactSection = ({ children }: ContactSectionProps) => (
+export const ContactSection = ({ texts, children }: ContactSectionProps) => (
   <section
     id={CONTACT_ANCHOR}
     aria-labelledby="contact-title"
@@ -47,16 +62,17 @@ export const ContactSection = ({ children }: ContactSectionProps) => (
       className={`${SITE_CONTAINER} grid items-center gap-16 lg:grid-cols-[1fr_600px] lg:gap-24`}
     >
       <div className="flex flex-col gap-7">
-        <Eyebrow>¿Quieres algo así?</Eyebrow>
+        <Eyebrow>{texts.eyebrow}</Eyebrow>
         <h2
           id="contact-title"
           className="font-display text-h2 font-light md:text-statement"
         >
-          ¿<span className="text-gradient-luminous">Conversamos</span>?
+          {texts.title.before}
+          <span className="text-gradient-luminous">{texts.title.word}</span>
+          {texts.title.after}
         </h2>
         <p className="max-w-115 text-body-lg text-content-secondary">
-          Cuéntanos de tu negocio y lo que quieres lograr. Te respondemos con
-          claridad desde el primer mensaje.
+          {texts.text}
         </p>
         <dl className="flex flex-col gap-6 pt-4">
           <ContactLine
@@ -73,10 +89,10 @@ export const ContactSection = ({ children }: ContactSectionProps) => (
       </div>
       <div className="flex flex-col gap-6 rounded-[28px] border border-line-base bg-night-900/82 p-8 backdrop-blur-xl md:p-10">
         <div className="flex flex-col gap-1.5">
-          <h3 className="font-display text-h4 font-semibold">Escríbenos</h3>
-          <p className="text-note text-content-tertiary">
-            Te respondemos en horario de atención.
-          </p>
+          <h3 className="font-display text-h4 font-semibold">
+            {texts.formTitle}
+          </h3>
+          <p className="text-note text-content-tertiary">{texts.formNote}</p>
         </div>
         {children}
       </div>

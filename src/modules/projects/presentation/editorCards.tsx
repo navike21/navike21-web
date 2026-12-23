@@ -4,17 +4,19 @@ import type { MediaChoice } from '@modules/media/client'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  cardClassName,
+  CardHeader,
   describedBy,
   Field,
   IconButton,
   PlusIcon,
   Select,
+  TextField,
   TrashIcon,
 } from '@shared/ui'
 import Image from 'next/image'
 
 import { PROJECT_CATEGORIES, PROJECT_LIMITS as LIMITS } from '../domain/project'
-import { CardHeader, cardClassName, TextField } from './editorFields'
 import { moveItem, type EditorContent } from './editorState'
 import { CATEGORY_LABELS } from './projectLabels'
 

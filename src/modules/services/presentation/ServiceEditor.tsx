@@ -6,18 +6,21 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
+  cardClassName,
+  CardHeader,
   describedBy,
   ExternalLinkIcon,
   Field,
+  type FormState,
   IconButton,
   IDLE_FORM_STATE,
   ImageIcon,
   inputClassName,
   PlusIcon,
   Select,
-  TrashIcon,
+  TextField,
   toast,
-  type FormState,
+  TrashIcon,
 } from '@shared/ui'
 import Image from 'next/image'
 import { type ReactNode, useActionState, useEffect, useState } from 'react'
@@ -27,7 +30,6 @@ import {
   type CtaTarget,
   type ServiceContent,
 } from '../domain/service'
-import { CardHeader, cardClassName, TextField } from './editorFields'
 import {
   canAddInclude,
   canAddKeyPoint,

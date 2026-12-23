@@ -5,10 +5,13 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
+  cardClassName,
+  CardHeader,
   IconButton,
   ImageIcon,
   PencilIcon,
   PlusIcon,
+  TextField,
   TrashIcon,
 } from '@shared/ui'
 import { useState } from 'react'
@@ -24,7 +27,6 @@ import {
   type ResultItem,
   type SectionKind,
 } from '../domain/project'
-import { CardHeader, cardClassName, TextField } from './editorFields'
 import {
   moveItem,
   newSection,
