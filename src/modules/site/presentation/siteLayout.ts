@@ -6,7 +6,13 @@ export const SITE_CONTAINER = 'mx-auto w-full max-w-360 px-6 md:px-12 xl:px-30'
 export const CONTACT_ANCHOR = 'conversemos'
 
 export type SiteLink =
-  | { readonly label: string; readonly kind: 'page'; readonly href: Route }
+  | {
+      readonly label: string
+      readonly kind: 'page'
+      readonly href: Route
+      /** Only in the phone menu and the footer, not in the header bar. */
+      readonly menuOnly?: boolean
+    }
   | {
       readonly label: string
       readonly kind: 'section'
@@ -19,5 +25,5 @@ export const SITE_LINKS: readonly SiteLink[] = [
   { label: 'Proyectos', kind: 'page', href: '/proyectos' },
   { label: 'Cómo trabajamos', kind: 'page', href: '/como-trabajamos' },
   { label: 'Nosotros', kind: 'page', href: '/nosotros' },
-  { label: 'Contacto', kind: 'section', href: `#${CONTACT_ANCHOR}` },
+  { label: 'Contacto', kind: 'page', href: '/contacto', menuOnly: true },
 ]

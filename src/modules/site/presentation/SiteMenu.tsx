@@ -18,6 +18,7 @@ type SiteMenuProps = {
   readonly links: readonly SiteLink[]
   readonly whatsappLabel: string
   readonly email: string
+  readonly contactHref?: string
 }
 
 /** Opens the native dialog as a modal: focus stays inside and Escape closes it. */
@@ -38,7 +39,12 @@ const useModal = (open: boolean) => {
 }
 
 /** Full-screen menu for phones, opened from the header. */
-export const SiteMenu = ({ links, whatsappLabel, email }: SiteMenuProps) => {
+export const SiteMenu = ({
+  links,
+  whatsappLabel,
+  email,
+  contactHref = `#${CONTACT_ANCHOR}`,
+}: SiteMenuProps) => {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const dialogRef = useModal(open)
@@ -90,7 +96,7 @@ export const SiteMenu = ({ links, whatsappLabel, email }: SiteMenuProps) => {
         </nav>
         <div className="mt-auto flex flex-col gap-4">
           <a
-            href={`#${CONTACT_ANCHOR}`}
+            href={contactHref}
             onClick={close}
             className={buttonStyles({ size: 'lg' })}
           >

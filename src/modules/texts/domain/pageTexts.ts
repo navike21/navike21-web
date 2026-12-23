@@ -606,6 +606,30 @@ const CONTACT: TextPageDefinition = {
         ),
       ],
     },
+    {
+      id: 'thanks',
+      number: '04',
+      title: 'Gracias',
+      description: 'La pantalla que se ve después de enviar el formulario.',
+      rows: [
+        [
+          line(
+            'thanks.title',
+            'Titular',
+            80,
+            'Gracias, ya tenemos tu mensaje.',
+          ),
+        ],
+        [
+          paragraph(
+            'thanks.text',
+            'Texto',
+            200,
+            'Te escribimos en horario de atención. Si es urgente, escríbenos por WhatsApp.',
+          ),
+        ],
+      ],
+    },
   ],
 }
 
