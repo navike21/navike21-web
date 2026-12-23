@@ -5,6 +5,7 @@ import type { User } from '../domain/user'
 import {
   getCurrentSession,
   readClientIp,
+  readSessionOrigin,
   requireUser,
   requireUserManager,
 } from './currentSession'
@@ -122,5 +123,33 @@ describe('currentSession', () => {
 
     // Assert
     expect(ip).toBe('unknown')
+  })
+
+  it('keeps the browser and the decoded city, and no IP', async () => {
+    // Arrange
+    mocks.headerValues.current = new Map([
+      ['user-agent', `Mozilla/5.0 ${'x'.repeat(400)}`],
+      ['x-vercel-ip-city', 'San%20Isidro'],
+      ['x-forwarded-for', '203.0.113.7'],
+    ])
+
+    // Act
+    const origin = await readSessionOrigin()
+
+    // Assert
+    expect(origin.city).toBe('San Isidro')
+    expect(origin.userAgent).toHaveLength(300)
+    expect(JSON.stringify(origin)).not.toContain('203.0.113.7')
+  })
+
+  it('leaves the origin empty when the headers are missing or broken', async () => {
+    // Arrange
+    mocks.headerValues.current = new Map([['x-vercel-ip-city', '%E0%A4%A']])
+
+    // Act
+    const origin = await readSessionOrigin()
+
+    // Assert
+    expect(origin).toEqual({ userAgent: null, city: null })
   })
 })

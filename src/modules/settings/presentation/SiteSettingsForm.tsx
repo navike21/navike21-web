@@ -9,13 +9,14 @@ import {
   IDLE_FORM_STATE,
   ImageIcon,
   Select,
+  SettingsSection,
   SubmitButton,
   Switch,
   TextField,
   toast,
 } from '@shared/ui'
 import Image from 'next/image'
-import { type ReactNode, useActionState, useState } from 'react'
+import { useActionState, useState } from 'react'
 
 import {
   type DayHours,
@@ -38,24 +39,6 @@ const TIME_OPTIONS = Array.from({ length: 36 }, (_, index) => {
   const value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${minutes % 60 === 0 ? '00' : '30'}`
   return { value, label: shortTime(value) }
 })
-
-export const SettingsSection = ({
-  title,
-  description,
-  children,
-}: {
-  readonly title: string
-  readonly description: string
-  readonly children: ReactNode
-}) => (
-  <section className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-10">
-    <div className="flex flex-col gap-1.5">
-      <h2 className="font-display text-admin-section font-semibold">{title}</h2>
-      <p className="text-admin-small text-content-tertiary">{description}</p>
-    </div>
-    {children}
-  </section>
-)
 
 const DayRow = ({
   day,

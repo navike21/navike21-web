@@ -3,6 +3,7 @@ import type {
   AccountTokenRepository,
   Credentials,
   CredentialsRepository,
+  EmailChangeSender,
   PasswordChangedSender,
   PasswordHasher,
   PasswordResetSender,
@@ -11,8 +12,15 @@ import type {
   SignInAttemptRepository,
   TokenService,
 } from '../domain/authPorts'
-import type { Session } from '../domain/session'
+import type { Session, StoredSession } from '../domain/session'
 import type { User } from '../domain/user'
+import {
+  closeOwnSession,
+  confirmEmailChange,
+  findPendingEmail,
+  listOpenSessions,
+  updateProfile,
+} from './accountUseCases'
 import {
   changePassword,
   completeAccountToken,
@@ -47,7 +55,7 @@ const activeCredentials: Credentials = {
 }
 
 const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
-  const sessions = new Map<string, Session>()
+  const sessions = new Map<string, Session & { createdAt?: Date }>()
   const attempts: SignInAttempt[] = []
   const accountTokens = new Map<string, AccountToken & { usedAt?: Date }>()
   let tokenCounter = 0
@@ -62,6 +70,8 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     setPassword: vi.fn<CredentialsRepository['setPassword']>(
       async () => undefined,
     ),
+    setName: vi.fn<CredentialsRepository['setName']>(async () => undefined),
+    setEmail: vi.fn<CredentialsRepository['setEmail']>(async () => true),
     activate: vi.fn<CredentialsRepository['activate']>(async () => undefined),
     recordSignIn: vi.fn<CredentialsRepository['recordSignIn']>(
       async () => undefined,
@@ -83,8 +93,22 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
       return session ? { session, user: activeUser } : null
     }),
     extend: vi.fn<SessionRepository['extend']>(async () => undefined),
+    touch: vi.fn<SessionRepository['touch']>(async () => undefined),
+    listForUser: vi.fn<SessionRepository['listForUser']>(async (userId) =>
+      [...sessions.values()]
+        .filter((session) => session.userId === userId)
+        .map((session): StoredSession => ({
+          ...session,
+          createdAt: session.createdAt ?? NOW,
+        })),
+    ),
     delete: vi.fn<SessionRepository['delete']>(async (id) => {
       sessions.delete(id)
+    }),
+    deleteOwn: vi.fn<SessionRepository['deleteOwn']>(async (userId, id) => {
+      const owned = sessions.get(id)?.userId === userId
+      if (owned) sessions.delete(id)
+      return owned
     }),
     deleteForUser: vi.fn<SessionRepository['deleteForUser']>(
       async () => undefined,
@@ -126,6 +150,15 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
       accountTokens.set(id, { ...token, usedAt: at })
       return true
     }),
+    findPending: vi.fn<AccountTokenRepository['findPending']>(
+      async (userId, purpose) =>
+        [...accountTokens.values()].find(
+          (token) =>
+            token.userId === userId &&
+            token.purpose === purpose &&
+            !token.usedAt,
+        ) ?? null,
+    ),
     deleteForUser: vi.fn<AccountTokenRepository['deleteForUser']>(
       async () => undefined,
     ),
@@ -147,6 +180,13 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     send: vi.fn<PasswordChangedSender['send']>(async () => true),
   } satisfies PasswordChangedSender
 
+  const emailChanges = {
+    sendConfirmation: vi.fn<EmailChangeSender['sendConfirmation']>(
+      async () => true,
+    ),
+    sendNotice: vi.fn<EmailChangeSender['sendNotice']>(async () => true),
+  } satisfies EmailChangeSender
+
   const deps: AuthDeps = {
     credentials,
     hasher,
@@ -156,8 +196,11 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     tokens,
     resetEmails,
     changedEmails,
+    emailChanges,
     resetUrl: (token) =>
       new URL(`https://navike21.com/admin/nueva-contrasena?token=${token}`),
+    confirmEmailUrl: (token) =>
+      new URL(`https://navike21.com/admin/confirmar-correo/${token}`),
     clock: () => NOW,
   }
 
@@ -171,6 +214,7 @@ const createDeps = (stored: readonly Credentials[] = [activeCredentials]) => {
     tokenRepository,
     resetEmails,
     changedEmails,
+    emailChanges,
   }
 }
 
@@ -178,6 +222,8 @@ const signInInput = {
   email: ' IVAN@navike21.com ',
   password: 'secret-password-1',
   ipHash: 'ip-1',
+  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/140.0',
+  city: 'Lima',
 }
 
 describe('auth use cases', () => {
@@ -282,6 +328,9 @@ describe('auth use cases', () => {
         id: 'hashed:abc',
         userId: 'user-1',
         expiresAt,
+        lastSeenAt: NOW,
+        userAgent: null,
+        city: null,
       })
 
       // Act
@@ -300,6 +349,9 @@ describe('auth use cases', () => {
         id: 'hashed:abc',
         userId: 'user-1',
         expiresAt,
+        lastSeenAt: NOW,
+        userAgent: null,
+        city: null,
       })
 
       // Act
@@ -322,6 +374,9 @@ describe('auth use cases', () => {
         id: 'hashed:abc',
         userId: 'user-1',
         expiresAt,
+        lastSeenAt: NOW,
+        userAgent: null,
+        city: null,
       })
 
       // Act
@@ -581,6 +636,229 @@ describe('auth use cases', () => {
 
       // Assert
       expect(sessionRepository.deleteForUser).toHaveBeenCalledWith('user-1')
+    })
+  })
+
+  describe('sessions', () => {
+    it('keeps where the session started and touches it after an hour', async () => {
+      // Arrange
+      const { deps, sessions, sessionRepository } = createDeps()
+      await signIn(deps, signInInput)
+      const started = sessions.get('hashed:token-1')
+      sessions.set('hashed:token-1', {
+        ...started!,
+        lastSeenAt: new Date(NOW.getTime() - 2 * 3_600_000),
+      })
+
+      // Act
+      await validateSession(deps, 'token-1')
+
+      // Assert
+      expect(started).toMatchObject({ city: 'Lima', lastSeenAt: NOW })
+      expect(sessionRepository.touch).toHaveBeenCalledWith(
+        'hashed:token-1',
+        NOW,
+      )
+    })
+
+    it('lists the session in use first and names each device', async () => {
+      // Arrange
+      const { deps, sessions } = createDeps()
+      sessions.set('hashed:old', {
+        id: 'hashed:old',
+        userId: 'user-1',
+        expiresAt: new Date(NOW.getTime() + DAY),
+        lastSeenAt: null,
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1',
+        city: null,
+        createdAt: new Date(NOW.getTime() - 3 * DAY),
+      })
+      await signIn(deps, signInInput)
+
+      // Act
+      const open = await listOpenSessions(deps, 'user-1', 'token-1')
+
+      // Assert
+      expect(open.map((session) => [session.device, session.current])).toEqual([
+        ['Chrome en macOS', true],
+        ['Safari en iPhone', false],
+      ])
+      expect(open[1]?.lastSeenAt).toEqual(new Date(NOW.getTime() - 3 * DAY))
+    })
+
+    it('closes another own session but never the one in use', async () => {
+      // Arrange
+      const { deps, sessions } = createDeps()
+      await signIn(deps, signInInput)
+      await signIn(deps, signInInput)
+
+      // Act
+      const current = await closeOwnSession(deps, {
+        userId: 'user-1',
+        sessionId: 'hashed:token-1',
+        currentToken: 'token-1',
+      })
+      const other = await closeOwnSession(deps, {
+        userId: 'user-1',
+        sessionId: 'hashed:token-2',
+        currentToken: 'token-1',
+      })
+      const foreign = await closeOwnSession(deps, {
+        userId: 'user-2',
+        sessionId: 'hashed:token-1',
+        currentToken: undefined,
+      })
+
+      // Assert
+      expect(current).toEqual({
+        ok: false,
+        error: { code: 'SESSION_NOT_FOUND' },
+      })
+      expect(other).toEqual({ ok: true, value: undefined })
+      expect(foreign.ok).toBe(false)
+      expect([...sessions.keys()]).toEqual(['hashed:token-1'])
+    })
+  })
+
+  describe('profile', () => {
+    it('saves a new name and keeps the same email', async () => {
+      // Arrange
+      const { deps, credentials, emailChanges } = createDeps()
+
+      // Act
+      const result = await updateProfile(deps, {
+        userId: 'user-1',
+        name: '  Iván Chaponan ',
+        email: 'IVAN@navike21.com',
+      })
+
+      // Assert
+      expect(result).toEqual({ ok: true, value: { pendingEmail: null } })
+      expect(credentials.setName).toHaveBeenCalledWith(
+        'user-1',
+        'Iván Chaponan',
+      )
+      expect(emailChanges.sendConfirmation).not.toHaveBeenCalled()
+    })
+
+    it('sends a link to a new email instead of changing it', async () => {
+      // Arrange
+      const { deps, credentials, emailChanges } = createDeps()
+
+      // Act
+      const result = await updateProfile(deps, {
+        userId: 'user-1',
+        name: 'José Iván',
+        email: 'nuevo@navike21.com',
+      })
+
+      // Assert
+      expect(result).toEqual({
+        ok: true,
+        value: { pendingEmail: 'nuevo@navike21.com' },
+      })
+      expect(credentials.setName).not.toHaveBeenCalled()
+      expect(credentials.setEmail).not.toHaveBeenCalled()
+      expect(emailChanges.sendConfirmation).toHaveBeenCalledWith({
+        to: 'nuevo@navike21.com',
+        name: 'José Iván',
+        link: new URL('https://navike21.com/admin/confirmar-correo/token-1'),
+        expiresAt: new Date(NOW.getTime() + DAY),
+      })
+      expect(await findPendingEmail(deps, 'user-1')).toBe('nuevo@navike21.com')
+    })
+
+    it('rejects an email that another account uses', async () => {
+      // Arrange
+      const { deps } = createDeps([
+        activeCredentials,
+        { ...activeCredentials, userId: 'user-2', email: 'otra@navike21.com' },
+      ])
+
+      // Act
+      const result = await updateProfile(deps, {
+        userId: 'user-1',
+        name: 'José Iván',
+        email: 'otra@navike21.com',
+      })
+
+      // Assert
+      expect(result).toEqual({ ok: false, error: { code: 'EMAIL_TAKEN' } })
+    })
+
+    it('reports an account that no longer exists', async () => {
+      // Arrange
+      const { deps } = createDeps([])
+
+      // Act
+      const result = await updateProfile(deps, {
+        userId: 'user-1',
+        name: 'José Iván',
+        email: 'ivan@navike21.com',
+      })
+
+      // Assert
+      expect(result.ok).toBe(false)
+    })
+  })
+
+  describe('confirmEmailChange', () => {
+    it('moves the account to the new email once and tells the old one', async () => {
+      // Arrange
+      const { deps, credentials, emailChanges } = createDeps()
+      await updateProfile(deps, {
+        userId: 'user-1',
+        name: 'José Iván',
+        email: 'nuevo@navike21.com',
+      })
+
+      // Act
+      const first = await confirmEmailChange(deps, 'token-1')
+      const second = await confirmEmailChange(deps, 'token-1')
+
+      // Assert
+      expect(first).toEqual({ ok: true, value: 'nuevo@navike21.com' })
+      expect(second).toEqual({ ok: false, error: { code: 'INVALID_TOKEN' } })
+      expect(credentials.setEmail).toHaveBeenCalledWith(
+        'user-1',
+        'nuevo@navike21.com',
+      )
+      expect(emailChanges.sendNotice).toHaveBeenCalledWith({
+        to: 'ivan@navike21.com',
+        name: 'José Iván',
+        newEmail: 'nuevo@navike21.com',
+        changedAt: NOW,
+      })
+    })
+
+    it('does not move it when the address was taken meanwhile', async () => {
+      // Arrange
+      const { deps, credentials, emailChanges } = createDeps()
+      await updateProfile(deps, {
+        userId: 'user-1',
+        name: 'José Iván',
+        email: 'nuevo@navike21.com',
+      })
+      credentials.setEmail.mockResolvedValueOnce(false)
+
+      // Act
+      const result = await confirmEmailChange(deps, 'token-1')
+
+      // Assert
+      expect(result).toEqual({ ok: false, error: { code: 'EMAIL_TAKEN' } })
+      expect(emailChanges.sendNotice).not.toHaveBeenCalled()
+    })
+
+    it('ignores a password link used as an email link', async () => {
+      // Arrange
+      const { deps } = createDeps()
+      await issueAccountToken(deps, 'user-1', 'password_reset')
+
+      // Act
+      const result = await confirmEmailChange(deps, 'token-1')
+
+      // Assert
+      expect(result).toEqual({ ok: false, error: { code: 'INVALID_TOKEN' } })
     })
   })
 })

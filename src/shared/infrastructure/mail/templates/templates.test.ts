@@ -2,6 +2,8 @@ import {
   contactAutoReplyEmail,
   contactNotificationEmail,
   invitationEmail,
+  emailChangeConfirmEmail,
+  emailChangedNoticeEmail,
   passwordChangedEmail,
   passwordResetEmail,
   subscriptionConfirmEmail,
@@ -298,6 +300,55 @@ describe('email templates', () => {
       expect(template.blocks).toContainEqual(
         expect.objectContaining({ kind: 'list' }),
       )
+    })
+  })
+
+  describe('email change', () => {
+    it('asks the new address to confirm with a one-day link', () => {
+      // Arrange
+      const input = {
+        name: 'Ana',
+        newEmail: 'ana@nuevo.com',
+        link: LINK,
+        expiresAt: AT,
+      }
+
+      // Act
+      const template = emailChangeConfirmEmail(input)
+
+      // Assert
+      expect(template.subject).toBe('Confirma tu nuevo correo del gestor')
+      expect(detailsOf(template)).toContainEqual({
+        label: 'Correo nuevo',
+        value: 'ana@nuevo.com',
+      })
+      expect(template.blocks).toContainEqual(
+        expect.objectContaining({
+          kind: 'button',
+          action: { label: 'Confirmar correo', url: LINK },
+        }),
+      )
+    })
+
+    it('tells the old address which one replaced it', () => {
+      // Arrange
+      const input = {
+        name: 'Ana',
+        oldEmail: 'ana@navike21.com',
+        newEmail: 'ana@nuevo.com',
+        changedAt: AT,
+      }
+
+      // Act
+      const template = emailChangedNoticeEmail(input)
+
+      // Assert
+      expect(template.subject).toBe('Tu correo del gestor cambió')
+      expect(detailsOf(template).map((row) => row.label)).toEqual([
+        'Antes',
+        'Ahora',
+        'Fecha',
+      ])
     })
   })
 })

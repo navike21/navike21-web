@@ -27,6 +27,10 @@ const mocks = vi.hoisted(() => ({
     readSessionToken: vi.fn<Session['readSessionToken']>(),
     requireUser: vi.fn<Session['requireUser']>(),
     readClientIp: vi.fn<Session['readClientIp']>(async () => '203.0.113.7'),
+    readSessionOrigin: vi.fn<Session['readSessionOrigin']>(async () => ({
+      userAgent: 'Firefox',
+      city: 'Lima',
+    })),
   },
 }))
 

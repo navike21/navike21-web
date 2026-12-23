@@ -148,3 +148,91 @@ export const passwordChangedEmail = ({
   ],
   footer: { reason: ACCOUNT_REASON },
 })
+
+type EmailChangeConfirmInput = {
+  readonly name: string
+  readonly newEmail: string
+  readonly link: URL
+  readonly expiresAt: Date
+}
+
+export const emailChangeConfirmEmail = ({
+  name,
+  newEmail,
+  link,
+  expiresAt,
+}: EmailChangeConfirmInput): EmailTemplate => ({
+  subject: 'Confirma tu nuevo correo del gestor',
+  preview: 'Vence en 24 horas y funciona una sola vez.',
+  eyebrow: 'Mi cuenta',
+  title: 'Confirma tu nuevo correo',
+  blocks: [
+    {
+      kind: 'paragraphs',
+      items: [
+        greeting(name),
+        'Pediste usar este correo para entrar al gestor de navike21. Confírmalo para que el cambio se haga.',
+      ],
+    },
+    {
+      kind: 'details',
+      rows: [
+        { label: 'Correo nuevo', value: newEmail },
+        { label: 'Vence', value: limaDateTime(expiresAt) },
+      ],
+    },
+    {
+      kind: 'button',
+      action: { label: 'Confirmar correo', url: link },
+      fallback: true,
+    },
+    {
+      kind: 'note',
+      tone: 'info',
+      text: 'Si no lo pediste tú, ignora este correo: tu cuenta sigue con el correo de antes.',
+    },
+  ],
+  footer: { reason: ACCOUNT_REASON },
+})
+
+type EmailChangedNoticeInput = {
+  readonly name: string
+  readonly oldEmail: string
+  readonly newEmail: string
+  readonly changedAt: Date
+}
+
+export const emailChangedNoticeEmail = ({
+  name,
+  oldEmail,
+  newEmail,
+  changedAt,
+}: EmailChangedNoticeInput): EmailTemplate => ({
+  subject: 'Tu correo del gestor cambió',
+  preview: 'Si no fuiste tú, avisa al administrador del gestor.',
+  eyebrow: 'Seguridad',
+  title: 'Tu correo de acceso cambió',
+  blocks: [
+    {
+      kind: 'paragraphs',
+      items: [
+        greeting(name),
+        'Desde ahora entras al gestor de navike21 con tu correo nuevo. Este correo ya no sirve para entrar.',
+      ],
+    },
+    {
+      kind: 'details',
+      rows: [
+        { label: 'Antes', value: oldEmail },
+        { label: 'Ahora', value: newEmail },
+        { label: 'Fecha', value: limaDateTime(changedAt) },
+      ],
+    },
+    {
+      kind: 'note',
+      tone: 'alert',
+      text: '¿No fuiste tú? Avisa al administrador del gestor para que recupere tu cuenta.',
+    },
+  ],
+  footer: { reason: ACCOUNT_REASON },
+})
