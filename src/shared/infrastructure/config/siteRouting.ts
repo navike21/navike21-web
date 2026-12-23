@@ -20,9 +20,9 @@ export const ADMIN_PATH = '/admin'
  */
 const ALWAYS_OPEN_PATHS = new Set(['/presentacion', '/apple-icon'])
 
-/** Next names the share image route /opengraph-image-<hash>, with no extension. */
+/** Next names the share image route …/opengraph-image-<hash>, with no extension. */
 const isShareImage = (pathname: string): boolean =>
-  pathname.startsWith('/opengraph-image')
+  /(^|\/)opengraph-image(-[a-z0-9]+)?$/.test(pathname)
 
 /** The status pages themselves are never visited by their own address. */
 const STATUS_PATHS = new Set([COMING_SOON_PATH, MAINTENANCE_PATH])
