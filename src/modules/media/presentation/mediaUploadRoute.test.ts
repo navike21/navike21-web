@@ -55,6 +55,7 @@ describe('media upload route', () => {
         'image/png',
         'image/webp',
         'image/avif',
+        'image/svg+xml',
       ],
       maximumSizeInBytes: 8 * 1024 * 1024,
       addRandomSuffix: true,

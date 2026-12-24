@@ -55,6 +55,8 @@ export type PublicProjectCard = {
   readonly category: ProjectCategory
   readonly featured: boolean
   readonly image: PublicImage | null
+  /** Shown over the image, only when the image is the cover. */
+  readonly logo: PublicImage | null
 }
 
 const yearsOf = (content: ProjectContent, separator: string): string =>
@@ -81,6 +83,7 @@ export const toCard = (
     category: content.category,
     featured: project.featured,
     image: image(cardMediaIdOf(content)),
+    logo: content.coverMediaId ? image(content.logoMediaId) : null,
   }
 }
 

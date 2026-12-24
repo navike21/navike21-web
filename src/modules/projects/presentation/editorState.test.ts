@@ -21,6 +21,7 @@ const CONTENT: ProjectContent = {
   summary: '',
   siteUrl: null,
   coverMediaId: 'cover-1',
+  logoMediaId: null,
   sections: [
     { id: 's1', kind: 'solution', title: '', body: '', mediaId: 'img-1' },
   ],

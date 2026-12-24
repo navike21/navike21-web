@@ -7,6 +7,7 @@ export const ACCEPTED_IMAGE_TYPES = [
   'image/png',
   'image/webp',
   'image/avif',
+  'image/svg+xml',
 ] as const
 
 export type AcceptedImageType = (typeof ACCEPTED_IMAGE_TYPES)[number]
@@ -113,6 +114,79 @@ export const checkImageFile = (file: {
   }
   if (file.sizeBytes > MAX_IMAGE_BYTES) return err({ code: 'TOO_LARGE' })
   return ok(file.contentType)
+}
+
+const SVG_TYPE = 'image/svg+xml'
+
+export const isSvgType = (contentType: string): boolean =>
+  contentType === SVG_TYPE
+
+/*
+ * What a logo needs: shapes, paths, gradients and text. Anything that runs
+ * code or pulls a file from elsewhere is refused, because the file is served
+ * as is from the store.
+ */
+const SVG_RISKS: readonly RegExp[] = [
+  /<script/i,
+  /<foreignObject/i,
+  /<iframe/i,
+  /<embed/i,
+  /<object/i,
+  /<!ENTITY/i,
+  /<!DOCTYPE/i,
+  /\son[a-z]+\s*=/i,
+  /javascript:/i,
+  /(?:xlink:)?href\s*=\s*["'](?!#|data:image\/(?:png|jpeg|webp|avif);base64,)/i,
+  /url\(\s*["']?(?!#)/i,
+  /@import/i,
+]
+
+/** A drawing safe to serve: an <svg> with nothing that runs or loads. */
+export const isSafeSvg = (text: string): boolean =>
+  /<svg[\s>]/i.test(text) && !SVG_RISKS.some((risk) => risk.test(text))
+
+const SVG_TAG = /<svg\b[^>]*>/i
+
+const SVG_LENGTHS = {
+  width: /\swidth\s*=\s*["']\s*([\d.]+)(?:px)?\s*["']/i,
+  height: /\sheight\s*=\s*["']\s*([\d.]+)(?:px)?\s*["']/i,
+} as const
+
+const lengthOf = (
+  tag: string,
+  name: keyof typeof SVG_LENGTHS,
+): number | null => {
+  const value = Number(SVG_LENGTHS[name].exec(tag)?.[1] ?? Number.NaN)
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+type DrawingSize = { readonly width: number; readonly height: number }
+
+const sizeOf = (width: number, height: number): DrawingSize | null =>
+  width > 0 && height > 0
+    ? {
+        width: Math.max(1, Math.round(width)),
+        height: Math.max(1, Math.round(height)),
+      }
+    : null
+
+const viewBoxOf = (tag: string): DrawingSize | null => {
+  const box = /\sviewBox\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1] ?? ''
+  const [, , width = 0, height = 0] = box
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
+  return sizeOf(width, height)
+}
+
+/** The drawing's size, from its width and height or else its viewBox. */
+export const svgSize = (text: string): DrawingSize | null => {
+  const tag = SVG_TAG.exec(text)?.[0]
+  if (!tag) return null
+  return (
+    sizeOf(lengthOf(tag, 'width') ?? 0, lengthOf(tag, 'height') ?? 0) ??
+    viewBoxOf(tag)
+  )
 }
 
 export const normalizeAltText = (value: string): string =>

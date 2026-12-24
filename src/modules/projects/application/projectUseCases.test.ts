@@ -26,6 +26,7 @@ const CONTENT: ProjectContent = {
   summary: 'Tienda en línea para pedidos de temporada.',
   siteUrl: null,
   coverMediaId: 'cover-1',
+  logoMediaId: null,
   sections: [],
   galleryMediaIds: ['gallery-1'],
   seoTitle: '',

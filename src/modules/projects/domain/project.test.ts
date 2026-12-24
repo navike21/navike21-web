@@ -21,6 +21,7 @@ const CONTENT: ProjectContent = {
   summary: 'Tienda en línea para pedidos de temporada.',
   siteUrl: null,
   coverMediaId: 'cover-1',
+  logoMediaId: null,
   sections: [
     {
       id: 's1',

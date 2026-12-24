@@ -23,7 +23,9 @@ const MEDIA_LIBRARY_PATH = '/admin/biblioteca'
 
 const MEDIA_ERROR_MESSAGES: Record<MediaError['code'], string> = {
   MEDIA_NOT_FOUND: 'Esa imagen ya no existe. Recarga la página.',
-  UNSUPPORTED_TYPE: 'Solo se aceptan imágenes JPG, PNG, WebP o AVIF.',
+  UNSUPPORTED_TYPE: 'Solo se aceptan imágenes JPG, PNG, WebP, AVIF o SVG.',
+  UNSAFE_SVG:
+    'Este SVG trae código o enlaces a otros archivos. Expórtalo otra vez como dibujo simple.',
   TOO_LARGE: 'La imagen pesa más de 8 MB. Reduce su tamaño y súbela otra vez.',
   UPLOAD_NOT_FOUND: 'No encontramos el archivo subido. Intenta de nuevo.',
   IN_USE: 'No se puede borrar mientras se use. Reemplázala primero.',

@@ -165,6 +165,7 @@ const PROJECT: EditorProject = {
     summary: '',
     siteUrl: null,
     coverMediaId: null,
+    logoMediaId: null,
     sections: [],
     galleryMediaIds: [],
     seoTitle: '',

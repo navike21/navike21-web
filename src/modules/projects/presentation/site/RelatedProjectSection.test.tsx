@@ -29,6 +29,7 @@ const card = (
   category,
   featured,
   image: null,
+  logo: null,
 })
 
 describe('related project section', () => {

@@ -78,6 +78,13 @@
       "when": 1798049951926,
       "tag": "0010_account_page",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798123525965,
+      "tag": "0011_logos_svg",
+      "breakpoints": true
     }
   ]
 }

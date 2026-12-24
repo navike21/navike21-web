@@ -54,12 +54,14 @@ type DepsOptions = {
   readonly stored?: readonly MediaAsset[]
   readonly references?: readonly MediaReference[]
   readonly blob?: StoredBlob | null
+  readonly text?: string | null
 }
 
 const createDeps = ({
   stored = [buildAsset()],
   references = [],
   blob = storedBlob(),
+  text = null,
 }: DepsOptions = {}) => {
   const media = {
     list: vi.fn<MediaRepository['list']>(async () => stored),
@@ -86,6 +88,7 @@ const createDeps = ({
   const storage = {
     find: vi.fn<BlobStorage['find']>(async () => blob),
     remove: vi.fn<BlobStorage['remove']>(async () => undefined),
+    readText: vi.fn<BlobStorage['readText']>(async () => text),
   } satisfies BlobStorage
   const deps: MediaDeps = {
     media,
@@ -220,6 +223,52 @@ describe('media use cases', () => {
     // Assert
     expect(result).toEqual({ ok: false, error: { code: 'UNSUPPORTED_TYPE' } })
     expect(storage.remove).toHaveBeenCalledOnce()
+  })
+
+  it('accepts a plain SVG logo after looking inside it', async () => {
+    // Arrange
+    const { deps, media, storage } = createDeps({
+      blob: storedBlob({
+        url: `${STORE}/medios/logo.svg`,
+        contentType: 'image/svg+xml',
+      }),
+      text: '<svg width="632" height="136" viewBox="0 0 632 136"><path d="M0 0H1V1Z" fill="url(#a)"/></svg>',
+    })
+
+    // Act
+    const result = await registerUpload(deps, {
+      ...upload,
+      url: `${STORE}/medios/logo.svg`,
+      uploadedById: 'u',
+    })
+
+    // Assert
+    expect(result.ok).toBe(true)
+    expect(storage.readText).toHaveBeenCalledWith(`${STORE}/medios/logo.svg`)
+    expect(media.insert).toHaveBeenCalledOnce()
+  })
+
+  it('removes an SVG that runs code', async () => {
+    // Arrange
+    const { deps, media, storage } = createDeps({
+      blob: storedBlob({
+        url: `${STORE}/medios/logo.svg`,
+        contentType: 'image/svg+xml',
+      }),
+      text: '<svg onload="alert(1)"></svg>',
+    })
+
+    // Act
+    const result = await registerUpload(deps, {
+      ...upload,
+      url: `${STORE}/medios/logo.svg`,
+      uploadedById: 'u',
+    })
+
+    // Assert
+    expect(result).toEqual({ ok: false, error: { code: 'UNSAFE_SVG' } })
+    expect(storage.remove).toHaveBeenCalledOnce()
+    expect(media.insert).not.toHaveBeenCalled()
   })
 
   it('saves a tidy alternative text', async () => {

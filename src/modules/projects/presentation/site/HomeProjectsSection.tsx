@@ -9,6 +9,7 @@ import { ArrowLabel, buttonStyles, Glow, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { CoverLogo } from './CoverLogo'
 import { loadProjectCards } from './publicProjectData'
 import type { PublicProjectCard } from './publicProjectView'
 
@@ -42,6 +43,7 @@ const ProjectSlide = ({
           className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
         />
       ) : null}
+      <CoverLogo logo={card.logo} className="max-sm:top-[38%]" />
       <span
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-night-950/0 to-night-950/95"

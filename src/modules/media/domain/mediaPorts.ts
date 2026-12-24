@@ -63,4 +63,6 @@ export type StoredBlob = {
 export interface BlobStorage {
   find(url: string): Promise<StoredBlob | null>
   remove(url: string): Promise<void>
+  /** The file as text, to look inside an SVG before it is accepted. */
+  readText(url: string): Promise<string | null>
 }

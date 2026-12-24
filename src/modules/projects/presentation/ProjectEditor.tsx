@@ -56,11 +56,13 @@ export type EditorProject = {
 
 export type PickerTarget =
   | { readonly kind: 'cover' }
+  | { readonly kind: 'logo' }
   | { readonly kind: 'gallery' }
   | { readonly kind: 'section'; readonly sectionId: string }
 
 const PICKER_TITLES: Record<PickerTarget['kind'], string> = {
   cover: 'Elegir portada',
+  logo: 'Elegir logo del cliente',
   gallery: 'Agregar a la galería',
   section: 'Elegir imagen de la sección',
 }
@@ -72,6 +74,9 @@ export const pickedIdsFor = (
 ): readonly string[] => {
   if (picker.kind === 'cover') {
     return content.coverMediaId ? [content.coverMediaId] : []
+  }
+  if (picker.kind === 'logo') {
+    return content.logoMediaId ? [content.logoMediaId] : []
   }
   if (picker.kind === 'gallery') return []
   const section = content.sections.find((item) => item.id === picker.sectionId)
@@ -88,6 +93,7 @@ export const applyPickTo = (
 ): Partial<EditorContent> => {
   const [first = null] = ids
   if (picker.kind === 'cover') return { coverMediaId: first }
+  if (picker.kind === 'logo') return { logoMediaId: first }
   if (picker.kind === 'gallery') {
     const added = ids.filter((id) => !content.galleryMediaIds.includes(id))
     return {
@@ -328,6 +334,43 @@ const CoverCard = ({
   </section>
 )
 
+const LogoCard = ({
+  logo,
+  onPick,
+  onClear,
+}: {
+  readonly logo: MediaChoice | undefined
+  readonly onPick: () => void
+  readonly onClear: () => void
+}) => (
+  <section className={cardClassName}>
+    <CardHeader
+      title="Logo del cliente"
+      description="Mejor en SVG. Se dibuja nítido y centrado sobre la portada; usa una portada sin logo."
+    />
+    {logo ? (
+      <Thumb
+        choice={logo}
+        className="aspect-[3/2] w-full rounded-image bg-night-900 object-contain p-6"
+      />
+    ) : (
+      <span className="flex aspect-[3/2] w-full items-center justify-center rounded-image bg-surface-field text-content-tertiary">
+        <ImageIcon />
+      </span>
+    )}
+    <div className="flex flex-wrap gap-2">
+      <Button type="button" variant="secondary" onClick={onPick}>
+        {logo ? 'Reemplazar' : 'Elegir logo'}
+      </Button>
+      {logo ? (
+        <Button type="button" variant="ghost" onClick={onClear}>
+          Quitar
+        </Button>
+      ) : null}
+    </div>
+  </section>
+)
+
 type ProjectEditorProps = {
   readonly project: EditorProject
   readonly choices: readonly MediaChoice[]
@@ -424,6 +467,13 @@ export const ProjectEditor = ({
             }
             onPick={() => setPicker({ kind: 'cover' })}
             onClear={() => update({ coverMediaId: null })}
+          />
+          <LogoCard
+            logo={
+              content.logoMediaId ? byId.get(content.logoMediaId) : undefined
+            }
+            onPick={() => setPicker({ kind: 'logo' })}
+            onClear={() => update({ logoMediaId: null })}
           />
           <GooglePreviewCard content={content} />
         </aside>
