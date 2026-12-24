@@ -2,6 +2,8 @@ import { err, ok, type Result } from '@shared/domain'
 
 import {
   checkImageFile,
+  isSafeSvg,
+  isSvgType,
   normalizeAltText,
   type AcceptedImageType,
   type MediaAsset,
@@ -69,6 +71,14 @@ const checkUploadedFile = async (
   ) {
     await deps.storage.remove(blob.url)
     return type.ok ? err({ code: 'UNSUPPORTED_TYPE' }) : type
+  }
+
+  if (isSvgType(type.value)) {
+    const text = await deps.storage.readText(blob.url)
+    if (text === null || !isSafeSvg(text)) {
+      await deps.storage.remove(blob.url)
+      return err({ code: 'UNSAFE_SVG' })
+    }
   }
 
   return ok({

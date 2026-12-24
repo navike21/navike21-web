@@ -2,6 +2,7 @@ import { ArrowLabel } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { CoverLogo } from './CoverLogo'
 import type { PublicProjectCard as Card } from './publicProjectView'
 
 type PublicProjectCardProps = {
@@ -33,6 +34,7 @@ export const PublicProjectCard = ({
           className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
         />
       ) : null}
+      <CoverLogo logo={card.logo} />
     </div>
     <div
       className={`flex flex-col gap-3 ${lead ? 'p-8 md:p-10' : 'p-6 md:p-8'}`}

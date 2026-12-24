@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 
 import { CaseGallery, CaseSectionBlock, GradientLead } from './caseSections'
+import { CoverLogo } from './CoverLogo'
 import { NextCaseLink } from './NextCaseLink'
 import { loadCase } from './publicProjectData'
 import type { CaseFact, PublicCase } from './publicProjectView'
@@ -24,6 +25,7 @@ const CaseHero = ({ view }: { readonly view: PublicCase }) => (
         className="-z-20 object-cover"
       />
     ) : null}
+    <CoverLogo logo={view.card.logo} className="-z-20" />
     <span
       aria-hidden="true"
       className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.05))]"

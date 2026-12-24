@@ -83,6 +83,7 @@ export const createDraftProject = async (
     summary: '',
     siteUrl: null,
     coverMediaId: null,
+    logoMediaId: null,
     sections: [],
     galleryMediaIds: [],
     seoTitle: '',

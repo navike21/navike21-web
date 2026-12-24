@@ -21,6 +21,10 @@ export const createVercelBlobStorage = (token: string): BlobStorage => ({
   async remove(url) {
     await del(url, { token })
   },
+  async readText(url) {
+    const response = await fetch(url, { cache: 'no-store' })
+    return response.ok ? response.text() : null
+  },
 })
 
 /** Accepts only https files served from our own store. */

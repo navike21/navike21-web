@@ -18,6 +18,11 @@ import {
   type ProjectSection,
 } from '../domain/project'
 
+/* Snapshots published before the logo existed have no logoMediaId. */
+export type StoredContent = Omit<ProjectContent, 'logoMediaId'> & {
+  readonly logoMediaId?: string | null
+}
+
 export const projectCategoryEnum = pgEnum(
   'project_category',
   PROJECT_CATEGORIES,
@@ -39,6 +44,9 @@ export const projectsTable = pgTable(
     coverMediaId: uuid('cover_media_id').references(() => mediaAssetsTable.id, {
       onDelete: 'set null',
     }),
+    logoMediaId: uuid('logo_media_id').references(() => mediaAssetsTable.id, {
+      onDelete: 'set null',
+    }),
     sections: jsonb('sections')
       .$type<readonly ProjectSection[]>()
       .notNull()
@@ -51,7 +59,7 @@ export const projectsTable = pgTable(
     seoDescription: text('seo_description').notNull().default(''),
     featured: boolean('featured').notNull().default(false),
     position: integer('position').notNull(),
-    published: jsonb('published').$type<ProjectContent>(),
+    published: jsonb('published').$type<StoredContent>(),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

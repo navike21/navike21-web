@@ -85,6 +85,7 @@ export const projectContentSchema = z
     summary: text(LIMITS.summary, 'Resumen'),
     siteUrl,
     coverMediaId: z.uuid().nullable(),
+    logoMediaId: z.uuid().nullable().default(null),
     sections: z.array(sectionSchema).max(LIMITS.sections, {
       error: `Usa como máximo ${LIMITS.sections} secciones.`,
     }),

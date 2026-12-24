@@ -33,6 +33,7 @@ const CONTENT = {
   summary: 'Resumen.',
   siteUrl: '',
   coverMediaId: null,
+  logoMediaId: null,
   sections: [],
   galleryMediaIds: [],
   seoTitle: '',
