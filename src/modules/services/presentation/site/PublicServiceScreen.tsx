@@ -1,7 +1,12 @@
 import 'server-only'
 import { RelatedProjectSection } from '@modules/projects'
 import { loadPublicSiteSettings } from '@modules/settings'
-import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
+import {
+  HighlightedText,
+  LightUpWords,
+  SITE_CONTAINER,
+  SITE_OPEN_GRAPH,
+} from '@modules/site'
 import { Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -97,7 +102,13 @@ const Includes = ({ service }: { readonly service: PublicService }) => (
           id="includes-title"
           className="max-w-3xl font-display text-h2 font-light md:text-statement"
         >
-          Todo lo que <span className="text-gradient-luminous">incluye</span>.
+          <LightUpWords>
+            <HighlightedText
+              text="Todo lo que incluye."
+              phrases={['incluye']}
+              byWord
+            />
+          </LightUpWords>
         </h2>
       </div>
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

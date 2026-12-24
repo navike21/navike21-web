@@ -1,5 +1,10 @@
 import 'server-only'
-import { HighlightedText, HorizontalLane, SITE_CONTAINER } from '@modules/site'
+import {
+  HighlightedText,
+  HorizontalLane,
+  LightUpWords,
+  SITE_CONTAINER,
+} from '@modules/site'
 import { ArrowLabel, buttonStyles, Glow, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -86,7 +91,9 @@ export const HomeProjectsSection = ({
               id="inicio-proyectos"
               className="max-w-205 font-display text-[40px] leading-[1.06] font-light tracking-[-1.5px] md:text-h1"
             >
-              <HighlightedText text={title} phrases={['reales']} />
+              <LightUpWords>
+                <HighlightedText text={title} phrases={['reales']} byWord />
+              </LightUpWords>
             </h2>
           </div>
           <Link

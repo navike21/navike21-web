@@ -205,7 +205,9 @@ describe('public case', () => {
     expect(
       within(facts).getByRole('link', { name: /Ver sitio/ }),
     ).toHaveAttribute('href', 'https://tentaciones.pe')
-    expect(screen.getByText('Vender sin llamadas.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Vender sin llamadas.' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('resolvimos.')).toBeInTheDocument()
     expect(screen.getByText('+40%')).toBeInTheDocument()
     expect(screen.getByText('“Nos cambió la temporada.”')).toBeInTheDocument()

@@ -1,5 +1,10 @@
 import 'server-only'
-import { HighlightedText, HorizontalLane, SITE_CONTAINER } from '@modules/site'
+import {
+  HighlightedText,
+  HorizontalLane,
+  LightUpWords,
+  SITE_CONTAINER,
+} from '@modules/site'
 import { ArrowLabel, Eyebrow } from '@shared/ui'
 import Link from 'next/link'
 
@@ -66,7 +71,9 @@ export const HomeServicesSection = async ({
               id="inicio-servicios"
               className="max-w-265 font-display text-[40px] leading-[1.06] font-light tracking-[-1.5px] md:text-h1"
             >
-              <HighlightedText text={title} phrases={['crecer']} />
+              <LightUpWords>
+                <HighlightedText text={title} phrases={['crecer']} byWord />
+              </LightUpWords>
             </h2>
           </div>
           <Link href="/servicios" className={`${LINK} shrink-0`}>

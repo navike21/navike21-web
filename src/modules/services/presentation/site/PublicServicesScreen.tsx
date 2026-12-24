@@ -1,5 +1,5 @@
 import 'server-only'
-import { SITE_CONTAINER } from '@modules/site'
+import { HighlightedText, LightUpWords, SITE_CONTAINER } from '@modules/site'
 import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import Link from 'next/link'
 
@@ -40,7 +40,9 @@ const ServiceRow = ({
     <div className="flex flex-col gap-6">
       <p className="font-mono text-label text-cyan-300">{service.number}</p>
       <h2 className="font-display text-h2 font-light md:text-h1">
-        {service.name}
+        <LightUpWords>
+          <HighlightedText text={service.name} phrases={[]} byWord />
+        </LightUpWords>
       </h2>
       <p className="max-w-115 text-body-lg text-content-secondary">
         {service.summary}

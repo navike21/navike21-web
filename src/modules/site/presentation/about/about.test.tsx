@@ -64,12 +64,10 @@ describe('AboutScreen', () => {
       'Somos navike21.',
     )
     expect(screen.getByText('navike21.')).toHaveClass('text-gradient-luminous')
-    expect(screen.getByText('nunca dejó de aprender.')).toHaveClass(
-      'text-gradient-luminous',
-    )
+    expect(screen.getByText('aprender.')).toHaveClass('text-gradient-luminous')
     expect(
       container.querySelectorAll('[data-scene="history"] [data-word]'),
-    ).toHaveLength(4)
+    ).toHaveLength(7 + 4)
     expect(screen.getByRole('heading', { name: 'Misión' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Visión' })).toBeNull()
     expect(screen.getByText('12+')).toBeInTheDocument()

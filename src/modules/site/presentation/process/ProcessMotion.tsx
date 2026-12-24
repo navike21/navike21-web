@@ -39,6 +39,9 @@ export const ProcessMotion = ({
       )
       media.add(`${MOTION_OK} and ${FINE_POINTER}`, startSmoothScroll)
       document.documentElement.classList.remove('intro-pending')
+      // The titles below set up their scenes first: put every scene back in
+      // page order, after the pinned steps, before measuring.
+      ScrollTrigger.sort()
       ScrollTrigger.refresh()
     },
     { scope: root },
