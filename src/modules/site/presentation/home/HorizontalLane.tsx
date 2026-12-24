@@ -63,6 +63,9 @@ export const HorizontalLane = ({
             start: () => `top ${pinTop(element)}`,
             end: () => `+=${distance()}`,
             pin: true,
+            // Its parent is a flex column, where GSAP would skip the spacing
+            // and let the next section slide under the cards.
+            pinSpacing: true,
             scrub: 0.6,
             invalidateOnRefresh: true,
             onUpdate: (self) => setIndex(laneIndex(self.progress, count)),
