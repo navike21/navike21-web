@@ -46,6 +46,12 @@ export const FooterMotion = ({
           )
         // A page too short to scroll shows its footer as it is.
         if (!range()) return undefined
+        // Every row starts hidden, also those whose turn comes late.
+        gsap.set('[data-footer="line"]', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+        })
+        gsap.set('[data-footer="item"]', { opacity: 0.08, y: 32 })
         const timeline = gsap
           .timeline({
             defaults: { ease: 'power2.out' },
@@ -57,18 +63,16 @@ export const FooterMotion = ({
               invalidateOnRefresh: true,
             },
           })
-          .fromTo(
-            '[data-footer="line"]',
-            { scaleX: 0, transformOrigin: 'left center' },
-            { scaleX: 1, duration: 1, ease: 'none' },
-          )
-          .fromTo(
+          .to('[data-footer="line"]', { scaleX: 1, duration: 1, ease: 'none' })
+          .to(
             '[data-footer="item"]',
-            { opacity: 0.08, y: 32 },
             { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 },
             0.05,
           )
-        return () => timeline.scrollTrigger?.kill()
+        return () => {
+          timeline.scrollTrigger?.kill()
+          gsap.set('[data-footer]', { clearProps: 'all' })
+        }
       })
       ScrollTrigger.refresh()
     },
