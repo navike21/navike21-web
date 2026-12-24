@@ -18,7 +18,9 @@ const EASE_OUT = 'expo.out'
    almost whole in the first frames. */
 const DRAW_EASE = 'power1.inOut'
 
-const DRAW = { strokeDashoffset: 1 }
+/* Strokes measure 100 (pathLength) so they draw from 0 to 100: GSAP rounds
+   pixel values to whole numbers, and a 0 to 1 range only jumped. */
+const DRAW = { strokeDashoffset: 100 }
 const DRAWN = { strokeDashoffset: 0 }
 
 type NextCaseLinkProps = {
@@ -119,20 +121,20 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
             <path
               data-next="shaft"
               d="M2 12H46"
-              pathLength={1}
-              strokeDasharray="1 2"
+              pathLength={100}
+              strokeDasharray="100 200"
             />
             <path
               data-next="head"
               d="M37 3L46 12"
-              pathLength={1}
-              strokeDasharray="1 2"
+              pathLength={100}
+              strokeDasharray="100 200"
             />
             <path
               data-next="head"
               d="M37 21L46 12"
-              pathLength={1}
-              strokeDasharray="1 2"
+              pathLength={100}
+              strokeDasharray="100 200"
             />
           </svg>
         </span>

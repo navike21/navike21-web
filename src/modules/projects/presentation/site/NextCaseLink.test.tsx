@@ -55,7 +55,7 @@ describe('NextCaseLink', () => {
     fireEvent.pointerLeave(link)
 
     // Assert
-    expect(hiddenAtRest).toBe('1')
+    expect(hiddenAtRest).toBe('100')
     expect(playingIn).toBe(true)
     expect(timeline?.reversed()).toBe(true)
   })
