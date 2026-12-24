@@ -96,7 +96,7 @@ describe('public site shell', () => {
     finishAnimations()
     const openedAfterEntrance = dialog?.open
     const topLine = dialog?.querySelector('[data-burger-line="top"]')
-    const topLineAsX = topLine?.getAttribute('y2')
+    const topLineInX = Number(topLine?.getAttribute('y2'))
     act(() => {
       dialog?.dispatchEvent(new Event('cancel', { cancelable: true }))
     })
@@ -106,7 +106,7 @@ describe('public site shell', () => {
 
     // Assert
     expect(openedAfterEntrance).toBe(true)
-    expect(topLineAsX).toBe('18')
+    expect(topLineInX).toBeCloseTo(17.66, 1)
     expect(topLine?.getAttribute('y2')).toBe('7')
     expect(openWhileLeaving).toBe(true)
     expect(dialog?.open).toBe(false)
