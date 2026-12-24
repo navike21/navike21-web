@@ -260,9 +260,7 @@ describe('HomeScreen', () => {
     expect(
       clients.querySelector('[data-alt="Colegio La Unión"]'),
     ).not.toBeNull()
-    expect(screen.getByText('Crecimos en Lima.')).toHaveClass(
-      'text-gradient-luminous',
-    )
+    expect(screen.getByText('Lima.')).toHaveClass('text-gradient-luminous')
     expect(
       screen.getByRole('region', { name: 'Conversemos de prueba' }),
     ).toBeInTheDocument()
