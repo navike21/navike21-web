@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { gsap } from '../../lib'
-import { ArrowLabel } from './ArrowLabel'
+import { ARROW_SECONDS, ArrowLabel } from './ArrowLabel'
 
 const renderButton = (disabled = false) =>
   render(
@@ -75,5 +75,18 @@ describe('ArrowLabel', () => {
 
     // Assert
     expect(timeline?.paused()).toBe(true)
+  })
+
+  it('moves the text and draws the whole arrow in half a second', () => {
+    // Arrange
+    stubMedia(true)
+
+    // Act
+    renderButton()
+    const timeline = lastTimeline()
+
+    // Assert
+    expect(ARROW_SECONDS).toBe(0.5)
+    expect(timeline?.duration()).toBeCloseTo(ARROW_SECONDS)
   })
 })

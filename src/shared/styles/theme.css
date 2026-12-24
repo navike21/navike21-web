@@ -207,7 +207,7 @@
   --duration-fast: 90ms;
   --duration-base: 160ms;
   --duration-slow: 240ms;
-  --duration-sheen: 600ms;
+  --duration-sheen: 500ms;
 }
 
 /* Brand gradients — used only where they guide the eye */
