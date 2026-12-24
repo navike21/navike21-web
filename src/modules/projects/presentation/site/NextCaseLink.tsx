@@ -32,9 +32,9 @@ type NextCaseLinkProps = {
 
 /**
  * "Siguiente caso": at rest only the project's name shows. On hover or focus
- * the name slides left while the arrow draws on its right, the shaft from
- * and then both strokes of the head, each
- * drawn left to right into the tip. Leaving plays it back.
+ * the name slides left while the arrow draws on its right in half a second:
+ * the shaft from left to right, then the head out from the tip. Leaving
+ * plays it back.
  */
 export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
   const scope = useRef<HTMLAnchorElement>(null)
@@ -57,18 +57,18 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
           2
         timeline.current = gsap
           .timeline({ paused: true })
-          .fromTo(row, { x: offset }, { x: 0, duration: 0.8, ease: EASE_OUT })
+          .fromTo(row, { x: offset }, { x: 0, duration: 0.5, ease: EASE_OUT })
           .fromTo(
             '[data-next="shaft"]',
             DRAW,
-            { ...DRAWN, duration: 0.45, ease: DRAW_EASE },
-            0.05,
+            { ...DRAWN, duration: 0.3, ease: DRAW_EASE },
+            0,
           )
           .fromTo(
             '[data-next="head"]',
             DRAW,
-            { ...DRAWN, duration: 0.25, ease: DRAW_EASE },
-            0.5,
+            { ...DRAWN, duration: 0.2, ease: DRAW_EASE },
+            0.3,
           )
         return () => {
           timeline.current = null
@@ -126,13 +126,13 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
             />
             <path
               data-next="head"
-              d="M37 3L46 12"
+              d="M46 12L37 3"
               pathLength={100}
               strokeDasharray="100 200"
             />
             <path
               data-next="head"
-              d="M37 21L46 12"
+              d="M46 12L37 21"
               pathLength={100}
               strokeDasharray="100 200"
             />
