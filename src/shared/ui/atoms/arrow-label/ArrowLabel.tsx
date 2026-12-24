@@ -8,10 +8,14 @@ import { gsap, MOTION_OK, useGSAP } from '../../lib'
    stays drawn beside the text. */
 const HOVER_MOTION = `${MOTION_OK} and (hover: hover)`
 
-/* Same curve as the rest of the site, "salida suave". */
-const EASE_OUT = 'expo.out'
-/* The strokes grow at an even pace, like a progress bar from 0 to 100. */
+/* Text and arrow move together at an even pace, like a progress bar from 0
+   to 100, and both finish at the same moment. */
 const DRAW_EASE = 'power1.inOut'
+/* Every arrow on the site takes half a second: the shaft draws in the first
+   60 %, the head in the rest. */
+export const ARROW_SECONDS = 0.5
+const SHAFT_SECONDS = ARROW_SECONDS * 0.6
+const HEAD_SECONDS = ARROW_SECONDS - SHAFT_SECONDS
 /* Strokes measure 100 (pathLength) so they draw from 0 to 100: GSAP rounds
    pixel values to whole numbers, and a 0 to 1 range only jumped. */
 const DRAW = { strokeDashoffset: 100 }
@@ -62,7 +66,7 @@ type ArrowLabelProps = {
 
 /**
  * Text followed by an arrow that draws itself when the link or button
- * holding it is hovered or focused: the shaft from left to right in 0.3 s,
+ * holding it is hovered or focused, in 0.5 s: the shaft from left to right,
  * then the head out from its tip. Where the content is centred, as in a
  * button, the text alone sits centred at rest and slides left as the arrow
  * draws. Leaving plays it back. Without hover, or with reduced motion, the
@@ -99,19 +103,19 @@ export const ArrowLabel = ({
           .fromTo(
             element,
             { x: offset },
-            { x: 0, duration: 0.5, ease: EASE_OUT },
+            { x: 0, duration: ARROW_SECONDS, ease: DRAW_EASE },
           )
           .fromTo(
             arrow.querySelectorAll('[data-arrow="shaft"]'),
             DRAW,
-            { ...DRAWN, duration: 0.3, ease: DRAW_EASE },
+            { ...DRAWN, duration: SHAFT_SECONDS, ease: DRAW_EASE },
             0,
           )
           .fromTo(
             arrow.querySelectorAll('[data-arrow="head"]'),
             DRAW,
-            { ...DRAWN, duration: 0.2, ease: DRAW_EASE },
-            0.3,
+            { ...DRAWN, duration: HEAD_SECONDS, ease: DRAW_EASE },
+            SHAFT_SECONDS,
           )
         const enter = () => {
           if (trigger.matches(':disabled')) return
