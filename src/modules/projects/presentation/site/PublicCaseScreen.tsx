@@ -3,10 +3,10 @@ import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
 import { ArrowRightIcon, Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { CaseGallery, CaseSectionBlock, GradientLead } from './caseSections'
+import { NextCaseLink } from './NextCaseLink'
 import { loadCase } from './publicProjectData'
 import type { CaseFact, PublicCase } from './publicProjectView'
 
@@ -89,10 +89,7 @@ const NextCase = ({
 }: {
   readonly next: NonNullable<PublicCase['next']>
 }) => (
-  <Link
-    href={next.href}
-    className="group relative isolate flex h-105 items-center justify-center overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-300 md:h-140"
-  >
+  <NextCaseLink href={next.href} title={next.title}>
     {next.image ? (
       <Image
         src={next.image.url}
@@ -112,16 +109,7 @@ const NextCase = ({
       aria-hidden="true"
       className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_50%,rgb(11_16_32/0.85),transparent)]"
     />
-    <span className="flex flex-col items-center gap-5 px-6 text-center">
-      <Eyebrow>Siguiente caso</Eyebrow>
-      <span className="font-display text-h2 font-light md:text-h1 xl:text-[88px] xl:leading-[1.04] xl:tracking-[-4px]">
-        <span className="text-gradient-luminous">{next.title}</span>{' '}
-        <span className="inline-block transition-transform duration-(--duration-slow) ease-out-soft group-hover:translate-x-2 group-focus-visible:translate-x-2 motion-reduce:transform-none">
-          →
-        </span>
-      </span>
-    </span>
-  </Link>
+  </NextCaseLink>
 )
 
 type PublicCaseScreenProps = {
