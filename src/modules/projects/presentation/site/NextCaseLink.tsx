@@ -9,6 +9,10 @@ import { useRef, type ReactNode } from 'react'
    stays drawn beside the title. */
 const HOVER_MOTION = `${MOTION_OK} and (hover: hover)`
 
+/* Same curve as the rest of the site, "salida suave": quick start that slows
+   to a stop, like cubic-bezier(0.16, 1, 0.3, 1) in CSS. */
+const EASE_OUT = 'expo.out'
+
 const DRAW = { strokeDashoffset: 1 }
 const DRAWN = { strokeDashoffset: 0 }
 
@@ -22,7 +26,8 @@ type NextCaseLinkProps = {
 /**
  * "Siguiente caso": at rest only the project's name shows. On hover or focus
  * the name slides left while the arrow draws on its right, the shaft from
- * left to right and then the head out from its tip. Leaving plays it back.
+ * and then both strokes of the head, each
+ * drawn left to right into the tip. Leaving plays it back.
  */
 export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
   const scope = useRef<HTMLAnchorElement>(null)
@@ -44,20 +49,10 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
             Number.parseFloat(getComputedStyle(arrow).marginLeft)) /
           2
         timeline.current = gsap
-          .timeline({ paused: true })
-          .fromTo(row, { x: offset }, { x: 0, duration: 0.7, ease: 'expo.out' })
-          .fromTo(
-            '[data-next="shaft"]',
-            DRAW,
-            { ...DRAWN, duration: 0.4, ease: 'power2.inOut' },
-            0.08,
-          )
-          .fromTo(
-            '[data-next="head"]',
-            DRAW,
-            { ...DRAWN, duration: 0.3, ease: 'power2.out' },
-            0.42,
-          )
+          .timeline({ paused: true, defaults: { ease: EASE_OUT } })
+          .fromTo(row, { x: offset }, { x: 0, duration: 1.2 })
+          .fromTo('[data-next="shaft"]', DRAW, { ...DRAWN, duration: 0.9 }, 0.1)
+          .fromTo('[data-next="head"]', DRAW, { ...DRAWN, duration: 0.7 }, 0.6)
         return () => {
           timeline.current = null
         }
@@ -110,19 +105,19 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
               data-next="shaft"
               d="M2 12H46"
               pathLength={1}
-              strokeDasharray="1"
+              strokeDasharray="1 2"
             />
             <path
               data-next="head"
-              d="M46 12L37 3"
+              d="M37 3L46 12"
               pathLength={1}
-              strokeDasharray="1"
+              strokeDasharray="1 2"
             />
             <path
               data-next="head"
-              d="M46 12L37 21"
+              d="M37 21L46 12"
               pathLength={1}
-              strokeDasharray="1"
+              strokeDasharray="1 2"
             />
           </svg>
         </span>
