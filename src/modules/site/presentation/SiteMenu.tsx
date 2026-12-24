@@ -124,6 +124,8 @@ export const SiteMenu = ({
     if (!dialog || dialog.open) return
     leaving.current = false
     dialog.showModal()
+    /* Focus the menu itself, so no button wears a focus ring after a tap. */
+    dialog.focus()
     setOpen(true)
     if (!motionAllowed()) {
       gsap.set(dialog.querySelectorAll('[data-close-label]'), {
@@ -240,7 +242,8 @@ export const SiteMenu = ({
         aria-label="Menú"
         onClose={handleClose}
         onCancel={handleCancel}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-content-primary backdrop:bg-transparent open:block"
+        tabIndex={-1}
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-content-primary backdrop:bg-transparent open:block focus:outline-none"
       >
         {/* Same place as the header's menu button, so it seems to stay put. */}
         <div className="relative z-10 flex h-16 items-center justify-end px-6">
