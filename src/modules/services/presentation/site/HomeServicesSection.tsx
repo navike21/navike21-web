@@ -1,6 +1,6 @@
 import 'server-only'
 import { HighlightedText, HorizontalLane, SITE_CONTAINER } from '@modules/site'
-import { ArrowRightIcon, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow } from '@shared/ui'
 import Link from 'next/link'
 
 import { loadPublicServices } from './publicServiceData'
@@ -35,8 +35,7 @@ const ServiceCard = ({ service }: { readonly service: PublicService }) => (
           {service.summary}
         </span>
         <span className={`${LINK} pt-2`}>
-          Ver servicio
-          <ArrowRightIcon width={20} height={20} />
+          <ArrowLabel size={20}>Ver servicio</ArrowLabel>
         </span>
       </span>
     </Link>
@@ -71,8 +70,7 @@ export const HomeServicesSection = async ({
             </h2>
           </div>
           <Link href="/servicios" className={`${LINK} shrink-0`}>
-            Ver todos los servicios
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Ver todos los servicios</ArrowLabel>
           </Link>
         </div>
         <HorizontalLane label="Servicios" count={services.length}>

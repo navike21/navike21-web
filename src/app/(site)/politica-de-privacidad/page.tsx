@@ -1,3 +1,4 @@
+import { loadServiceLinks } from '@modules/services'
 import { PrivacyPolicyScreen, SiteFooter, SiteHeader } from '@modules/site'
 import type { Metadata } from 'next'
 
@@ -8,14 +9,14 @@ export const metadata: Metadata = {
   alternates: { canonical: '/politica-de-privacidad' },
 }
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
   return (
     <>
       <SiteHeader />
       <main>
         <PrivacyPolicyScreen />
       </main>
-      <SiteFooter />
+      <SiteFooter services={await loadServiceLinks()} />
     </>
   )
 }

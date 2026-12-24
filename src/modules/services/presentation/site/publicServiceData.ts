@@ -27,3 +27,9 @@ export const loadPublicService = cache(
       (service) => service.href === `/servicios/${slug}`,
     ) ?? null,
 )
+
+/** The services as footer links: name and page, in order. */
+export const loadServiceLinks = cache(
+  async (): Promise<readonly Pick<PublicService, 'name' | 'href'>[]> =>
+    (await loadPublicServices()).map(({ name, href }) => ({ name, href })),
+)

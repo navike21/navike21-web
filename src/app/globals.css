@@ -10,6 +10,13 @@
     @apply bg-surface-app font-sans text-content-primary antialiased;
   }
 
+  /* Tailwind 4 leaves buttons with the default arrow; the site wants a hand. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-line-focus);
     outline-offset: 4px;

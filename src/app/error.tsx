@@ -1,7 +1,7 @@
 'use client'
 
 import { ErrorCodeScreen } from '@modules/site/client'
-import { ArrowRightIcon, buttonStyles, Logo } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Logo } from '@shared/ui'
 import Link from 'next/link'
 
 type ErrorPageProps = {
@@ -31,8 +31,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
                 onClick={reset}
                 className={buttonStyles({ size: 'lg' })}
               >
-                Intentar de nuevo
-                <ArrowRightIcon width={20} height={20} />
+                <ArrowLabel size={20}>Intentar de nuevo</ArrowLabel>
               </button>
               <Link
                 href="/"

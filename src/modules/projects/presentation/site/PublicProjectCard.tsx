@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from '@shared/ui'
+import { ArrowLabel } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -43,12 +43,9 @@ export const PublicProjectCard = ({
       <h2
         className={`flex items-center gap-3 font-display font-semibold ${lead ? 'text-h3' : 'text-h4'}`}
       >
-        {card.title}
-        <ArrowRightIcon
-          width={20}
-          height={20}
-          className="text-cyan-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-        />
+        <ArrowLabel arrowClassName="size-5 text-cyan-300">
+          {card.title}
+        </ArrowLabel>
       </h2>
       <p className="max-w-115 text-body text-content-secondary">
         {card.summary}

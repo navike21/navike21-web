@@ -1,4 +1,5 @@
 import { ContactForm } from '@modules/contact/client'
+import { loadServiceLinks } from '@modules/services'
 import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ContactScreen,
@@ -38,7 +39,7 @@ export default async function ContactPage() {
           />
         </ContactScreen>
       </main>
-      <SiteFooter />
+      <SiteFooter services={await loadServiceLinks()} />
     </>
   )
 }

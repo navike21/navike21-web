@@ -1,5 +1,5 @@
 import { ErrorCodeScreen, SiteHeader } from '@modules/site'
-import { ArrowRightIcon, buttonStyles } from '@shared/ui'
+import { ArrowLabel, buttonStyles } from '@shared/ui'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -17,8 +17,7 @@ export default function NotFound() {
           actions={
             <>
               <Link href="/" className={buttonStyles({ size: 'lg' })}>
-                Volver al inicio
-                <ArrowRightIcon width={20} height={20} />
+                <ArrowLabel size={20}>Volver al inicio</ArrowLabel>
               </Link>
               <Link
                 href="/proyectos"

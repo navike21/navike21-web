@@ -1,12 +1,12 @@
 import 'server-only'
 import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { ArrowRightIcon, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { CaseGallery, CaseSectionBlock, GradientLead } from './caseSections'
+import { NextCaseLink } from './NextCaseLink'
 import { loadCase } from './publicProjectData'
 import type { CaseFact, PublicCase } from './publicProjectView'
 
@@ -55,8 +55,7 @@ const FactValue = ({ fact }: { readonly fact: CaseFact }) =>
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 text-cyan-300 hover:underline"
     >
-      {fact.value}
-      <ArrowRightIcon width={18} height={18} />
+      <ArrowLabel size={18}>{fact.value}</ArrowLabel>
     </a>
   ) : (
     fact.value
@@ -89,30 +88,27 @@ const NextCase = ({
 }: {
   readonly next: NonNullable<PublicCase['next']>
 }) => (
-  <Link
-    href={next.href}
-    className="group relative isolate flex h-105 items-center justify-center overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-300 md:h-140"
-  >
+  <NextCaseLink href={next.href} title={next.title}>
     {next.image ? (
       <Image
         src={next.image.url}
         alt=""
         fill
         sizes="100vw"
-        className="-z-20 object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+        className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
       />
     ) : null}
+    {/* The cover often carries the client's logo: blurred and dimmed it only
+        lends its colour, so the title reads first. */}
     <span
       aria-hidden="true"
-      className="absolute inset-0 -z-10 bg-night-950/62"
+      className="absolute inset-0 -z-10 bg-night-950/80 transition-colors duration-(--duration-sheen) ease-out-soft group-hover:bg-night-950/70 group-focus-visible:bg-night-950/70"
     />
-    <span className="flex flex-col items-center gap-5 px-6 text-center">
-      <Eyebrow>Siguiente caso</Eyebrow>
-      <span className="font-display text-h2 font-light md:text-h1 xl:text-[88px] xl:leading-[1.04] xl:tracking-[-4px]">
-        <span className="text-gradient-luminous">{next.title}</span> →
-      </span>
-    </span>
-  </Link>
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_50%,rgb(11_16_32/0.85),transparent)]"
+    />
+  </NextCaseLink>
 )
 
 type PublicCaseScreenProps = {

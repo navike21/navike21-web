@@ -1,6 +1,6 @@
 import 'server-only'
 import { SITE_CONTAINER } from '@modules/site'
-import { ArrowRightIcon, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow } from '@shared/ui'
 import Link from 'next/link'
 
 import type { ProjectCategory } from '../../domain/project'
@@ -42,8 +42,7 @@ export const RelatedProjectSection = async ({
             href={card.href}
             className="flex items-center gap-2 font-semibold text-cyan-300 hover:underline"
           >
-            Ver el caso completo
-            <ArrowRightIcon width={18} height={18} />
+            <ArrowLabel size={18}>Ver el caso completo</ArrowLabel>
           </Link>
         </div>
         <PublicProjectCard card={card} lead />

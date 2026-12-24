@@ -1,4 +1,5 @@
 import { ContactForm } from '@modules/contact/client'
+import { loadServiceLinks } from '@modules/services'
 import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ContactSection,
@@ -29,7 +30,7 @@ export default async function ServicesLayout({ children }: SiteLayoutProps) {
           />
         </ContactSection>
       </main>
-      <SiteFooter />
+      <SiteFooter services={await loadServiceLinks()} />
     </>
   )
 }

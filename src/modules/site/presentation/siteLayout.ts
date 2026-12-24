@@ -19,11 +19,11 @@ export type SiteLink =
       readonly href: `#${string}`
     }
 
-/** The pages of the menu, in the order of the design. */
+/** The pages of the menu. Nosotros goes first (José Iván, 23 dic). */
 export const SITE_LINKS: readonly SiteLink[] = [
+  { label: 'Nosotros', kind: 'page', href: '/nosotros' },
   { label: 'Servicios', kind: 'page', href: '/servicios' },
   { label: 'Proyectos', kind: 'page', href: '/proyectos' },
   { label: 'Cómo trabajamos', kind: 'page', href: '/como-trabajamos' },
-  { label: 'Nosotros', kind: 'page', href: '/nosotros' },
   { label: 'Contacto', kind: 'page', href: '/contacto', menuOnly: true },
 ]

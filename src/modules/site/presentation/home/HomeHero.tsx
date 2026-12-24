@@ -1,11 +1,11 @@
-import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import type { Route } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
 import { RisingWords } from '../scroll/RisingWords'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from '../siteLayout'
-import portada from './images/portada-estudio-de-noche.jpg'
+import portada from './images/portada-escritorio-lima.jpg'
 
 export type HomeHeroTexts = {
   readonly eyebrow: string
@@ -68,8 +68,7 @@ export const HomeHero = ({ texts }: { readonly texts: HomeHeroTexts }) => (
         className="flex flex-col gap-3 pt-2 sm:flex-row sm:gap-4"
       >
         <a href={`#${CONTACT_ANCHOR}`} className={buttonStyles({ size: 'lg' })}>
-          Conversemos
-          <ArrowRightIcon width={20} height={20} />
+          <ArrowLabel size={20}>Conversemos</ArrowLabel>
         </a>
         {texts.cta.href.startsWith('#') ? (
           <a href={texts.cta.href} className={SECONDARY}>

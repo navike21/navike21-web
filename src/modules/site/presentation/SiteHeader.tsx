@@ -1,5 +1,5 @@
 import { loadPublicSiteSettings } from '@modules/settings'
-import { ArrowRightIcon, buttonStyles, Logo } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Logo } from '@shared/ui'
 import Link from 'next/link'
 
 import { CONTACT_ANCHOR, SITE_CONTAINER, SITE_LINKS } from './siteLayout'
@@ -39,8 +39,7 @@ export const SiteHeader = async ({
             <SiteLinkItem key={link.href} link={link} className={NAV_LINK} />
           ))}
           <a href={contactHref} className={buttonStyles({ size: 'md' })}>
-            Conversemos
-            <ArrowRightIcon width={16} height={16} />
+            <ArrowLabel size={16}>Conversemos</ArrowLabel>
           </a>
         </nav>
         <SiteMenu
