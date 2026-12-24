@@ -11,7 +11,7 @@ export const laneIndex = (progress: number, count: number): number =>
   Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))))
 
 /* Where the pinned cards sit: centred in the room under the fixed header. */
-const pinTop = (element: HTMLElement): number => {
+export const pinTop = (element: HTMLElement): number => {
   const header = document.querySelector('header')?.offsetHeight ?? 0
   const room = window.innerHeight - header
   return header + Math.max(16, (room - element.offsetHeight) / 2)
