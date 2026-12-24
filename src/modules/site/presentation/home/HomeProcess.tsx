@@ -1,4 +1,4 @@
-import { ArrowRightIcon, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -54,8 +54,7 @@ export const HomeProcess = ({
           ))}
         </ol>
         <Link href="/como-trabajamos" className={LIGHT_BUTTON}>
-          Ver cómo trabajamos
-          <ArrowRightIcon width={20} height={20} />
+          <ArrowLabel size={20}>Ver cómo trabajamos</ArrowLabel>
         </Link>
       </div>
     </div>

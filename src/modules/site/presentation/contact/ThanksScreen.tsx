@@ -1,4 +1,4 @@
-import { ArrowRightIcon, buttonStyles, CheckIcon, Glow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, CheckIcon, Glow } from '@shared/ui'
 import Link from 'next/link'
 
 import { INTRO_PENDING_SCRIPT } from '../ComingSoonMotion'
@@ -56,8 +56,7 @@ export const ThanksScreen = ({
         </p>
         <div data-intro="lead" className="flex flex-col gap-4 pt-3 sm:flex-row">
           <Link href="/" className={buttonStyles({ size: 'lg' })}>
-            Volver al inicio
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Volver al inicio</ArrowLabel>
           </Link>
           <a
             href={whatsappHref}

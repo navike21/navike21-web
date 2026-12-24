@@ -1,5 +1,5 @@
 import type { PublicSiteSettings } from '@modules/settings'
-import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import type { ReactNode } from 'react'
 
 import { whatsappUrl } from '../../domain/siteInfo'
@@ -74,8 +74,7 @@ const Hero = ({
             rel="noopener noreferrer"
             className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} self-start bg-white/4`}
           >
-            Escríbenos por WhatsApp
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Escríbenos por WhatsApp</ArrowLabel>
           </a>
           {contact.city === '' ? null : (
             <div className="flex flex-col gap-1.5">

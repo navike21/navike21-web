@@ -63,7 +63,11 @@ describe('public site shell', () => {
 
   it('opens and closes the phone menu', async () => {
     // Arrange
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
     render(await SiteHeader())
     const dialog = document.querySelector('dialog')
 
@@ -87,7 +91,11 @@ describe('public site shell', () => {
 
   it('plays the phone menu in and out, also when Escape closes it', async () => {
     // Arrange
-    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
     render(await SiteHeader())
     const dialog = document.querySelector('dialog')
 

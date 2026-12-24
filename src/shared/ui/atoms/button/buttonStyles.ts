@@ -6,10 +6,6 @@ type ButtonStyleOptions = {
   readonly size?: ButtonSize
 }
 
-/** The trailing arrow slides forward on hover and focus, like the site's links. */
-const ARROW_CLASSES =
-  '[&_[data-icon=arrow-right]]:transition-transform [&_[data-icon=arrow-right]]:duration-(--duration-slow) [&_[data-icon=arrow-right]]:ease-out-soft not-disabled:hover:[&_[data-icon=arrow-right]]:translate-x-1 focus-visible:[&_[data-icon=arrow-right]]:translate-x-1 motion-reduce:[&_[data-icon=arrow-right]]:transform-none'
-
 /*
  * Every effect is drawn inside the button (fills, inset shadows, an inside
  * outline), so nothing gets clipped in tables, modals or scrolling lists.
@@ -24,7 +20,6 @@ const BASE_CLASSES = [
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300',
   'disabled:cursor-not-allowed aria-busy:cursor-progress',
   'motion-reduce:transform-none motion-reduce:transition-colors',
-  ARROW_CLASSES,
 ].join(' ')
 
 /** The light streak that crosses the primary button on hover. */

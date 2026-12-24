@@ -3,7 +3,7 @@
 import { trackEvent } from '@shared/infrastructure/analytics'
 import {
   Alert,
-  ArrowRightIcon,
+  ArrowLabel,
   Checkbox,
   describedBy,
   IDLE_FORM_STATE,
@@ -98,8 +98,9 @@ export const ContactForm = ({
           href={whatsappHref}
           className="inline-flex items-center gap-2 font-semibold text-cyan-300 hover:underline"
         >
-          ¿Algo urgente? Escríbenos por WhatsApp
-          <ArrowRightIcon width={18} height={18} />
+          <ArrowLabel size={18}>
+            ¿Algo urgente? Escríbenos por WhatsApp
+          </ArrowLabel>
         </a>
       </div>
     )
@@ -217,8 +218,7 @@ export const ContactForm = ({
       </div>
       <div className="flex flex-wrap items-center gap-6">
         <SubmitButton size="lg" pendingLabel="Enviando…">
-          Enviar mensaje
-          <ArrowRightIcon width={18} height={18} />
+          <ArrowLabel size={18}>Enviar mensaje</ArrowLabel>
         </SubmitButton>
         <a
           href={whatsappHref}
@@ -226,8 +226,7 @@ export const ContactForm = ({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 font-semibold text-cyan-300 hover:underline"
         >
-          ¿Prefieres WhatsApp? Escríbenos
-          <ArrowRightIcon width={18} height={18} />
+          <ArrowLabel size={18}>¿Prefieres WhatsApp? Escríbenos</ArrowLabel>
         </a>
       </div>
     </form>

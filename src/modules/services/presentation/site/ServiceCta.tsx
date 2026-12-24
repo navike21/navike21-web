@@ -1,5 +1,5 @@
 import { CONTACT_ANCHOR, whatsappUrl } from '@modules/site'
-import { ArrowRightIcon, buttonStyles } from '@shared/ui'
+import { ArrowLabel, buttonStyles } from '@shared/ui'
 
 import type { CtaTarget } from '../../domain/service'
 
@@ -20,15 +20,13 @@ export const ServiceCta = ({
       rel="noopener noreferrer"
       className={`${buttonStyles({ size: 'lg' })} w-fit`}
     >
-      {label}
-      <ArrowRightIcon width={18} height={18} />
+      <ArrowLabel size={18}>{label}</ArrowLabel>
     </a>
   ) : (
     <a
       href={`#${CONTACT_ANCHOR}`}
       className={`${buttonStyles({ size: 'lg' })} w-fit`}
     >
-      {label}
-      <ArrowRightIcon width={18} height={18} />
+      <ArrowLabel size={18}>{label}</ArrowLabel>
     </a>
   )

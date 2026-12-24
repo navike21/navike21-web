@@ -1,6 +1,6 @@
 import 'server-only'
 import { SITE_CONTAINER } from '@modules/site'
-import { ArrowRightIcon, chipStyles, Glow } from '@shared/ui'
+import { ArrowLabel, chipStyles, Glow } from '@shared/ui'
 import Link from 'next/link'
 
 import { PROJECT_CATEGORIES, type ProjectCategory } from '../../domain/project'
@@ -50,8 +50,7 @@ const NextProjectCard = () => (
     <p className="font-mono text-label text-cyan-300">Siguiente proyecto</p>
     <p className="font-display text-h3 font-semibold">¿El tuyo?</p>
     <p className="flex items-center gap-2 font-semibold text-cyan-300">
-      Conversemos
-      <ArrowRightIcon width={18} height={18} />
+      <ArrowLabel size={18}>Conversemos</ArrowLabel>
     </p>
   </a>
 )
