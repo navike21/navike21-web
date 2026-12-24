@@ -126,7 +126,11 @@ export const toProcessTexts = (texts: PageTexts) => ({
     title: texts['hero.title'] ?? '',
     text: texts['hero.text'] ?? '',
   },
-  steps: processSteps(texts),
+  // This page tells each step in full; Inicio keeps the short text.
+  steps: processSteps(texts).map((step, index) => ({
+    ...step,
+    text: texts[`steps.${index + 1}.detail`] || step.text,
+  })),
   deliverables: {
     title: texts['deliverables.title'] ?? '',
     items: itemsOf(texts, 'deliverables', 4),
