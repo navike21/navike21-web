@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { highlightParts, HighlightedText } from './highlight'
 import { HomeScreen, type HomeScreenProps } from './HomeScreen'
 import { splitStoryTitle } from './HomeStory'
-import { HorizontalLane, laneIndex } from './HorizontalLane'
+import { HorizontalLane, laneIndex, pinTop } from './HorizontalLane'
 
 vi.mock('next/image', () => ({
   default: ({ alt, 'data-parallax': parallax }: Record<string, string>) => (
@@ -137,6 +137,42 @@ describe('laneIndex', () => {
     expect(laneIndex(1, 4)).toBe(3)
     expect(laneIndex(1.4, 4)).toBe(3)
     expect(laneIndex(-1, 4)).toBe(0)
+  })
+})
+
+const block = (height: number): HTMLElement => {
+  const element = document.createElement('div')
+  Object.defineProperty(element, 'offsetHeight', { value: height })
+  return element
+}
+
+describe('pinTop', () => {
+  it('centres the block in the room under the header', () => {
+    // Arrange
+    const header = document.createElement('header')
+    Object.defineProperty(header, 'offsetHeight', { value: 89 })
+    document.body.append(header)
+    vi.stubGlobal('innerHeight', 683)
+
+    // Act
+    const top = pinTop(block(500))
+
+    // Assert
+    expect(top).toBe(89 + 47)
+    header.remove()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps a small gap when the block is taller than the room', () => {
+    // Arrange
+    vi.stubGlobal('innerHeight', 600)
+
+    // Act
+    const top = pinTop(block(900))
+
+    // Assert
+    expect(top).toBe(16)
+    vi.unstubAllGlobals()
   })
 })
 

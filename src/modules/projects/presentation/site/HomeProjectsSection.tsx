@@ -22,7 +22,7 @@ const ProjectSlide = ({
   readonly card: PublicProjectCard
   readonly first: boolean
 }) => (
-  <li className="w-[min(86vw,1200px)] snap-start xl:w-300">
+  <li className="w-[min(86vw,1200px)] snap-start lg:w-[min(86vw,1200px,calc((100svh-15rem)*16/9))]">
     <Link
       href={card.href}
       data-grow={first ? '' : undefined}
