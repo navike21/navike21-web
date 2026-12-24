@@ -21,7 +21,7 @@ const ServiceCard = ({ service }: { readonly service: PublicService }) => (
           service={service}
           decorative
           sizes="(min-width: 768px) 436px, 78vw"
-          className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
+          className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] lg:max-h-[max(10rem,calc(100svh-28rem))]"
         />
       </span>
       <span className="flex flex-1 flex-col gap-3.5 px-3 pt-7 md:px-5">

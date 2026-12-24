@@ -12,7 +12,7 @@ export const StepItem = ({
   readonly step: ProcessStep
   readonly index: number
 }) => (
-  <li data-step="" className="group/step flex gap-6 py-6">
+  <li data-step="" className="group/step flex gap-6 py-6 short:py-3">
     <span
       aria-hidden="true"
       className="w-0.5 shrink-0 rounded-full bg-gradient-brand transition-colors duration-(--duration-slow) group-data-[state=idle]/step:bg-charcoal-900/12 group-data-[state=idle]/step:bg-none"
