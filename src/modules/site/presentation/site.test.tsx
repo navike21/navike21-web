@@ -95,7 +95,7 @@ describe('public site shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
     finishAnimations()
     const openedAfterEntrance = dialog?.open
-    const topLine = document.querySelector('[data-burger-line="top"]')
+    const topLine = dialog?.querySelector('[data-burger-line="top"]')
     const topLineAsX = topLine?.getAttribute('y2')
     act(() => {
       dialog?.dispatchEvent(new Event('cancel', { cancelable: true }))
