@@ -1,3 +1,4 @@
+import { gsap } from '@shared/ui'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import {
@@ -32,6 +33,14 @@ vi.mock('@modules/settings', () => ({
   }),
 }))
 
+/* Jumps every running GSAP animation to its end. */
+const finishAnimations = () =>
+  act(() => {
+    for (const tween of gsap.globalTimeline.getChildren()) {
+      tween.progress(1)
+    }
+  })
+
 describe('public site shell', () => {
   it('links the existing pages and the contact section from the header', async () => {
     // Arrange
@@ -54,6 +63,7 @@ describe('public site shell', () => {
 
   it('opens and closes the phone menu', async () => {
     // Arrange
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
     render(await SiteHeader())
     const dialog = document.querySelector('dialog')
 
@@ -72,6 +82,57 @@ describe('public site shell', () => {
       'aria-expanded',
       'false',
     )
+    vi.unstubAllGlobals()
+  })
+
+  it('plays the phone menu in and out, also when Escape closes it', async () => {
+    // Arrange
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(await SiteHeader())
+    const dialog = document.querySelector('dialog')
+
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    finishAnimations()
+    const openedAfterEntrance = dialog?.open
+    act(() => {
+      dialog?.dispatchEvent(new Event('cancel', { cancelable: true }))
+    })
+    const openWhileLeaving = dialog?.open
+    finishAnimations()
+
+    // Assert
+    expect(openedAfterEntrance).toBe(true)
+    expect(openWhileLeaving).toBe(true)
+    expect(dialog?.open).toBe(false)
+    expect(document.body.style.overflow).toBe('')
+    vi.unstubAllGlobals()
+  })
+
+  it('lists Nosotros first in the phone menu', async () => {
+    // Arrange
+    render(await SiteHeader())
+
+    // Act
+    const menu = screen.getByRole('navigation', { name: 'Menú', hidden: true })
+
+    // Assert
+    expect(menu.querySelector('a')).toHaveAttribute('href', '/nosotros')
+  })
+
+  it('links each service of the footer to its page', async () => {
+    // Arrange
+    const services = [
+      { name: 'Web y e-commerce', href: '/servicios/web' as const },
+    ]
+
+    // Act
+    render(await SiteFooter({ services }))
+
+    // Assert
+    expect(
+      screen.getByRole('link', { name: 'Web y e-commerce' }),
+    ).toHaveAttribute('href', '/servicios/web')
   })
 
   it('shows the contact details next to the form it is given', async () => {

@@ -17,7 +17,7 @@ type IconButtonProps = Omit<
 }
 
 const BASE_CLASSES = [
-  'inline-flex shrink-0 items-center justify-center rounded-control',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control',
   'transition duration-(--duration-base) ease-out-soft',
   'not-disabled:active:scale-[0.94] not-disabled:active:duration-(--duration-fast)',
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300',
