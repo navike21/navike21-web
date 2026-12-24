@@ -33,6 +33,23 @@ const SHAPES = {
   },
 } as const
 
+const isVisible = (colour: string) =>
+  colour !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(colour)
+
+/* Buttons centre their content, and so does anything drawn as a box (a
+   border or a fill): there the text alone sits centred at rest. A plain
+   text link keeps its place and only the arrow draws. */
+const looksCentred = (box: HTMLElement): boolean => {
+  const style = getComputedStyle(box)
+  if (style.justifyContent.includes('center')) return true
+  const bordered =
+    Number.parseFloat(style.borderTopWidth) > 0 &&
+    isVisible(style.borderTopColor)
+  const filled =
+    isVisible(style.backgroundColor) || style.backgroundImage !== 'none'
+  return bordered || filled
+}
+
 type ArrowLabelProps = {
   readonly children: ReactNode
   /** Width and height of the icon arrow, in pixels. */
@@ -69,9 +86,7 @@ export const ArrowLabel = ({
         const trigger = element?.closest<HTMLElement>('a, button')
         if (!element || !arrow || !trigger) return undefined
         const parent = element.parentElement
-        const centred =
-          parent !== null &&
-          getComputedStyle(parent).justifyContent.includes('center')
+        const centred = parent !== null && looksCentred(parent)
         /* Half of the arrow and its gap, so the text alone sits centred. */
         const offset = () =>
           centred

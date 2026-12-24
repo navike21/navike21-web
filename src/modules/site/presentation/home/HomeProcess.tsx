@@ -15,7 +15,7 @@ export type HomeProcessTexts = {
 
 /** Secundario claro: the outlined button on light backgrounds. */
 const LIGHT_BUTTON =
-  'mt-4 inline-flex h-14 w-fit items-center gap-2.5 rounded-full border border-charcoal-900/24 px-7 font-semibold text-content-on-light transition-colors hover:bg-charcoal-900/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700'
+  'mt-4 inline-flex h-14 w-fit items-center justify-center gap-2.5 rounded-full border border-charcoal-900/24 px-7 font-semibold text-content-on-light transition-colors hover:bg-charcoal-900/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700'
 
 const KEY_WORDS = ['paso a paso.', 'paso a paso']
 
