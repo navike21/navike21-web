@@ -8,7 +8,7 @@ import { RisingWords } from '../scroll/RisingWords'
 import { SITE_CONTAINER } from '../siteLayout'
 import { AboutMotion } from './AboutMotion'
 import costa from './costa-de-miraflores-de-noche.jpg'
-import portada from './portada-escritorio-junto-al-rio.jpg'
+import portada from './portada-escritorio-san-isidro.jpg'
 
 type Item = { readonly title: string; readonly text: string }
 type Stat = { readonly value: string; readonly label: string }
