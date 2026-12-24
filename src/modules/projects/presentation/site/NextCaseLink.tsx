@@ -34,13 +34,13 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
       media.add(HOVER_MOTION, () => {
         const row =
           scope.current?.querySelector<HTMLElement>('[data-next="row"]')
-        const arrow = scope.current?.querySelector<HTMLElement>(
+        const arrow = scope.current?.querySelector<SVGSVGElement>(
           '[data-next="arrow"]',
         )
         if (!row || !arrow) return undefined
         /* Half of the arrow and its gap, so the name alone sits centred. */
         const offset = () =>
-          (arrow.offsetWidth +
+          (arrow.getBoundingClientRect().width +
             Number.parseFloat(getComputedStyle(arrow).marginLeft)) /
           2
         timeline.current = gsap
