@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 import { RisingWords } from '../scroll/RisingWords'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from '../siteLayout'
-import portada from './images/portada-estudio-de-noche.jpg'
+import portada from './images/portada-escritorio-lima.jpg'
 
 export type HomeHeroTexts = {
   readonly eyebrow: string
