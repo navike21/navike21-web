@@ -95,14 +95,19 @@ describe('public site shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
     finishAnimations()
     const openedAfterEntrance = dialog?.open
+    const topLine = document.querySelector('[data-burger-line="top"]')
+    const topLineAsX = topLine?.getAttribute('y2')
     act(() => {
       dialog?.dispatchEvent(new Event('cancel', { cancelable: true }))
     })
     const openWhileLeaving = dialog?.open
     finishAnimations()
+    finishAnimations()
 
     // Assert
     expect(openedAfterEntrance).toBe(true)
+    expect(topLineAsX).toBe('18')
+    expect(topLine?.getAttribute('y2')).toBe('7')
     expect(openWhileLeaving).toBe(true)
     expect(dialog?.open).toBe(false)
     expect(document.body.style.overflow).toBe('')

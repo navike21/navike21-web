@@ -4,11 +4,9 @@ import {
   ArrowRightIcon,
   Button,
   buttonStyles,
-  CloseIcon,
   gsap,
   IconButton,
   Logo,
-  MenuIcon,
   motionAllowed,
 } from '@shared/ui'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
@@ -31,6 +29,49 @@ const OPEN = 'inset(0% 0% 0% 0%)'
 const menuItems = (dialog: HTMLDialogElement): HTMLElement[] =>
   gsap.utils.toArray<HTMLElement>('[data-menu-item]', dialog)
 
+const closeParts = (dialog: HTMLDialogElement): Element[] =>
+  gsap.utils.toArray<Element>(
+    '[data-close-icon], [data-close-line], [data-close-letter]',
+    dialog,
+  )
+
+/* Length of each stroke of the X, so it can be drawn from end to end. */
+const CLOSE_STROKE = 17
+const CLOSE_LETTERS = ['C', 'e', 'r', 'r', 'a', 'r'] as const
+
+/* The three lines of the menu icon, and where they go to form an X. */
+const BURGER = {
+  top: { x1: 4, y1: 7, x2: 20, y2: 7 },
+  middle: { x1: 4, y1: 12, x2: 20, y2: 12 },
+  bottom: { x1: 4, y1: 17, x2: 20, y2: 17 },
+} as const
+const BURGER_AS_X = {
+  top: { x1: 6, y1: 6, x2: 18, y2: 18 },
+  middle: { x1: 12, y1: 12, x2: 12, y2: 12 },
+  bottom: { x1: 6, y1: 18, x2: 18, y2: 6 },
+} as const
+type BurgerLine = keyof typeof BURGER
+const BURGER_LINES: readonly BurgerLine[] = ['top', 'middle', 'bottom']
+
+/* Turns the menu icon into an X (or back) by moving the ends of its lines. */
+const morphBurger = (
+  icon: SVGSVGElement,
+  shape: typeof BURGER | typeof BURGER_AS_X,
+  duration: number,
+): void => {
+  for (const name of BURGER_LINES) {
+    const line = icon.querySelector(`[data-burger-line="${name}"]`)
+    if (line) {
+      gsap.to(line, {
+        attr: shape[name],
+        duration,
+        ease: 'expo.inOut',
+        overwrite: true,
+      })
+    }
+  }
+}
+
 /**
  * Full-screen menu for phones, opened from the header. It is a native modal
  * dialog, so focus stays inside and Escape closes it. The panel unrolls from
@@ -46,6 +87,7 @@ export const SiteMenu = ({
 }: SiteMenuProps) => {
   const [open, setOpen] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const burgerRef = useRef<SVGSVGElement>(null)
   const leaving = useRef(false)
 
   /* While the menu is open the page behind it does not scroll. */
@@ -62,7 +104,11 @@ export const SiteMenu = ({
   useEffect(
     () => () => {
       const dialog = dialogRef.current
-      if (dialog) gsap.killTweensOf([dialog, ...menuItems(dialog)])
+      if (dialog) {
+        gsap.killTweensOf([dialog, ...menuItems(dialog), ...closeParts(dialog)])
+      }
+      const burger = burgerRef.current
+      if (burger) gsap.killTweensOf(burger.querySelectorAll('line'))
     },
     [],
   )
@@ -74,6 +120,7 @@ export const SiteMenu = ({
     dialog.showModal()
     setOpen(true)
     if (!motionAllowed()) return
+    if (burgerRef.current) morphBurger(burgerRef.current, BURGER_AS_X, 0.5)
     gsap
       .timeline({ defaults: { ease: EASE_OUT } })
       .fromTo(dialog, { clipPath: CLOSED }, { clipPath: OPEN, duration: 0.7 })
@@ -82,6 +129,24 @@ export const SiteMenu = ({
         { opacity: 0, yPercent: 60 },
         { opacity: 1, yPercent: 0, duration: 0.8, stagger: 0.06 },
         0.18,
+      )
+      .fromTo(
+        dialog.querySelectorAll('[data-close-icon]'),
+        { rotation: -90 },
+        { rotation: 0, duration: 0.9, transformOrigin: '50% 50%' },
+        0.3,
+      )
+      .fromTo(
+        dialog.querySelectorAll('[data-close-line]'),
+        { strokeDashoffset: CLOSE_STROKE },
+        { strokeDashoffset: 0, duration: 0.6, stagger: 0.1 },
+        0.32,
+      )
+      .fromTo(
+        dialog.querySelectorAll('[data-close-letter]'),
+        { yPercent: 110 },
+        { yPercent: 0, duration: 0.7, stagger: 0.035 },
+        0.38,
       )
   }
 
@@ -95,6 +160,26 @@ export const SiteMenu = ({
     leaving.current = true
     gsap
       .timeline({ onComplete: () => dialog.close() })
+      .to(
+        dialog.querySelectorAll('[data-close-line]'),
+        {
+          strokeDashoffset: CLOSE_STROKE,
+          duration: 0.25,
+          ease: 'power2.in',
+          stagger: 0.05,
+        },
+        0,
+      )
+      .to(
+        dialog.querySelectorAll('[data-close-letter]'),
+        {
+          yPercent: -110,
+          duration: 0.25,
+          ease: 'power2.in',
+          stagger: 0.02,
+        },
+        0,
+      )
       .to(menuItems(dialog), {
         opacity: 0,
         yPercent: -40,
@@ -114,10 +199,12 @@ export const SiteMenu = ({
     leaving.current = false
     const dialog = dialogRef.current
     if (dialog) {
-      const targets = [dialog, ...menuItems(dialog)]
+      const targets = [dialog, ...menuItems(dialog), ...closeParts(dialog)]
       gsap.killTweensOf(targets)
       gsap.set(targets, { clearProps: 'all' })
     }
+    const burger = burgerRef.current
+    if (burger) morphBurger(burger, BURGER, motionAllowed() ? 0.5 : 0)
     setOpen(false)
   }
 
@@ -136,7 +223,22 @@ export const SiteMenu = ({
         aria-controls="site-menu"
         onClick={openMenu}
       >
-        <MenuIcon width={22} height={22} />
+        <svg
+          ref={burgerRef}
+          width={22}
+          height={22}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.75}
+          strokeLinecap="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {BURGER_LINES.map((name) => (
+            <line key={name} data-burger-line={name} {...BURGER[name]} />
+          ))}
+        </svg>
       </IconButton>
       <dialog
         ref={dialogRef}
@@ -154,11 +256,54 @@ export const SiteMenu = ({
           <Button
             variant="ghost"
             size="sm"
-            icon={<CloseIcon width={16} height={16} />}
+            icon={
+              <svg
+                data-close-icon=""
+                width={16}
+                height={16}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                strokeLinecap="round"
+                aria-hidden="true"
+                focusable="false"
+                className="transition-[rotate] duration-(--duration-slow) ease-out-soft group-hover:rotate-90 group-focus-visible:rotate-90 motion-reduce:transition-none"
+              >
+                <line
+                  data-close-line=""
+                  x1={18}
+                  y1={6}
+                  x2={6}
+                  y2={18}
+                  strokeDasharray={CLOSE_STROKE}
+                />
+                <line
+                  data-close-line=""
+                  x1={6}
+                  y1={6}
+                  x2={18}
+                  y2={18}
+                  strokeDasharray={CLOSE_STROKE}
+                />
+              </svg>
+            }
             onClick={closeMenu}
-            className="font-mono"
+            aria-label="Cerrar"
+            className="group font-mono"
           >
-            Cerrar
+            <span aria-hidden="true" className="inline-flex overflow-hidden">
+              {CLOSE_LETTERS.map((letter, index) => (
+                <span
+                  // oxlint-disable-next-line react/no-array-index-key -- letters repeat; their place is their identity
+                  key={index}
+                  data-close-letter=""
+                  className="inline-block"
+                >
+                  {letter}
+                </span>
+              ))}
+            </span>
           </Button>
         </div>
         <nav aria-label="Menú" className="mt-10 flex flex-col gap-6">
