@@ -89,7 +89,10 @@ describe('toHomeTexts', () => {
       'Construimos',
       'Te acompañamos',
     ])
-    expect(texts.stats[2]).toEqual({ value: '', label: 'proyectos entregados' })
+    expect(texts.stats[2]).toEqual({
+      value: '40+',
+      label: 'proyectos entregados',
+    })
     expect(texts.sections.projects).toBe(
       'Proyectos reales, contados sin adornos.',
     )
@@ -137,6 +140,32 @@ describe('toProcessTexts', () => {
       'Publicación y soporte',
     ])
     expect(texts.principles.items).toHaveLength(3)
+  })
+
+  it('tells each step in full here and keeps the short text without a detail', () => {
+    // Arrange
+    const saved = {
+      'steps.1.title': 'Escuchamos',
+      'steps.1.text': 'Corto.',
+      'steps.1.detail': 'Con más detalle.',
+      'steps.2.title': 'Diseñamos',
+      'steps.2.text': 'Solo corto.',
+      'steps.2.detail': '',
+    }
+
+    // Act
+    const process = toProcessTexts(saved)
+    const home = toHomeTexts({}, saved)
+
+    // Assert
+    expect(process.steps.map((step) => step.text)).toEqual([
+      'Con más detalle.',
+      'Solo corto.',
+    ])
+    expect(home.steps.map((step) => step.text)).toEqual([
+      'Corto.',
+      'Solo corto.',
+    ])
   })
 
   it('drops empty items and reads the page on each request', async () => {

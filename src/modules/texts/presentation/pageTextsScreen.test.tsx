@@ -69,9 +69,7 @@ describe('PageTextsScreen', () => {
       expect(screen.getByRole('region', { name: title })).toBeInTheDocument()
     }
     expect(screen.getByText('Así se verá')).toBeInTheDocument()
-    expect(
-      screen.getByText('Falta la cifra: en la web dice «dato por confirmar».'),
-    ).toBeInTheDocument()
+    expect(screen.getByDisplayValue('40+')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Ver Inicio/ })).toBeNull()
   })
 
