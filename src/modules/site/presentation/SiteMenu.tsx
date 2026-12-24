@@ -20,17 +20,18 @@ const OPEN = 'inset(0% 0% 0% 0%)'
 const LABEL_HIDDEN = 'inset(0% 100% 0% 0%)'
 const LABEL_SHOWN = 'inset(0% 0% 0% 0%)'
 
-/* The three lines of the menu icon, and where they go to form an X. */
+/* The three lines of the menu icon. */
 const BURGER = {
   top: { x1: 4, y1: 7, x2: 20, y2: 7 },
   middle: { x1: 4, y1: 12, x2: 20, y2: 12 },
   bottom: { x1: 4, y1: 17, x2: 20, y2: 17 },
 } as const
-const BURGER_AS_X = {
-  top: { x1: 6, y1: 6, x2: 18, y2: 18 },
-  middle: { x1: 12, y1: 12, x2: 12, y2: 12 },
-  bottom: { x1: 6, y1: 18, x2: 18, y2: 6 },
-} as const
+/* The X turns around the icon's centre; each line keeps half its length on
+   either side of it. */
+const CENTRE = 12
+const HALF = 8
+const STACKED = { y1: CENTRE, y2: CENTRE }
+const CROSSED_DEG = 45
 type BurgerLine = keyof typeof BURGER
 const BURGER_LINES: readonly BurgerLine[] = ['top', 'middle', 'bottom']
 
@@ -46,21 +47,90 @@ const animatedParts = (dialog: HTMLDialogElement): Element[] =>
     dialog,
   )
 
-/* Moves the ends of the icon's lines: three lines become an X, or back. */
-const morphBurger = (
+const burgerLine = (dialog: HTMLDialogElement, name: BurgerLine) =>
+  dialog.querySelector<SVGLineElement>(`[data-burger-line="${name}"]`)
+
+/* Places a line through the centre at the given angle. */
+const placeLine = (line: SVGLineElement | null, degrees: number) => {
+  if (!line) return
+  const radians = (degrees * Math.PI) / 180
+  const dx = HALF * Math.cos(radians)
+  const dy = HALF * Math.sin(radians)
+  line.setAttribute('x1', String(CENTRE - dx))
+  line.setAttribute('y1', String(CENTRE - dy))
+  line.setAttribute('x2', String(CENTRE + dx))
+  line.setAttribute('y2', String(CENTRE + dy))
+}
+
+/* Current angle of the top line, so a close can start where an open left it. */
+const angleOf = (line: SVGLineElement | null): number => {
+  if (!line) return 0
+  const read = (name: string) => Number(line.getAttribute(name))
+  return (
+    (Math.atan2(read('y2') - read('y1'), read('x2') - read('x1')) * 180) /
+    Math.PI
+  )
+}
+
+/* Turns the two outer lines, once they meet, in opposite directions. */
+const turnLines = (
   dialog: HTMLDialogElement,
-  shape: typeof BURGER | typeof BURGER_AS_X,
-): gsap.core.Timeline => {
-  const timeline = gsap.timeline()
-  for (const name of BURGER_LINES) {
-    timeline.to(
-      dialog.querySelectorAll(`[data-burger-line="${name}"]`),
-      { attr: shape[name], duration: 0.55, ease: 'expo.inOut' },
+  to: number,
+  vars: gsap.TweenVars,
+): gsap.core.Tween => {
+  const top = burgerLine(dialog, 'top')
+  const bottom = burgerLine(dialog, 'bottom')
+  const turn = { degrees: angleOf(top) }
+  return gsap.to(turn, {
+    ...vars,
+    degrees: to,
+    onUpdate: () => {
+      placeLine(top, turn.degrees)
+      placeLine(bottom, -turn.degrees)
+    },
+  })
+}
+
+/* Three lines become an X in two moves: the outer lines meet in the middle
+   as the middle one fades, then they turn to cross. */
+const burgerToX = (dialog: HTMLDialogElement): gsap.core.Timeline =>
+  gsap
+    .timeline()
+    .to(
+      [burgerLine(dialog, 'top'), burgerLine(dialog, 'bottom')],
+      { attr: STACKED, duration: 0.2, ease: 'power2.in' },
       0,
     )
-  }
-  return timeline
-}
+    .to(burgerLine(dialog, 'middle'), { opacity: 0, duration: 0.15 }, 0)
+    .add(
+      turnLines(dialog, CROSSED_DEG, { duration: 0.35, ease: EASE_OUT }),
+      0.2,
+    )
+
+/* The same two moves backwards: the X uncrosses, then the lines part. */
+const xToBurger = (dialog: HTMLDialogElement): gsap.core.Timeline =>
+  gsap
+    .timeline()
+    .add(turnLines(dialog, 0, { duration: 0.2, ease: 'power2.in' }), 0)
+    .to(
+      burgerLine(dialog, 'top'),
+      {
+        attr: { y1: BURGER.top.y1, y2: BURGER.top.y2 },
+        duration: 0.3,
+        ease: EASE_OUT,
+      },
+      0.2,
+    )
+    .to(
+      burgerLine(dialog, 'bottom'),
+      {
+        attr: { y1: BURGER.bottom.y1, y2: BURGER.bottom.y2 },
+        duration: 0.3,
+        ease: EASE_OUT,
+      },
+      0.2,
+    )
+    .to(burgerLine(dialog, 'middle'), { opacity: 1, duration: 0.2 }, 0.25)
 
 /** The menu icon: three lines that the menu turns into an X. */
 const BurgerIcon = () => (
@@ -131,16 +201,12 @@ export const SiteMenu = ({
       gsap.set(dialog.querySelectorAll('[data-close-label]'), {
         clipPath: LABEL_SHOWN,
       })
-      for (const name of BURGER_LINES) {
-        gsap.set(dialog.querySelectorAll(`[data-burger-line="${name}"]`), {
-          attr: BURGER_AS_X[name],
-        })
-      }
+      burgerToX(dialog).progress(1)
       return
     }
     gsap
       .timeline({ defaults: { ease: EASE_OUT } })
-      .add(morphBurger(dialog, BURGER_AS_X), 0)
+      .add(burgerToX(dialog), 0)
       .fromTo(
         dialog.querySelectorAll('[data-close-label]'),
         { clipPath: LABEL_HIDDEN, x: -8, opacity: 0 },
@@ -193,7 +259,7 @@ export const SiteMenu = ({
         },
         0,
       )
-      .add(morphBurger(dialog, BURGER), 0.1)
+      .add(xToBurger(dialog), 0.1)
       .to(
         dialog.querySelectorAll('[data-menu-panel]'),
         { clipPath: CLOSED, duration: 0.5, ease: 'expo.inOut' },
@@ -260,9 +326,7 @@ export const SiteMenu = ({
             >
               Cerrar
             </span>
-            <span className="transition-[rotate] duration-(--duration-slow) ease-out-soft group-hover:rotate-90 group-focus-visible:rotate-90 motion-reduce:transition-none">
-              <BurgerIcon />
-            </span>
+            <BurgerIcon />
           </button>
         </div>
         <div
