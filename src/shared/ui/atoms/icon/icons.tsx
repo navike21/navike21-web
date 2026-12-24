@@ -258,13 +258,6 @@ export const BellIcon = (props: IconProps) => (
   </Icon>
 )
 
-/** Marked so buttons and links can nudge it on hover and focus. */
-export const ArrowRightIcon = (props: IconProps) => (
-  <Icon data-icon="arrow-right" {...props}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </Icon>
-)
-
 export const MenuIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M4 7h16M4 12h16M4 17h16" />

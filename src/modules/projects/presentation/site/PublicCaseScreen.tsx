@@ -1,6 +1,6 @@
 import 'server-only'
 import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { ArrowRightIcon, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
@@ -55,8 +55,7 @@ const FactValue = ({ fact }: { readonly fact: CaseFact }) =>
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 text-cyan-300 hover:underline"
     >
-      {fact.value}
-      <ArrowRightIcon width={18} height={18} />
+      <ArrowLabel size={18}>{fact.value}</ArrowLabel>
     </a>
   ) : (
     fact.value

@@ -1,6 +1,6 @@
 import 'server-only'
 import { HighlightedText, HorizontalLane, SITE_CONTAINER } from '@modules/site'
-import { ArrowRightIcon, buttonStyles, Glow, Eyebrow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Glow, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -93,8 +93,7 @@ export const HomeProjectsSection = ({
             href="/proyectos"
             className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} w-fit bg-white/4`}
           >
-            Ver todos los proyectos
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Ver todos los proyectos</ArrowLabel>
           </Link>
         </div>
         <HorizontalLane label="Proyectos" count={cards.length}>

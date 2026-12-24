@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRightIcon, buttonStyles, gsap, motionAllowed } from '@shared/ui'
+import { ArrowLabel, buttonStyles, gsap, motionAllowed } from '@shared/ui'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 
 import { CONTACT_ANCHOR, type SiteLink } from './siteLayout'
@@ -356,8 +356,7 @@ export const SiteMenu = ({
               data-menu-item=""
               className={buttonStyles({ size: 'lg' })}
             >
-              Conversemos
-              <ArrowRightIcon width={18} height={18} />
+              <ArrowLabel size={18}>Conversemos</ArrowLabel>
             </a>
             <p data-menu-item="" className="text-note text-content-tertiary">
               WhatsApp {whatsappLabel} · {email}

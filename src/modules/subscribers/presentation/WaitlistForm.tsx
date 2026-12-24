@@ -3,7 +3,7 @@
 import { trackEvent } from '@shared/infrastructure/analytics'
 import {
   AlertCircleIcon,
-  ArrowRightIcon,
+  ArrowLabel,
   CheckIcon,
   describedBy,
   IDLE_FORM_STATE,
@@ -118,8 +118,7 @@ export const WaitlistForm = ({
           />
         </div>
         <SubmitButton size="lg" pendingLabel="Guardando…">
-          Avísame
-          <ArrowRightIcon width={20} height={20} />
+          <ArrowLabel size={20}>Avísame</ArrowLabel>
         </SubmitButton>
       </div>
       {error ? (

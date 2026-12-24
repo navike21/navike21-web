@@ -1,4 +1,4 @@
-import { ArrowRightIcon, buttonStyles, Eyebrow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -72,8 +72,7 @@ export const HomeStory = ({ texts }: { readonly texts: HomeStoryTexts }) => {
             href="/nosotros"
             className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} mt-2 self-start bg-white/4`}
           >
-            Conócenos
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Conócenos</ArrowLabel>
           </Link>
         </div>
       </div>

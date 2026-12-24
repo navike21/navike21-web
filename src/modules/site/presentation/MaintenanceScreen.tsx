@@ -1,5 +1,5 @@
 import { loadPublicSiteSettings } from '@modules/settings'
-import { ArrowRightIcon, buttonStyles, Eyebrow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Eyebrow } from '@shared/ui'
 
 import { mailtoUrl, whatsappUrl } from '../domain/siteInfo'
 import { StatusFrame } from './StatusFrame'
@@ -72,8 +72,7 @@ export const MaintenanceScreen = async ({
           rel="noopener noreferrer"
           className={buttonStyles({ size: 'lg' })}
         >
-          Escríbenos
-          <ArrowRightIcon width={20} height={20} />
+          <ArrowLabel size={20}>Escríbenos</ArrowLabel>
         </a>
         {instagram ? (
           <a
@@ -82,8 +81,7 @@ export const MaintenanceScreen = async ({
             rel="noopener noreferrer"
             className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} bg-white/4`}
           >
-            Ver Instagram
-            <ArrowRightIcon width={20} height={20} />
+            <ArrowLabel size={20}>Ver Instagram</ArrowLabel>
           </a>
         ) : null}
       </div>

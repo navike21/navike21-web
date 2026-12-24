@@ -1,6 +1,6 @@
 import 'server-only'
 import { SITE_CONTAINER } from '@modules/site'
-import { ArrowRightIcon, buttonStyles, Eyebrow, Glow } from '@shared/ui'
+import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import Link from 'next/link'
 
 import { loadPublicServices } from './publicServiceData'
@@ -50,8 +50,7 @@ const ServiceRow = ({
         href={service.href}
         className={`${buttonStyles({ variant: 'secondary', size: 'md' })} mt-2 w-fit`}
       >
-        Ver servicio
-        <ArrowRightIcon width={16} height={16} />
+        <ArrowLabel size={16}>Ver servicio</ArrowLabel>
       </Link>
     </div>
   </article>

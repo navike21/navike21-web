@@ -19,10 +19,10 @@ type IconButtonProps = Omit<
 const BASE_CLASSES = [
   'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control',
   'transition duration-(--duration-base) ease-out-soft',
-  'not-disabled:active:scale-[0.94] not-disabled:active:duration-(--duration-fast)',
+  'not-disabled:active:duration-(--duration-fast)',
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300',
   'disabled:cursor-not-allowed disabled:opacity-30',
-  'motion-reduce:transform-none motion-reduce:transition-colors',
+  'motion-reduce:transition-colors',
 ].join(' ')
 
 const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
