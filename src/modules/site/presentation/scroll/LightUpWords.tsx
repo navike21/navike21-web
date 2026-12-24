@@ -37,6 +37,8 @@ export const LightUpWords = ({
               start: 'top 85%',
               end: () => `+=${window.innerHeight * 0.6}`,
               scrub: true,
+              // Measured after the pinned chapters above it have made room.
+              refreshPriority: -1,
             },
           },
         )
