@@ -92,6 +92,30 @@ const items = (
     ]
   })
 
+/* Title, short text for Inicio and detail for Cómo trabajamos. */
+const STEPS: readonly (readonly [string, string, string])[] = [
+  [
+    'Escuchamos',
+    'Conversamos sobre tu negocio, tus clientes y lo que quieres lograr. Revisamos lo que ya tienes y sales con un plan claro, con plazos y costos.',
+    'Empezamos con una reunión para entender tu negocio, a tus clientes y lo que quieres lograr. Revisamos lo que ya tienes, como tu web, tus redes o tus sistemas, y te contamos qué haríamos. Te entregamos por escrito el alcance, los plazos y el costo, para que decidas con toda la información.',
+  ],
+  [
+    'Diseñamos',
+    'Te mostramos cómo se verá y funcionará tu proyecto antes de construirlo. Lo revisamos juntos y lo ajustamos hasta que te convenza.',
+    'Antes de escribir una línea de código diseñamos las pantallas principales, para que veas cómo se verá y cómo funcionará. Las revisamos contigo, escuchamos tus comentarios y las ajustamos hasta que te convenzan. Solo construimos lo que ya aprobaste.',
+  ],
+  [
+    'Construimos',
+    'Desarrollamos por etapas y cada semana ves avances reales en un enlace de prueba. Así opinas a tiempo y nada te toma por sorpresa.',
+    'Desarrollamos por etapas cortas. Cada semana subimos los avances a un enlace de prueba donde puedes entrar, probar y dejarnos tus comentarios. Así corregimos a tiempo, sin sorpresas al final, y siempre sabes en qué punto está tu proyecto.',
+  ],
+  [
+    'Te acompañamos',
+    'Publicamos, medimos los resultados y seguimos contigo después del lanzamiento, con soporte y mejoras para que tu negocio siga creciendo.',
+    'Publicamos tu proyecto, revisamos que todo funcione y medimos cómo responde tu público. Después seguimos contigo: resolvemos dudas, damos soporte y te proponemos mejoras para que tu web o tu app crezca junto con tu negocio.',
+  ],
+]
+
 const HOME: TextPageDefinition = {
   page: 'home',
   slug: 'inicio',
@@ -212,7 +236,7 @@ const HOME: TextPageDefinition = {
       rows: [
         ['12+', 'años creando software, primero como marca personal'],
         ['2021', 'año en que navike21 se formalizó en Lima'],
-        ['', 'proyectos entregados'],
+        ['40+', 'proyectos entregados'],
       ].map(([value = '', label = ''], index) => [
         {
           ...line(`stats.${index + 1}.value`, 'Cifra', 12, value),
@@ -438,29 +462,24 @@ const PROCESS: TextPageDefinition = {
       id: 'steps',
       number: '02',
       title: 'Los cuatro pasos',
-      description: 'También se ven en Inicio, en «Cómo trabajamos».',
-      rows: items(
-        'steps',
-        [
+      description:
+        'El texto corto se ve en Inicio y el detalle en esta página. Sin detalle, aquí también se ve el texto corto.',
+      rows: STEPS.flatMap(([title, text, detail], index) => {
+        const number = String(index + 1).padStart(2, '0')
+        const key = `steps.${index + 1}`
+        return [
           [
-            'Escuchamos',
-            'Conversamos sobre tu negocio, tus clientes y lo que quieres lograr. Sales con un plan claro.',
+            line(`${key}.title`, `${number} · Título`, 40, title),
+            paragraph(
+              `${key}.text`,
+              `${number} · Texto corto (Inicio)`,
+              220,
+              text,
+            ),
           ],
-          [
-            'Diseñamos',
-            'Te mostramos cómo se verá y funcionará antes de construir, y lo ajustamos contigo.',
-          ],
-          [
-            'Construimos',
-            'Desarrollamos por etapas y ves avances reales cada semana en un enlace de prueba.',
-          ],
-          [
-            'Te acompañamos',
-            'Publicamos, medimos los resultados y seguimos contigo para crecer.',
-          ],
-        ],
-        { title: 40, text: 200 },
-      ),
+          [paragraph(`${key}.detail`, `${number} · Detalle`, 420, detail)],
+        ]
+      }),
     },
     {
       id: 'deliverables',
