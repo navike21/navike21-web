@@ -99,17 +99,26 @@ const NextCase = ({
         alt=""
         fill
         sizes="100vw"
-        className="-z-20 object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+        className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
       />
     ) : null}
+    {/* The cover often carries the client's logo: blurred and dimmed it only
+        lends its colour, so the title reads first. */}
     <span
       aria-hidden="true"
-      className="absolute inset-0 -z-10 bg-night-950/62"
+      className="absolute inset-0 -z-10 bg-night-950/80 transition-colors duration-(--duration-sheen) ease-out-soft group-hover:bg-night-950/70 group-focus-visible:bg-night-950/70"
+    />
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_50%,rgb(11_16_32/0.85),transparent)]"
     />
     <span className="flex flex-col items-center gap-5 px-6 text-center">
       <Eyebrow>Siguiente caso</Eyebrow>
       <span className="font-display text-h2 font-light md:text-h1 xl:text-[88px] xl:leading-[1.04] xl:tracking-[-4px]">
-        <span className="text-gradient-luminous">{next.title}</span> →
+        <span className="text-gradient-luminous">{next.title}</span>{' '}
+        <span className="inline-block transition-transform duration-(--duration-slow) ease-out-soft group-hover:translate-x-2 group-focus-visible:translate-x-2 motion-reduce:transform-none">
+          →
+        </span>
       </span>
     </span>
   </Link>
