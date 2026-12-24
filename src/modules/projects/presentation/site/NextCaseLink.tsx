@@ -13,6 +13,11 @@ const HOVER_MOTION = `${MOTION_OK} and (hover: hover)`
    to a stop, like cubic-bezier(0.16, 1, 0.3, 1) in CSS. */
 const EASE_OUT = 'expo.out'
 
+/* The strokes grow at an even pace, like a progress bar from 0 to 100,
+   so the eye sees them travel left to right; expo.out would show them
+   almost whole in the first frames. */
+const DRAW_EASE = 'power1.inOut'
+
 const DRAW = { strokeDashoffset: 1 }
 const DRAWN = { strokeDashoffset: 0 }
 
@@ -49,10 +54,20 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
             Number.parseFloat(getComputedStyle(arrow).marginLeft)) /
           2
         timeline.current = gsap
-          .timeline({ paused: true, defaults: { ease: EASE_OUT } })
-          .fromTo(row, { x: offset }, { x: 0, duration: 1.2 })
-          .fromTo('[data-next="shaft"]', DRAW, { ...DRAWN, duration: 0.9 }, 0.1)
-          .fromTo('[data-next="head"]', DRAW, { ...DRAWN, duration: 0.7 }, 0.6)
+          .timeline({ paused: true })
+          .fromTo(row, { x: offset }, { x: 0, duration: 0.8, ease: EASE_OUT })
+          .fromTo(
+            '[data-next="shaft"]',
+            DRAW,
+            { ...DRAWN, duration: 0.45, ease: DRAW_EASE },
+            0.05,
+          )
+          .fromTo(
+            '[data-next="head"]',
+            DRAW,
+            { ...DRAWN, duration: 0.25, ease: DRAW_EASE },
+            0.5,
+          )
         return () => {
           timeline.current = null
         }
