@@ -10,6 +10,13 @@ const PINNED_LANE = `${MOTION_OK} and (min-width: 1024px)`
 export const laneIndex = (progress: number, count: number): number =>
   Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))))
 
+/* Where the pinned cards sit: centred in the room under the fixed header. */
+const pinTop = (element: HTMLElement): number => {
+  const header = document.querySelector('header')?.offsetHeight ?? 0
+  const room = window.innerHeight - header
+  return header + Math.max(16, (room - element.offsetHeight) / 2)
+}
+
 const pad = (value: number): string => String(value).padStart(2, '0')
 
 type HorizontalLaneProps = {
@@ -22,7 +29,7 @@ type HorizontalLaneProps = {
 
 /**
  * A row of cards. On a phone it slides with the finger; on a wide screen,
- * with motion allowed, its section stays pinned while the scroll moves the
+ * with motion allowed, the cards stay pinned under the header while the scroll moves the
  * cards. Without JavaScript it is a plain scrolling row.
  */
 export const HorizontalLane = ({
@@ -38,8 +45,7 @@ export const HorizontalLane = ({
       const element = root.current
       const viewport = element?.querySelector<HTMLElement>('[data-viewport]')
       const lane = element?.querySelector<HTMLElement>('[data-lane]')
-      const section = element?.closest('section')
-      if (!viewport || !lane || !section) return
+      if (!element || !viewport || !lane) return
 
       const media = gsap.matchMedia()
       media.add(PINNED_LANE, () => {
@@ -50,12 +56,11 @@ export const HorizontalLane = ({
           x: () => -distance(),
           ease: 'none',
           scrollTrigger: {
-            trigger: section,
-            // A section taller than the screen pins once its cards are fully in view.
-            start: () =>
-              section.offsetHeight > window.innerHeight
-                ? 'bottom bottom'
-                : 'top top',
+            // The cards and their counter hold still, centred in the room
+            // under the fixed header, so no card is ever cut, even on a
+            // short screen like 1366×768.
+            trigger: element,
+            start: () => `top ${pinTop(element)}`,
             end: () => `+=${distance()}`,
             pin: true,
             scrub: 0.6,

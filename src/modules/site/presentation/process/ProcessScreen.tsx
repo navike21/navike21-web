@@ -97,14 +97,14 @@ const Steps = ({ steps }: { readonly steps: readonly ProcessStep[] }) => (
     className="bg-surface-light text-content-on-light"
   >
     <div
-      className={`${SITE_CONTAINER} grid min-h-svh items-center gap-12 py-24 md:py-40 lg:grid-cols-[520px_1fr] lg:gap-30`}
+      className={`${SITE_CONTAINER} grid min-h-svh items-center gap-12 py-24 md:py-40 lg:grid-cols-[520px_1fr] lg:gap-30 short:gap-16 short:pt-26 short:pb-8`}
     >
       <Image
         src={taller}
         alt="Una mano pega una nota adhesiva sobre bocetos de pantallas en la pared."
         placeholder="blur"
         sizes="(min-width: 1024px) 520px, 100vw"
-        className="aspect-[4/5] w-full rounded-card object-cover lg:aspect-[520/640]"
+        className="aspect-[4/5] w-full rounded-card object-cover lg:aspect-[520/640] short:max-h-[calc(100svh-9rem)]"
       />
       <div className="flex flex-col gap-4">
         <div className="hidden in-data-[panels=on]:grid">
@@ -117,7 +117,7 @@ const Steps = ({ steps }: { readonly steps: readonly ProcessStep[] }) => (
             />
           ))}
         </div>
-        <ol className="flex flex-col pt-4">
+        <ol className="flex flex-col pt-4 short:pt-0">
           {steps.map((step, index) => (
             <StepItem key={step.title} step={step} index={index} />
           ))}
