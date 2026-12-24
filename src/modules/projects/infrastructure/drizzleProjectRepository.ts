@@ -20,13 +20,16 @@ const toProject = (row: ProjectRow): Project => ({
   summary: row.summary,
   siteUrl: row.siteUrl,
   coverMediaId: row.coverMediaId,
+  logoMediaId: row.logoMediaId,
   sections: row.sections,
   galleryMediaIds: row.galleryMediaIds,
   seoTitle: row.seoTitle,
   seoDescription: row.seoDescription,
   featured: row.featured,
   position: row.position,
-  published: row.published,
+  published: row.published
+    ? { ...row.published, logoMediaId: row.published.logoMediaId ?? null }
+    : null,
   publishedAt: row.publishedAt,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,

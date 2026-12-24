@@ -1,6 +1,6 @@
 import { upload } from '@vercel/blob/client'
 
-import { checkImageFile } from '../domain/media'
+import { checkImageFile, isSvgType, svgSize } from '../domain/media'
 
 const UPLOAD_ROUTE = '/admin/biblioteca/subir'
 const MULTIPART_THRESHOLD_BYTES = 4 * 1024 * 1024
@@ -17,13 +17,18 @@ export type UploadOutcome =
   | { readonly ok: false; readonly message: string }
 
 const CHECK_MESSAGES = {
-  UNSUPPORTED_TYPE: 'no es JPG, PNG, WebP ni AVIF',
+  UNSUPPORTED_TYPE: 'no es JPG, PNG, WebP, AVIF ni SVG',
   TOO_LARGE: 'pesa más de 8 MB',
 } as const
 
 const readImageSize = async (
   file: File,
 ): Promise<{ width: number; height: number }> => {
+  if (isSvgType(file.type)) {
+    const size = svgSize(await file.text())
+    if (!size) throw new Error('SVG sin tamaño')
+    return size
+  }
   const bitmap = await createImageBitmap(file)
   const size = { width: bitmap.width, height: bitmap.height }
   bitmap.close()

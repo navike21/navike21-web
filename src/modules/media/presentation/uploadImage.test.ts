@@ -50,6 +50,30 @@ describe('uploadImage', () => {
     )
   })
 
+  it('reads the size of an SVG from the drawing itself', async () => {
+    // Arrange
+    mocks.upload.mockResolvedValue({ url: 'https://s/logo.svg' })
+    const logo = new File(
+      ['<svg width="632" height="136" viewBox="0 0 632 136"></svg>'],
+      'logo.svg',
+      { type: 'image/svg+xml' },
+    )
+
+    // Act
+    const outcome = await uploadImage(logo)
+
+    // Assert
+    expect(outcome).toEqual({
+      ok: true,
+      file: {
+        url: 'https://s/logo.svg',
+        filename: 'logo.svg',
+        width: 632,
+        height: 136,
+      },
+    })
+  })
+
   it('stops files with the wrong type or size before sending', async () => {
     // Arrange
     const files = [imageFile('image/gif'), imageFile('image/png', 9e6)]
@@ -59,7 +83,7 @@ describe('uploadImage', () => {
 
     // Assert
     expect(outcomes).toEqual([
-      { ok: false, message: 'tienda.webp no es JPG, PNG, WebP ni AVIF.' },
+      { ok: false, message: 'tienda.webp no es JPG, PNG, WebP, AVIF ni SVG.' },
       { ok: false, message: 'tienda.webp pesa más de 8 MB.' },
     ])
     expect(mocks.upload).not.toHaveBeenCalled()

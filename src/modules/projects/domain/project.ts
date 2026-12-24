@@ -81,6 +81,8 @@ export type ProjectContent = {
   readonly summary: string
   readonly siteUrl: string | null
   readonly coverMediaId: string | null
+  /** The client's logo, drawn sharp over the cover. */
+  readonly logoMediaId: string | null
   readonly sections: readonly ProjectSection[]
   readonly galleryMediaIds: readonly string[]
   readonly seoTitle: string
@@ -125,6 +127,7 @@ export const contentOf = (project: Project): ProjectContent => ({
   summary: project.summary,
   siteUrl: project.siteUrl,
   coverMediaId: project.coverMediaId,
+  logoMediaId: project.logoMediaId,
   sections: project.sections,
   galleryMediaIds: project.galleryMediaIds,
   seoTitle: project.seoTitle,
@@ -188,6 +191,9 @@ export const mediaUsesOf = (
 ): readonly { readonly mediaId: string; readonly place: string }[] => [
   ...(content.coverMediaId
     ? [{ mediaId: content.coverMediaId, place: 'portada' }]
+    : []),
+  ...(content.logoMediaId
+    ? [{ mediaId: content.logoMediaId, place: 'logo' }]
     : []),
   ...content.sections.flatMap((section) =>
     section.kind === 'solution' && section.mediaId

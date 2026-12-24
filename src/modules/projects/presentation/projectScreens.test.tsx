@@ -21,6 +21,7 @@ const CONTENT: ProjectContent = {
   summary: 'Tienda.',
   siteUrl: null,
   coverMediaId: 'media-1',
+  logoMediaId: null,
   sections: [],
   galleryMediaIds: [],
   seoTitle: '',
