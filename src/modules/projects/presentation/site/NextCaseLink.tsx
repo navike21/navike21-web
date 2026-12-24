@@ -107,7 +107,12 @@ export const NextCaseLink = ({ href, title, children }: NextCaseLinkProps) => {
           data-next="row"
           className="flex items-center font-display text-h2 font-light md:text-h1 xl:text-[88px] xl:leading-[1.04] xl:tracking-[-4px]"
         >
-          <span className="text-gradient-luminous">{title}</span>
+          {/* As a flex item the name is a block as tall as its line, and the
+              gradient is clipped to that box: the padding gives letters like
+              g room below it, and the margin keeps the layout the same. */}
+          <span className="-mb-[0.2em] text-gradient-luminous pb-[0.2em]">
+            {title}
+          </span>
           <svg
             data-next="arrow"
             aria-hidden="true"
