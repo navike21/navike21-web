@@ -2,7 +2,9 @@ import { ArrowLabel, buttonStyles, Eyebrow } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { LightUpWords } from '../scroll/LightUpWords'
 import { SITE_CONTAINER } from '../siteLayout'
+import { HighlightedText } from './highlight'
 import costaVerde from './images/historia-costa-verde-lima.jpg'
 
 export type HomeStoryTexts = {
@@ -57,13 +59,19 @@ export const HomeStory = ({ texts }: { readonly texts: HomeStoryTexts }) => {
         >
           <Eyebrow>{`${texts.number} — Nuestra historia`}</Eyebrow>
           <h2 className="font-display text-[36px] leading-[1.1] font-light tracking-[-1px] md:text-h2">
-            {title.first}
-            {title.rest === '' ? null : (
-              <>
-                <br />
-                <span className="text-gradient-luminous">{title.rest}</span>
-              </>
-            )}
+            <LightUpWords>
+              <HighlightedText text={title.first} phrases={[]} byWord />
+              {title.rest === '' ? null : (
+                <>
+                  <br />
+                  <HighlightedText
+                    text={title.rest}
+                    phrases={[title.rest]}
+                    byWord
+                  />
+                </>
+              )}
+            </LightUpWords>
           </h2>
           <p className="text-body text-content-secondary md:text-body-lg">
             {texts.text}

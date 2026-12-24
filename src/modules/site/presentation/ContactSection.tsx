@@ -6,6 +6,8 @@ import { Eyebrow, Glow } from '@shared/ui'
 import type { ReactNode } from 'react'
 
 import { mailtoUrl, whatsappUrl } from '../domain/siteInfo'
+import { HighlightedText } from './home/highlight'
+import { LightUpWords } from './scroll/LightUpWords'
 import { CONTACT_ANCHOR, SITE_CONTAINER } from './siteLayout'
 
 type ContactLineProps = {
@@ -127,9 +129,13 @@ export const ContactSection = async ({
             id="contact-title"
             className="font-display text-h2 font-light md:text-statement"
           >
-            {texts.title.before}
-            <span className="text-gradient-luminous">{texts.title.word}</span>
-            {texts.title.after}
+            <LightUpWords>
+              <HighlightedText
+                text={`${texts.title.before}${texts.title.word}${texts.title.after}`}
+                phrases={[texts.title.word]}
+                byWord
+              />
+            </LightUpWords>
           </h2>
           <p className="max-w-115 text-body-lg text-content-secondary">
             {texts.text}

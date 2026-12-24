@@ -1,4 +1,8 @@
-import { SITE_CONTAINER as CONTAINER } from '@modules/site'
+import {
+  SITE_CONTAINER as CONTAINER,
+  HighlightedText,
+  LightUpWords,
+} from '@modules/site'
 import { Eyebrow, Glow } from '@shared/ui'
 import Image from 'next/image'
 
@@ -44,7 +48,9 @@ const ChallengeBlock = ({
     <div className={`${CONTAINER} flex flex-col gap-8`}>
       <Eyebrow>El reto</Eyebrow>
       <h2 className="max-w-5xl font-display text-h2 font-light md:text-statement">
-        {title}
+        <LightUpWords>
+          <HighlightedText text={title} phrases={[]} byWord />
+        </LightUpWords>
       </h2>
       {body === '' ? null : (
         <p className="max-w-3xl text-body-lg whitespace-pre-line text-content-secondary">
@@ -73,12 +79,17 @@ const SolutionBlock = ({ section }: { readonly section: CaseSolution }) => (
       <div className="flex flex-col gap-6">
         <Eyebrow>Lo que hicimos</Eyebrow>
         <h2 className="font-display text-h2 font-light">
-          {section.title || (
-            <>
-              Cómo lo{' '}
-              <span className="text-gradient-luminous">resolvimos.</span>
-            </>
-          )}
+          <LightUpWords>
+            {section.title ? (
+              <HighlightedText text={section.title} phrases={[]} byWord />
+            ) : (
+              <HighlightedText
+                text="Cómo lo resolvimos."
+                phrases={['resolvimos.']}
+                byWord
+              />
+            )}
+          </LightUpWords>
         </h2>
         <p className="text-body-lg whitespace-pre-line text-content-secondary">
           {section.body}

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { INTRO_PENDING_SCRIPT } from '../ComingSoonMotion'
 import { HighlightedText, highlightParts } from '../home/highlight'
+import { LightUpWords } from '../scroll/LightUpWords'
 import { RisingWords } from '../scroll/RisingWords'
 import { SITE_CONTAINER } from '../siteLayout'
 import { AboutMotion } from './AboutMotion'
@@ -121,9 +122,11 @@ const History = ({
         <div data-reveal="" className="flex flex-col gap-7">
           <Eyebrow>Nuestra historia</Eyebrow>
           <h2 className="font-display text-[40px] leading-[1.06] font-light tracking-[-1.5px] md:text-[56px] md:leading-[1.04] md:tracking-[-2px]">
+            {/* The history scene lights these words up with its text. */}
             <HighlightedText
               text={history.title}
               phrases={['nunca dejó de aprender.', 'nunca dejó de aprender']}
+              byWord
             />
           </h2>
         </div>
@@ -171,10 +174,13 @@ const Origin = ({
       <div data-reveal="" className="flex max-w-190 flex-col gap-6">
         <Eyebrow>De Chiclayo a Lima</Eyebrow>
         <h2 className={TITLE}>
-          <HighlightedText
-            text={origin.title}
-            phrases={['crecimos en Lima.', 'crecimos en Lima']}
-          />
+          <LightUpWords>
+            <HighlightedText
+              text={origin.title}
+              phrases={['crecimos en Lima.', 'crecimos en Lima']}
+              byWord
+            />
+          </LightUpWords>
         </h2>
         <p className="max-w-140 text-body text-white/80 md:text-body-lg">
           {origin.text}
@@ -242,10 +248,13 @@ const Pillars = ({
       <div data-reveal="" className="flex flex-col gap-7">
         <Eyebrow>Nuestros 5 pilares</Eyebrow>
         <h2 className={`${TITLE} max-w-225`}>
-          <HighlightedText
-            text={pillars.title}
-            phrases={['en cada proyecto.', 'en cada proyecto']}
-          />
+          <LightUpWords>
+            <HighlightedText
+              text={pillars.title}
+              phrases={['en cada proyecto.', 'en cada proyecto']}
+              byWord
+            />
+          </LightUpWords>
         </h2>
       </div>
       <ol className="flex flex-col border-b border-line-base">

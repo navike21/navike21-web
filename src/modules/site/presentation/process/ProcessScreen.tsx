@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { INTRO_PENDING_SCRIPT } from '../ComingSoonMotion'
 import { HighlightedText, highlightParts } from '../home/highlight'
+import { LightUpWords } from '../scroll/LightUpWords'
 import { RisingWords } from '../scroll/RisingWords'
 import { SITE_CONTAINER } from '../siteLayout'
 import { ProcessMotion } from './ProcessMotion'
@@ -137,7 +138,13 @@ const Deliverables = ({
       <div data-reveal="" className="flex flex-col gap-7">
         <Eyebrow>Lo que recibes</Eyebrow>
         <h2 className={`${TITLE} max-w-225`}>
-          <HighlightedText text={deliverables.title} phrases={['concreto']} />
+          <LightUpWords>
+            <HighlightedText
+              text={deliverables.title}
+              phrases={['concreto']}
+              byWord
+            />
+          </LightUpWords>
         </h2>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
@@ -170,7 +177,13 @@ const Principles = ({
       <div data-reveal="" className="flex flex-col gap-7">
         <Eyebrow>En cada proyecto</Eyebrow>
         <h2 className={`${TITLE} max-w-225`}>
-          <HighlightedText text={principles.title} phrases={['Socios,']} />
+          <LightUpWords>
+            <HighlightedText
+              text={principles.title}
+              phrases={['Socios,']}
+              byWord
+            />
+          </LightUpWords>
         </h2>
       </div>
       <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
