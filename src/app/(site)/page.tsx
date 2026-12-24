@@ -1,7 +1,7 @@
 import { loadPublicClients } from '@modules/clients'
 import { ContactForm } from '@modules/contact/client'
 import { HomeProjectsSection, loadHomeProjects } from '@modules/projects'
-import { HomeServicesSection } from '@modules/services'
+import { HomeServicesSection, loadServiceLinks } from '@modules/services'
 import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ContactSection,
@@ -94,7 +94,7 @@ export default async function HomePage() {
           }
         />
       </main>
-      <SiteFooter />
+      <SiteFooter services={await loadServiceLinks()} />
     </>
   )
 }
