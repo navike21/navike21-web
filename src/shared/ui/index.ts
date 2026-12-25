@@ -64,6 +64,7 @@ export {
   motionAllowed,
   PageTransition,
   ScrollTrigger,
+  LandingLayer,
   SharedElement,
   sharedName,
   StillHeader,

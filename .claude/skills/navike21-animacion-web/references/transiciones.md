@@ -11,6 +11,7 @@
 
 - `SharedElement kind="project-cover" | "project-logo" | "service-photo"` con el `id` del proyecto o la clave del servicio. Ya envuelve las portadas y logos de las tarjetas (Proyectos, Inicio), la cabecera del caso, el fondo de Siguiente caso y las fotos de Servicios. Para algo nuevo, agrega un `kind` en `transitions.tsx`.
 - `StillHeader` envuelve el `<header>` de `SiteHeader`.
+- `LandingLayer part="veil" | "text"` envuelve el velo oscuro y el texto de la cabecera del caso y del servicio. Sin esto, el velo y el texto quedan bajo la foto que viaja (z-index 50) y aparecen de golpe al aterrizar. El velo entra en fundido sobre la foto en movimiento y el texto sube al final. La foto viaja 0,8 s con `--ease-landing` (arranque rápido, frenado largo): 0,5 s con curva simétrica se sentía brusco al llegar.
 - `PageTransition` va en `template.tsx` de `(site)`, `proyectos` y `servicios` (los templates se vuelven a montar en cada navegación; los layouts no).
 - El gestor (`/admin`) no tiene transiciones a propósito.
 

@@ -1,6 +1,6 @@
 import 'server-only'
 import { ScrollScenes, SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { ArrowLabel, Eyebrow, SharedElement } from '@shared/ui'
+import { ArrowLabel, Eyebrow, LandingLayer, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
@@ -30,26 +30,29 @@ const CaseHero = ({ view }: { readonly view: PublicCase }) => (
     <SharedElement kind="project-logo" id={view.card.id}>
       <CoverLogo logo={view.card.logo} className="-z-20" />
     </SharedElement>
-    <span
-      aria-hidden="true"
-      className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.05))]"
-    />
-    <span
-      aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 -z-10 h-65 bg-linear-to-t from-night-950 to-transparent"
-    />
-    <div data-hero-text="" className={`${SITE_CONTAINER} flex flex-col gap-7`}>
-      <Eyebrow>
-        {`Proyecto ${caseNumber(view.number)}`}
-        {view.card.label === '' ? null : ` · ${view.card.label}`}
-      </Eyebrow>
-      <h1 className="max-w-5xl font-display text-h2 font-light md:text-h1 xl:text-hero">
-        <GradientLead text={view.card.title} />
-      </h1>
-      <p className="max-w-140 text-body-lg text-content-primary/74">
-        {view.card.summary}
-      </p>
-    </div>
+    <LandingLayer part="veil">
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.05))]" />
+        <span className="absolute inset-x-0 bottom-0 h-65 bg-linear-to-t from-night-950 to-transparent" />
+      </div>
+    </LandingLayer>
+    <LandingLayer part="text">
+      <div
+        data-hero-text=""
+        className={`${SITE_CONTAINER} flex flex-col gap-7`}
+      >
+        <Eyebrow>
+          {`Proyecto ${caseNumber(view.number)}`}
+          {view.card.label === '' ? null : ` · ${view.card.label}`}
+        </Eyebrow>
+        <h1 className="max-w-5xl font-display text-h2 font-light md:text-h1 xl:text-hero">
+          <GradientLead text={view.card.title} />
+        </h1>
+        <p className="max-w-140 text-body-lg text-content-primary/74">
+          {view.card.summary}
+        </p>
+      </div>
+    </LandingLayer>
   </section>
 )
 

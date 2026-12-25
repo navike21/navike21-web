@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import {
+  LandingLayer,
   PageTransition,
   SharedElement,
   sharedName,
@@ -30,11 +31,17 @@ describe('transitions', () => {
         <SharedElement kind="project-cover" id="tentaciones">
           <figure aria-label="Portada de Tentaciones" />
         </SharedElement>
+        <LandingLayer part="text">
+          <h1>Tentaciones</h1>
+        </LandingLayer>
       </PageTransition>,
     )
     expect(screen.getByRole('banner')).toHaveTextContent('Menú')
     expect(
       screen.getByRole('figure', { name: 'Portada de Tentaciones' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Tentaciones' }),
     ).toBeInTheDocument()
   })
 })
