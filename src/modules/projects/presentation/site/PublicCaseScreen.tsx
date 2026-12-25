@@ -1,6 +1,6 @@
 import 'server-only'
 import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { ArrowLabel, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
@@ -16,16 +16,20 @@ const caseNumber = (number: number): string => String(number).padStart(2, '0')
 const CaseHero = ({ view }: { readonly view: PublicCase }) => (
   <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:h-[860px] md:pb-24">
     {view.cover ? (
-      <Image
-        src={view.cover.url}
-        alt={view.cover.alt}
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover"
-      />
+      <SharedElement kind="project-cover" id={view.card.id}>
+        <Image
+          src={view.cover.url}
+          alt={view.cover.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover"
+        />
+      </SharedElement>
     ) : null}
-    <CoverLogo logo={view.card.logo} className="-z-20" />
+    <SharedElement kind="project-logo" id={view.card.id}>
+      <CoverLogo logo={view.card.logo} className="-z-20" />
+    </SharedElement>
     <span
       aria-hidden="true"
       className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.05))]"
@@ -92,13 +96,16 @@ const NextCase = ({
 }) => (
   <NextCaseLink href={next.href} title={next.title}>
     {next.image ? (
-      <Image
-        src={next.image.url}
-        alt=""
-        fill
-        sizes="100vw"
-        className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
-      />
+      // The blurred cover grows into the next case's sharp cover.
+      <SharedElement kind="project-cover" id={next.id}>
+        <Image
+          src={next.image.url}
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
+        />
+      </SharedElement>
     ) : null}
     {/* The cover often carries the client's logo: blurred and dimmed it only
         lends its colour, so the title reads first. */}

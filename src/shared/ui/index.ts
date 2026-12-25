@@ -62,8 +62,12 @@ export {
   IDLE_FORM_STATE,
   MOTION_OK,
   motionAllowed,
+  PageTransition,
   ScrollTrigger,
+  SharedElement,
+  sharedName,
+  StillHeader,
   useGSAP,
   useReorder,
 } from './lib'
-export type { FormState } from './lib'
+export type { FormState, SharedKind } from './lib'

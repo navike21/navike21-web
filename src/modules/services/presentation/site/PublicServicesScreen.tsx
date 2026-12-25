@@ -1,6 +1,12 @@
 import 'server-only'
 import { HighlightedText, LightUpWords, SITE_CONTAINER } from '@modules/site'
-import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
+import {
+  ArrowLabel,
+  buttonStyles,
+  Eyebrow,
+  Glow,
+  SharedElement,
+} from '@shared/ui'
 import Link from 'next/link'
 
 import { loadPublicServices } from './publicServiceData'
@@ -32,11 +38,13 @@ const ServiceRow = ({
   readonly flip: boolean
 }) => (
   <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-    <ServicePhoto
-      service={service}
-      sizes="(min-width: 1440px) 560px, (min-width: 1024px) 45vw, 100vw"
-      className={`aspect-[600/480] w-full rounded-card object-cover ${flip ? 'lg:order-2' : ''}`}
-    />
+    <SharedElement kind="service-photo" id={service.key}>
+      <ServicePhoto
+        service={service}
+        sizes="(min-width: 1440px) 560px, (min-width: 1024px) 45vw, 100vw"
+        className={`aspect-[600/480] w-full rounded-card object-cover ${flip ? 'lg:order-2' : ''}`}
+      />
+    </SharedElement>
     <div className="flex flex-col gap-6">
       <p className="font-mono text-label text-cyan-300">{service.number}</p>
       <h2 className="font-display text-h2 font-light md:text-h1">

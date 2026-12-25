@@ -10,3 +10,10 @@ export {
   useGSAP,
 } from './motion'
 export { useReorder } from './useReorder'
+export {
+  PageTransition,
+  SharedElement,
+  sharedName,
+  StillHeader,
+} from './transitions'
+export type { SharedKind } from './transitions'

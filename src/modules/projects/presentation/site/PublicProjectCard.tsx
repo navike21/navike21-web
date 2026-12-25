@@ -1,4 +1,4 @@
-import { ArrowLabel } from '@shared/ui'
+import { ArrowLabel, SharedElement } from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -21,20 +21,24 @@ export const PublicProjectCard = ({
   >
     <div className="relative aspect-8/5 overflow-hidden bg-night-800">
       {card.image ? (
-        <Image
-          src={card.image.url}
-          alt={card.image.alt}
-          fill
-          sizes={
-            lead
-              ? '(min-width: 1440px) 1200px, 100vw'
-              : '(min-width: 1024px) 600px, 100vw'
-          }
-          priority={lead}
-          className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
-        />
+        <SharedElement kind="project-cover" id={card.id}>
+          <Image
+            src={card.image.url}
+            alt={card.image.alt}
+            fill
+            sizes={
+              lead
+                ? '(min-width: 1440px) 1200px, 100vw'
+                : '(min-width: 1024px) 600px, 100vw'
+            }
+            priority={lead}
+            className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+          />
+        </SharedElement>
       ) : null}
-      <CoverLogo logo={card.logo} />
+      <SharedElement kind="project-logo" id={card.id}>
+        <CoverLogo logo={card.logo} />
+      </SharedElement>
     </div>
     <div
       className={`flex flex-col gap-3 ${lead ? 'p-8 md:p-10' : 'p-6 md:p-8'}`}

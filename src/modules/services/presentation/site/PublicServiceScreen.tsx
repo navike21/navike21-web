@@ -7,7 +7,7 @@ import {
   SITE_CONTAINER,
   SITE_OPEN_GRAPH,
 } from '@modules/site'
-import { Eyebrow } from '@shared/ui'
+import { Eyebrow, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -48,13 +48,15 @@ const Hero = ({
   const [lead, last] = splitLastWord(service.name)
   return (
     <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:min-h-[760px] md:pb-24">
-      <ServicePhoto
-        service={service}
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover opacity-50"
-      />
+      <SharedElement kind="service-photo" id={service.key}>
+        <ServicePhoto
+          service={service}
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover opacity-50"
+        />
+      </SharedElement>
       <span
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.2))]"
