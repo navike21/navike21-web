@@ -1,7 +1,7 @@
 import { shareImageResponse } from '../shareImageResponse'
 
 export const alt =
-  'navike21: estamos construyendo la nueva web. Abrimos el lunes 1 de marzo de 2027.'
+  'navike21: estamos construyendo la nueva web. Abrimos el viernes 1 de enero de 2027.'
 
 export const size = { width: 1200, height: 630 }
 

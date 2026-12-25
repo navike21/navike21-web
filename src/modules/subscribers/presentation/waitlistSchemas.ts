@@ -37,8 +37,8 @@ export const waitlistFormSchema = z.object({
 })
 
 export const WAITLIST_MESSAGES = {
-  joined: 'Listo, te avisaremos el lunes 1 de marzo.',
+  joined: 'Listo, te avisaremos el viernes 1 de enero.',
   alreadyJoined:
-    'Este correo ya está en la lista. Te avisaremos el 1 de marzo.',
+    'Este correo ya está en la lista. Te avisaremos el 1 de enero.',
   notSaved: 'No pudimos guardar tu correo. Inténtalo de nuevo en unos minutos.',
 } as const

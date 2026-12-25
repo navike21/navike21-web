@@ -122,7 +122,7 @@ export const ComingSoonScreen = async ({ children }: ComingSoonScreenProps) => {
           className="max-w-150 text-body text-content-secondary md:text-body-lg"
         >
           Software, web y apps a medida para pymes y emprendedores. Abrimos el
-          lunes 1 de marzo de 2027.
+          viernes 1 de enero de 2027.
         </p>
         <Countdown
           target={LAUNCH_AT.toISOString()}

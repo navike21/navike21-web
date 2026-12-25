@@ -80,7 +80,7 @@ describe('coming soon screen', () => {
         name: 'Estamos construyendo la nueva navike21.',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/lunes 1 de marzo de 2027/)).toBeInTheDocument()
+    expect(screen.getByText(/viernes 1 de enero de 2027/)).toBeInTheDocument()
     expect(screen.getByRole('timer')).toBeInTheDocument()
     expect(screen.getByText('Formulario')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Conversemos' })).toHaveAttribute(
