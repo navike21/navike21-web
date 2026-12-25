@@ -44,6 +44,7 @@ export const HomeHero = ({ texts }: { readonly texts: HomeHeroTexts }) => (
       <Glow color="violet" className="-top-40 left-40 size-[700px]" />
     </div>
     <div
+      data-hero-text=""
       className={`${SITE_CONTAINER} flex flex-1 flex-col justify-center gap-7 pt-32 pb-16 md:gap-8 md:pt-40`}
     >
       <div data-intro="eyebrow">

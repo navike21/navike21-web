@@ -12,7 +12,8 @@ import { useRef, type ReactNode } from 'react'
 import {
   pinChapter,
   playTitleEntrance,
-  revealOnEnter,
+  revealOnScroll,
+  scrollOutHero,
   startSmoothScroll,
   WIDE,
 } from '../scroll/scenes'
@@ -32,7 +33,8 @@ export const ProcessMotion = ({
       const media = gsap.matchMedia()
       media.add(MOTION_OK, () => {
         playTitleEntrance()
-        revealOnEnter()
+        revealOnScroll()
+        scrollOutHero()
       })
       media.add(`${MOTION_OK} and ${WIDE}`, () =>
         pinChapter(scope.querySelector<HTMLElement>('[data-scene="steps"]')),

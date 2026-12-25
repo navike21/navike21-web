@@ -125,22 +125,112 @@ export const parallaxPhoto = (scene: string, shift: number): void => {
   )
 }
 
-/** Cards, figures and titles rise softly the first time they come in. */
-export const revealOnEnter = (): void => {
-  gsap.set('[data-reveal]', { opacity: 0, y: 40 })
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 88%',
-    once: true,
-    onEnter: (items) =>
-      gsap.to(items, {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: EASE_OUT,
-        stagger: 0.1,
-        overwrite: true,
-      }),
+/* Where a scroll entrance starts and where it is complete. */
+const REVEAL_START = 'top 94%'
+const REVEAL_END = 'top 62%'
+/* Lag behind the scroll, in seconds: smooth without feeling late. */
+const REVEAL_SCRUB = 0.6
+/* Photos open from a framed inset to their full size. */
+const CLIP_FROM = 'inset(12% 8% 12% 8% round 24px)'
+const CLIP_TO = 'inset(0% 0% 0% 0% round 24px)'
+
+type RevealKind = 'image' | 'text'
+
+const revealKind = (item: HTMLElement, fallback: RevealKind): RevealKind =>
+  (item.dataset['reveal'] ?? item.parentElement?.dataset['revealItems']) ===
+  'image'
+    ? 'image'
+    : fallback
+
+/**
+ * One entrance tied to the scroll: it plays forward as the element comes up
+ * and backwards as it goes back down. `delay` pushes the start a little
+ * further, so items in one row do not move as a block.
+ */
+const revealWithScroll = (
+  item: HTMLElement,
+  kind: RevealKind,
+  delay = 0,
+): void => {
+  const [from, to] =
+    kind === 'image'
+      ? [{ clipPath: CLIP_FROM }, { clipPath: CLIP_TO }]
+      : [
+          { autoAlpha: 0, y: 48 },
+          { autoAlpha: 1, y: 0 },
+        ]
+  gsap.fromTo(item, from, {
+    ...to,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: item,
+      start: delay === 0 ? REVEAL_START : `top+=${delay} 94%`,
+      end: delay === 0 ? REVEAL_END : `top+=${delay} 62%`,
+      scrub: REVEAL_SCRUB,
+    },
   })
+}
+
+/* Items side by side start one after another, this far apart. */
+const ROW_STEP = 56
+
+/** Each item's place in its row: 0 for the first, 1 for the next one… */
+const placesInRow = (items: readonly HTMLElement[]): number[] => {
+  let rowTop = Number.NaN
+  let place = 0
+  return items.map((item) => {
+    const top = Math.round(item.getBoundingClientRect().top)
+    place = Math.abs(top - rowTop) <= 4 ? place + 1 : 0
+    if (place === 0) rowTop = top
+    return place
+  })
+}
+
+/**
+ * Textos y elementos con el scroll: every [data-reveal] rises in (or opens,
+ * with data-reveal="image") as it scrolls into view, and goes back when the
+ * page scrolls up. The children of a [data-reveal-items] list do the same one
+ * after another.
+ */
+export const revealOnScroll = (root: ParentNode = document): void => {
+  for (const item of root.querySelectorAll<HTMLElement>('[data-reveal]'))
+    revealWithScroll(item, revealKind(item, 'text'))
+  for (const list of root.querySelectorAll<HTMLElement>(
+    '[data-reveal-items]',
+  )) {
+    const items = [...list.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    )
+    const places = placesInRow(items)
+    items.forEach((item, index) => {
+      revealWithScroll(
+        item,
+        revealKind(item, 'text'),
+        (places[index] ?? 0) * ROW_STEP,
+      )
+    })
+  }
+}
+
+/**
+ * La portada se va con el scroll: the hero's text drifts up and dims as the
+ * page moves on, and comes back when it scrolls up to the top.
+ */
+export const scrollOutHero = (root: ParentNode = document): void => {
+  for (const text of root.querySelectorAll<HTMLElement>('[data-hero-text]')) {
+    gsap.to(text, {
+      y: () => -window.innerHeight * 0.12,
+      autoAlpha: 0.15,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: text.closest('section') ?? text,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    })
+  }
 }
 
 /**

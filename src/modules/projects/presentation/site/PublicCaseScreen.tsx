@@ -1,6 +1,6 @@
 import 'server-only'
-import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
-import { ArrowLabel, Eyebrow } from '@shared/ui'
+import { ScrollScenes, SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
+import { ArrowLabel, Eyebrow, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
@@ -16,16 +16,20 @@ const caseNumber = (number: number): string => String(number).padStart(2, '0')
 const CaseHero = ({ view }: { readonly view: PublicCase }) => (
   <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:h-[860px] md:pb-24">
     {view.cover ? (
-      <Image
-        src={view.cover.url}
-        alt={view.cover.alt}
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover"
-      />
+      <SharedElement kind="project-cover" id={view.card.id}>
+        <Image
+          src={view.cover.url}
+          alt={view.cover.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover"
+        />
+      </SharedElement>
     ) : null}
-    <CoverLogo logo={view.card.logo} className="-z-20" />
+    <SharedElement kind="project-logo" id={view.card.id}>
+      <CoverLogo logo={view.card.logo} className="-z-20" />
+    </SharedElement>
     <span
       aria-hidden="true"
       className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.05))]"
@@ -34,7 +38,7 @@ const CaseHero = ({ view }: { readonly view: PublicCase }) => (
       aria-hidden="true"
       className="absolute inset-x-0 bottom-0 -z-10 h-65 bg-linear-to-t from-night-950 to-transparent"
     />
-    <div className={`${SITE_CONTAINER} flex flex-col gap-7`}>
+    <div data-hero-text="" className={`${SITE_CONTAINER} flex flex-col gap-7`}>
       <Eyebrow>
         {`Proyecto ${caseNumber(view.number)}`}
         {view.card.label === '' ? null : ` · ${view.card.label}`}
@@ -66,6 +70,7 @@ const FactValue = ({ fact }: { readonly fact: CaseFact }) =>
 const CaseFacts = ({ facts }: { readonly facts: readonly CaseFact[] }) => (
   <section aria-label="Datos del proyecto" className="py-16 md:py-20">
     <dl
+      data-reveal-items=""
       className={`${SITE_CONTAINER} grid gap-8 sm:grid-cols-2 lg:grid-cols-4`}
     >
       {facts.map((fact) => (
@@ -92,13 +97,16 @@ const NextCase = ({
 }) => (
   <NextCaseLink href={next.href} title={next.title}>
     {next.image ? (
-      <Image
-        src={next.image.url}
-        alt=""
-        fill
-        sizes="100vw"
-        className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
-      />
+      // The blurred cover grows into the next case's sharp cover.
+      <SharedElement kind="project-cover" id={next.id}>
+        <Image
+          src={next.image.url}
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-20 scale-110 object-cover blur-xl transition-[scale,filter] duration-(--duration-sheen) ease-out-soft group-hover:scale-115 group-hover:blur-lg group-focus-visible:scale-115 group-focus-visible:blur-lg motion-reduce:transition-none"
+        />
+      </SharedElement>
     ) : null}
     {/* The cover often carries the client's logo: blurred and dimmed it only
         lends its colour, so the title reads first. */}
@@ -123,7 +131,7 @@ export const PublicCaseScreen = async ({ slug }: PublicCaseScreenProps) => {
   if (!view) notFound()
 
   return (
-    <>
+    <ScrollScenes>
       <CaseHero view={view} />
       <CaseFacts facts={view.facts} />
       {view.sections.map((section) => (
@@ -131,7 +139,7 @@ export const PublicCaseScreen = async ({ slug }: PublicCaseScreenProps) => {
       ))}
       {view.gallery.length > 0 ? <CaseGallery images={view.gallery} /> : null}
       {view.next ? <NextCase next={view.next} /> : null}
-    </>
+    </ScrollScenes>
   )
 }
 
