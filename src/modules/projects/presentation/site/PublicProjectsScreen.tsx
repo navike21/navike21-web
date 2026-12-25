@@ -1,5 +1,5 @@
 import 'server-only'
-import { SITE_CONTAINER } from '@modules/site'
+import { ScrollScenes, SITE_CONTAINER } from '@modules/site'
 import { ArrowLabel, chipStyles, Glow } from '@shared/ui'
 import Link from 'next/link'
 
@@ -67,11 +67,14 @@ export const PublicProjectsScreen = async ({
   const rest = cards.filter((card) => card !== lead)
 
   return (
-    <>
+    <ScrollScenes>
       <section className="relative isolate overflow-x-clip pt-36 pb-16 md:pt-60 md:pb-25">
         <Glow color="violet" className="-top-60 -right-40 size-[900px]" />
         <Glow className="top-40 -left-80 size-[720px]" />
-        <div className={`${SITE_CONTAINER} flex flex-col gap-14`}>
+        <div
+          data-hero-text=""
+          className={`${SITE_CONTAINER} flex flex-col gap-14`}
+        >
           <h1 className="max-w-5xl font-display text-h2 font-light md:text-h1 xl:text-title">
             Proyectos <span className="text-gradient-luminous">reales</span>,
             contados sin adornos.
@@ -81,7 +84,11 @@ export const PublicProjectsScreen = async ({
       </section>
       <section aria-label="Proyectos" className="pb-24 md:pb-40">
         <div className={`${SITE_CONTAINER} flex flex-col gap-6 md:gap-8`}>
-          {lead ? <PublicProjectCard card={lead} lead /> : null}
+          {lead ? (
+            <div data-reveal="">
+              <PublicProjectCard card={lead} lead />
+            </div>
+          ) : null}
           {cards.length === 0 ? (
             <p className="text-body-lg text-content-secondary">
               {active
@@ -89,7 +96,10 @@ export const PublicProjectsScreen = async ({
                 : 'Muy pronto vas a encontrar aquí nuestros proyectos.'}
             </p>
           ) : null}
-          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+          <div
+            data-reveal-items=""
+            className="grid gap-6 md:grid-cols-2 md:gap-8"
+          >
             {rest.map((card) => (
               <PublicProjectCard key={card.id} card={card} />
             ))}
@@ -97,6 +107,6 @@ export const PublicProjectsScreen = async ({
           </div>
         </div>
       </section>
-    </>
+    </ScrollScenes>
   )
 }

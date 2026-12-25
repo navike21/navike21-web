@@ -15,7 +15,8 @@ import {
   NARROW,
   parallaxPhoto,
   playHeroEntrance,
-  revealOnEnter,
+  revealOnScroll,
+  scrollOutHero,
   startSmoothScroll,
   WIDE,
 } from '../scroll/scenes'
@@ -31,7 +32,8 @@ export const AboutMotion = ({ children }: { readonly children: ReactNode }) => {
         playHeroEntrance()
         driftHeroPhoto()
         lightUpWords('history')
-        revealOnEnter()
+        revealOnScroll()
+        scrollOutHero()
       })
       media.add(`${MOTION_OK} and ${WIDE}`, () => parallaxPhoto('origin', 7))
       media.add(`${MOTION_OK} and ${NARROW}`, () => parallaxPhoto('origin', 3))

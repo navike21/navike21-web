@@ -5,7 +5,7 @@ import {
   LightUpWords,
   SITE_CONTAINER,
 } from '@modules/site'
-import { ArrowLabel, Eyebrow } from '@shared/ui'
+import { ArrowLabel, Eyebrow, SharedElement } from '@shared/ui'
 import Link from 'next/link'
 
 import { loadPublicServices } from './publicServiceData'
@@ -21,14 +21,16 @@ const ServiceCard = ({ service }: { readonly service: PublicService }) => (
       href={service.href}
       className="group flex h-full flex-col rounded-card border border-line-subtle bg-night-900 p-3 pb-8 transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
     >
-      <span className="block overflow-hidden rounded-image">
-        <ServicePhoto
-          service={service}
-          decorative
-          sizes="(min-width: 768px) 436px, 78vw"
-          className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] lg:max-h-[max(10rem,calc(100svh-28rem))]"
-        />
-      </span>
+      <SharedElement kind="service-photo" id={service.key}>
+        <span className="block overflow-hidden rounded-image">
+          <ServicePhoto
+            service={service}
+            decorative
+            sizes="(min-width: 768px) 436px, 78vw"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04] lg:max-h-[max(10rem,calc(100svh-28rem))]"
+          />
+        </span>
+      </SharedElement>
       <span className="flex flex-1 flex-col gap-3.5 px-3 pt-7 md:px-5">
         <span className="font-mono text-label text-cyan-300">
           {service.number}

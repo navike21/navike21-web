@@ -5,7 +5,13 @@ import {
   LightUpWords,
   SITE_CONTAINER,
 } from '@modules/site'
-import { ArrowLabel, buttonStyles, Glow, Eyebrow } from '@shared/ui'
+import {
+  ArrowLabel,
+  buttonStyles,
+  Eyebrow,
+  Glow,
+  SharedElement,
+} from '@shared/ui'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -35,15 +41,19 @@ const ProjectSlide = ({
       className="group relative flex aspect-[4/5] overflow-hidden rounded-card border border-line-subtle bg-night-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 sm:aspect-16/9"
     >
       {card.image ? (
-        <Image
-          src={card.image.url}
-          alt={card.image.alt}
-          fill
-          sizes="(min-width: 1440px) 1200px, 86vw"
-          className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
-        />
+        <SharedElement kind="project-cover" id={card.id}>
+          <Image
+            src={card.image.url}
+            alt={card.image.alt}
+            fill
+            sizes="(min-width: 1440px) 1200px, 86vw"
+            className="object-cover transition-transform duration-(--duration-sheen) ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+          />
+        </SharedElement>
       ) : null}
-      <CoverLogo logo={card.logo} className="max-sm:top-[38%]" />
+      <SharedElement kind="project-logo" id={card.id}>
+        <CoverLogo logo={card.logo} className="max-sm:top-[38%]" />
+      </SharedElement>
       <span
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-night-950/0 to-night-950/95"

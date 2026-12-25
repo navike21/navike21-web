@@ -27,7 +27,10 @@ export const RelatedProjectSection = async ({
   return (
     <section aria-labelledby="related-project-title" className="py-24 md:py-40">
       <div className={`${SITE_CONTAINER} flex flex-col gap-12`}>
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div
+          data-reveal=""
+          className="flex flex-wrap items-end justify-between gap-6"
+        >
           <div className="flex flex-col gap-6">
             <Eyebrow>Proyecto relacionado</Eyebrow>
             <h2

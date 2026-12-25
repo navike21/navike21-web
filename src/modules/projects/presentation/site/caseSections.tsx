@@ -53,7 +53,10 @@ const ChallengeBlock = ({
         </LightUpWords>
       </h2>
       {body === '' ? null : (
-        <p className="max-w-3xl text-body-lg whitespace-pre-line text-content-secondary">
+        <p
+          data-reveal=""
+          className="max-w-3xl text-body-lg whitespace-pre-line text-content-secondary"
+        >
           {body}
         </p>
       )}
@@ -73,6 +76,7 @@ const SolutionBlock = ({ section }: { readonly section: CaseSolution }) => (
           width={section.image.width}
           height={section.image.height}
           sizes="(min-width: 1024px) 700px, 100vw"
+          data-reveal="image"
           className="aspect-[700/520] w-full rounded-card object-cover"
         />
       ) : null}
@@ -91,7 +95,10 @@ const SolutionBlock = ({ section }: { readonly section: CaseSolution }) => (
             )}
           </LightUpWords>
         </h2>
-        <p className="text-body-lg whitespace-pre-line text-content-secondary">
+        <p
+          data-reveal=""
+          className="text-body-lg whitespace-pre-line text-content-secondary"
+        >
           {section.body}
         </p>
       </div>
@@ -106,7 +113,7 @@ const ResultsBlock = ({ section }: { readonly section: ResultsSection }) => (
       <h2 className="max-w-5xl font-display text-h2 font-light md:text-h1">
         <GradientLead text={section.title} gradient={LIGHT_GRADIENT} />
       </h2>
-      <dl className="grid gap-10 md:grid-cols-3">
+      <dl data-reveal-items="" className="grid gap-10 md:grid-cols-3">
         {section.items.map((item) => (
           <div
             key={`${item.value}-${item.label}`}
@@ -138,7 +145,10 @@ const QuoteBlock = ({
   readonly role: string
 }) => (
   <section className="py-24 md:py-32">
-    <figure className={`${CONTAINER} flex max-w-5xl flex-col gap-8`}>
+    <figure
+      data-reveal=""
+      className={`${CONTAINER} flex max-w-5xl flex-col gap-8`}
+    >
       <blockquote className="font-display text-h3 font-light md:text-h2">
         “{quote}”
       </blockquote>
@@ -180,7 +190,7 @@ export const CaseGallery = ({
   <section aria-label="Galería" className="py-24 md:py-40">
     <div className={`${CONTAINER} flex flex-col gap-10`}>
       <Eyebrow>Galería</Eyebrow>
-      <div className="grid gap-6 md:grid-cols-5">
+      <div data-reveal-items="image" className="grid gap-6 md:grid-cols-5">
         {images.map((image, index) => (
           <Image
             key={image.url}

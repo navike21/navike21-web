@@ -9,7 +9,12 @@ import {
 } from '@shared/ui'
 import type { ReactNode } from 'react'
 
-import { playTitleEntrance, revealOnEnter, startSmoothScroll } from './scenes'
+import {
+  playTitleEntrance,
+  revealOnScroll,
+  scrollOutHero,
+  startSmoothScroll,
+} from './scenes'
 
 /** The light motion of a short page: the title rises and the rest comes in. */
 export const PageMotion = ({ children }: { readonly children: ReactNode }) => {
@@ -17,7 +22,8 @@ export const PageMotion = ({ children }: { readonly children: ReactNode }) => {
     const media = gsap.matchMedia()
     media.add(MOTION_OK, () => {
       playTitleEntrance()
-      revealOnEnter()
+      revealOnScroll()
+      scrollOutHero()
     })
     media.add(`${MOTION_OK} and ${FINE_POINTER}`, startSmoothScroll)
     document.documentElement.classList.remove('intro-pending')
