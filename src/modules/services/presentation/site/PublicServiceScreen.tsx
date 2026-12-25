@@ -8,7 +8,7 @@ import {
   SITE_CONTAINER,
   SITE_OPEN_GRAPH,
 } from '@modules/site'
-import { Eyebrow, SharedElement } from '@shared/ui'
+import { Eyebrow, LANDING_TEXT, LANDING_VEIL, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -58,17 +58,16 @@ const Hero = ({
           className="-z-20 object-cover opacity-50"
         />
       </SharedElement>
-      <span
+      <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.2))]"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-10 h-65 bg-linear-to-t from-night-950 to-transparent"
-      />
+        className={`${LANDING_VEIL} absolute inset-0 -z-10`}
+      >
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_16_32/0.96),rgb(11_16_32/0.7)_45%,rgb(11_16_32/0.2))]" />
+        <span className="absolute inset-x-0 bottom-0 h-65 bg-linear-to-t from-night-950 to-transparent" />
+      </div>
       <div
         data-hero-text=""
-        className={`${SITE_CONTAINER} flex flex-col gap-7`}
+        className={`${LANDING_TEXT} ${SITE_CONTAINER} flex flex-col gap-7`}
       >
         <Eyebrow>{`Servicio ${service.number}`}</Eyebrow>
         <h1 className="max-w-5xl font-display text-h2 font-light md:text-h1 xl:text-hero">

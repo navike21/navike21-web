@@ -50,8 +50,10 @@
  * Page transitions (React <ViewTransition>, see @shared/ui transitions).
  * The old page leaves fast so it does not compete with the new one, which
  * rises in a little later. Shared elements, like a project's cover, travel
- * from their card to their page in 0.5 s, blurring a touch mid-way to hide
- * the scaling. The header stays put as the anchor.
+ * from their card to their page in 0.8 s and slow down gently as they land,
+ * blurring a touch mid-way to hide the scaling. The hero's dark veil fades
+ * in over the moving photo and its text rises in last, so nothing pops when
+ * the photo lands. The header stays put as the anchor.
  */
 ::view-transition {
   pointer-events: none;
@@ -69,8 +71,8 @@
 
 ::view-transition-group(.shared-morph) {
   z-index: 50;
-  animation-duration: 500ms;
-  animation-timing-function: var(--ease-in-out-soft);
+  animation-duration: 800ms;
+  animation-timing-function: var(--ease-landing);
 }
 
 ::view-transition-image-pair(.shared-morph) {
@@ -84,6 +86,46 @@
 
 ::view-transition-new(.shared-morph):only-child {
   animation: 210ms var(--ease-out-soft) 150ms both page-fade-in;
+}
+
+/* Named by class, see LANDING_VEIL and LANDING_TEXT in @shared/ui. */
+.landing-veil {
+  view-transition-name: landing-veil;
+  view-transition-class: landing-veil;
+}
+
+.landing-text {
+  view-transition-name: landing-text;
+  view-transition-class: landing-text;
+}
+
+/* The hero's veil, above the landing photo: it fades in as the photo moves. */
+::view-transition-group(.landing-veil) {
+  z-index: 60;
+  animation-duration: 800ms;
+  animation-timing-function: var(--ease-landing);
+}
+
+::view-transition-new(.landing-veil) {
+  animation: 600ms var(--ease-out-soft) 150ms both page-fade-in;
+}
+
+/* The hero's text, on top: it rises in once the photo is nearly in place. */
+::view-transition-group(.landing-text) {
+  z-index: 70;
+  animation-duration: 800ms;
+  animation-timing-function: var(--ease-landing);
+}
+
+::view-transition-new(.landing-text) {
+  animation:
+    400ms var(--ease-out-soft) 400ms both page-fade-in,
+    800ms var(--ease-landing) 200ms both page-rise;
+}
+
+::view-transition-old(.landing-veil),
+::view-transition-old(.landing-text) {
+  animation: 150ms var(--ease-in-out-soft) both page-fade-out;
 }
 
 ::view-transition-group(.still-header) {
