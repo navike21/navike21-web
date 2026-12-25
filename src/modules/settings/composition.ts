@@ -1,6 +1,6 @@
 import 'server-only'
 import { getMediaCatalog } from '@modules/media'
-import { readSiteEnv } from '@shared/infrastructure/config'
+import { modeAtLaunch, readSiteEnv } from '@shared/infrastructure/config'
 import { getDatabase } from '@shared/infrastructure/database'
 
 import {
@@ -50,12 +50,17 @@ const statusDeps = () => ({
   status: createDrizzleSiteStatusRepository(getDatabase()),
 })
 
-export const getSiteMode = createModeReader({
+const readSavedMode = createModeReader({
   read: async () => (await loadSiteStatus(statusDeps()))?.mode ?? null,
   fallback: () => readSiteEnv().mode,
   now: () => Date.now(),
   ttlMs: MODE_TTL_MS,
 })
+
+/** From the launch on, En construcción counts as Normal (see modeAtLaunch). */
+export const getSiteMode = async (
+  waitUntil?: (promise: Promise<unknown>) => void,
+) => modeAtLaunch(await readSavedMode(waitUntil), new Date())
 
 /** The status for the maintenance page; SITE_* variables when none is saved. */
 export const readPublicSiteStatus = async (): Promise<

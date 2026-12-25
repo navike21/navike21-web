@@ -12,7 +12,7 @@ import type { Metadata } from 'next'
 
 const TITLE = 'navike21 · Nueva web en camino'
 const DESCRIPTION =
-  'Software, web y apps a medida para pymes y emprendedores. Abrimos el lunes 1 de marzo de 2027.'
+  'Software, web y apps a medida para pymes y emprendedores. Abrimos el viernes 1 de enero de 2027.'
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

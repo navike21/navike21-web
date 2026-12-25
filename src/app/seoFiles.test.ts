@@ -1,13 +1,24 @@
 import robots from './robots'
 import sitemap from './sitemap'
 
+vi.mock('next/server', () => ({ connection: async () => undefined }))
+
 describe('SEO files', () => {
-  it('lists the production pages in the sitemap', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('lists the production pages in the sitemap before the launch', async () => {
     // Arrange
     const build = sitemap
 
     // Act
-    const urls = build().map((entry) => entry.url)
+    const urls = (await build()).map((entry) => entry.url)
 
     // Assert
     expect(urls).toEqual([
@@ -38,12 +49,12 @@ describe('SEO files', () => {
     expect(file.rules).toEqual({ userAgent: '*', allow: '/' })
   })
 
-  it('keeps the content manager out of the sitemap', () => {
+  it('keeps the content manager out of the sitemap', async () => {
     // Arrange
     const build = sitemap
 
     // Act
-    const urls = build().map((entry) => entry.url)
+    const urls = (await build()).map((entry) => entry.url)
 
     // Assert
     expect(urls.some((url) => url.includes('/admin'))).toBe(false)

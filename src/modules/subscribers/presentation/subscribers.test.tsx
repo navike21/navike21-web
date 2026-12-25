@@ -57,7 +57,7 @@ describe('waitlist form', () => {
     // Arrange
     mocks.join.mockResolvedValue({
       status: 'success',
-      message: 'Listo, te avisaremos el lunes 1 de marzo.',
+      message: 'Listo, te avisaremos el viernes 1 de enero.',
     })
     renderForm()
 
@@ -68,7 +68,7 @@ describe('waitlist form', () => {
 
     // Assert
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Listo, te avisaremos el lunes 1 de marzo.',
+      'Listo, te avisaremos el viernes 1 de enero.',
     )
     expect(
       screen.getByRole('link', { name: 'contacto@navike21.com' }),

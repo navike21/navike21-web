@@ -9,7 +9,7 @@ export const MODE_LABELS: Record<SiteStatusMode, string> = {
 export const MODE_DESCRIPTIONS: Record<SiteStatusMode, string> = {
   live: 'La web completa, abierta al público.',
   coming_soon:
-    'La cuenta regresiva. Toda dirección lleva a ella, salvo la política de privacidad.',
+    'La cuenta regresiva. Toda dirección lleva a ella, salvo la política de privacidad. El viernes 1 de enero a las 00:00 la web se abre sola.',
   maintenance:
     'La pantalla «Estamos trabajando» en toda la web, con la hora de regreso si la pones.',
 }

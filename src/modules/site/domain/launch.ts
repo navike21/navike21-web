@@ -1,5 +1,4 @@
-/** Monday, March 1, 2027 at midnight in Lima (UTC-5): the full site opens. */
-export const LAUNCH_AT = new Date('2027-03-01T05:00:00Z')
+export { LAUNCH_AT } from '@shared/infrastructure/config/launch'
 
 export type TimeLeft = {
   readonly days: number

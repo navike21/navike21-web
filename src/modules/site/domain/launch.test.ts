@@ -1,9 +1,9 @@
 import { LAUNCH_AT, timeLeftUntil } from './launch'
 
 describe('launch countdown', () => {
-  it('opens on March 1, 2027 at midnight in Lima', () => {
+  it('opens on January 1, 2027 at midnight in Lima', () => {
     // Arrange
-    const expected = '2027-03-01T05:00:00.000Z'
+    const expected = '2027-01-01T05:00:00.000Z'
 
     // Act
     const launch = LAUNCH_AT.toISOString()
