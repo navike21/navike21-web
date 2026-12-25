@@ -14,6 +14,7 @@ export {
   readSiteEnv,
   STATUS_BYPASS_COOKIE,
 } from './siteMode'
+export { hasLaunched, LAUNCH_AT, modeAtLaunch } from './launch'
 export {
   ADMIN_PATH,
   COMING_SOON_PATH,

@@ -64,7 +64,7 @@ describe('join waitlist action', () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/admin/suscriptores')
     expect(state).toEqual({
       status: 'success',
-      message: 'Listo, te avisaremos el lunes 1 de marzo.',
+      message: 'Listo, te avisaremos el viernes 1 de enero.',
     })
   })
 
@@ -77,7 +77,7 @@ describe('join waitlist action', () => {
 
     // Assert
     expect(state.message).toBe(
-      'Este correo ya está en la lista. Te avisaremos el 1 de marzo.',
+      'Este correo ya está en la lista. Te avisaremos el 1 de enero.',
     )
   })
 
