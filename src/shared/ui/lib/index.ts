@@ -11,10 +11,11 @@ export {
 } from './motion'
 export { useReorder } from './useReorder'
 export {
-  LandingLayer,
+  LANDING_TEXT,
+  LANDING_VEIL,
   PageTransition,
   SharedElement,
   sharedName,
   StillHeader,
 } from './transitions'
-export type { LandingPart, SharedKind } from './transitions'
+export type { SharedKind } from './transitions'

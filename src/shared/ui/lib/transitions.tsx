@@ -57,28 +57,12 @@ export const PageTransition = ({
   </ViewTransition>
 )
 
-/** What eases in over a shared element as it lands on its page. */
-export type LandingPart = 'veil' | 'text'
-
 /**
- * A piece of the landing page that arrives with the shared element instead
- * of appearing once it has landed: the dark veil fades in over the moving
- * photo, then the text rises in on top. Same name on every page, so two
- * cases in a row just crossfade.
+ * Pieces of a hero that arrive with the shared element instead of appearing
+ * once it has landed: the dark veil fades in over the moving photo, then the
+ * text rises in on top (globals.css). Put the class on the element itself.
+ * A plain CSS view-transition-name, because React only names a nested
+ * <ViewTransition> that enters when it pairs with one on the old page.
  */
-export const LandingLayer = ({
-  part,
-  children,
-}: {
-  readonly part: LandingPart
-  readonly children: ReactNode
-}) => (
-  <ViewTransition
-    name={`landing-${part}`}
-    enter={`landing-${part}`}
-    share={`landing-${part}`}
-    default="none"
-  >
-    {children}
-  </ViewTransition>
-)
+export const LANDING_VEIL = 'landing-veil'
+export const LANDING_TEXT = 'landing-text'

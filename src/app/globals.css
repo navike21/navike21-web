@@ -88,6 +88,17 @@
   animation: 210ms var(--ease-out-soft) 150ms both page-fade-in;
 }
 
+/* Named by class, see LANDING_VEIL and LANDING_TEXT in @shared/ui. */
+.landing-veil {
+  view-transition-name: landing-veil;
+  view-transition-class: landing-veil;
+}
+
+.landing-text {
+  view-transition-name: landing-text;
+  view-transition-class: landing-text;
+}
+
 /* The hero's veil, above the landing photo: it fades in as the photo moves. */
 ::view-transition-group(.landing-veil) {
   z-index: 60;
