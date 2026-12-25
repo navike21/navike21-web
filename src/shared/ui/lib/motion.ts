@@ -6,6 +6,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+// On phones the address bar comes and goes while scrolling: do not measure
+// every scene again each time, it only makes the scroll stutter.
+ScrollTrigger.config({ ignoreMobileResize: true })
+
 /** Matches when the person has not asked the system for less motion. */
 export const MOTION_OK = '(prefers-reduced-motion: no-preference)'
 

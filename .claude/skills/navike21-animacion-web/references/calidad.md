@@ -11,6 +11,10 @@
 - Pantallas: 1440, 1366×768 (`short`), tablet y móvil; DevTools con CPU 4× más lenta.
 - Métricas: CLS 0 en las entradas (nada se mueve de su sitio al cargar), INP bajo en botones y menú (la animación nunca bloquea el clic).
 
+- Luces (`Glow`): sin `filter: blur`; el degradado radial ya es suave. Un blur de 40 px en luces de 900–1300 px cuesta GPU en cada cuadro de scroll.
+- `ScrollTrigger.config({ ignoreMobileResize: true })` en `motion.ts`: en móvil la barra de direcciones no obliga a medir todo otra vez.
+- Medido el 24 dic (preview, 1920×903): el código usa menos de 9 ms por cuadro al hacer scroll, sin tareas largas, CLS 0,003 y LCP 0,7 s. Para medir otra vez: un `requestAnimationFrame` que registre el tiempo entre cuadros mientras `scrollTo` baja la página, con y sin trabajo extra simulado por cuadro.
+
 ## Accesibilidad
 
 - `prefers-reduced-motion: reduce`: sin desplazamientos, zooms ni parallax; a lo sumo fundidos cortos. Usa `gsap.matchMedia()` o `MOTION_OK`. Las transiciones de vista llevan su propia regla CSS.
