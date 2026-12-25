@@ -56,3 +56,13 @@ export const PageTransition = ({
     {children}
   </ViewTransition>
 )
+
+/**
+ * Pieces of a hero that arrive with the shared element instead of appearing
+ * once it has landed: the dark veil fades in over the moving photo, then the
+ * text rises in on top (globals.css). Put the class on the element itself.
+ * A plain CSS view-transition-name, because React only names a nested
+ * <ViewTransition> that enters when it pairs with one on the old page.
+ */
+export const LANDING_VEIL = 'landing-veil'
+export const LANDING_TEXT = 'landing-text'

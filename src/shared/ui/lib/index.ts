@@ -11,6 +11,8 @@ export {
 } from './motion'
 export { useReorder } from './useReorder'
 export {
+  LANDING_TEXT,
+  LANDING_VEIL,
   PageTransition,
   SharedElement,
   sharedName,
