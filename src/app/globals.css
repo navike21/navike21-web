@@ -77,6 +77,15 @@
   animation-name: shared-via-blur;
 }
 
+/* A shared element whose partner is not on screen just fades with the page. */
+::view-transition-old(.shared-morph):only-child {
+  animation: 150ms var(--ease-in-out-soft) both page-fade-out;
+}
+
+::view-transition-new(.shared-morph):only-child {
+  animation: 210ms var(--ease-out-soft) 150ms both page-fade-in;
+}
+
 ::view-transition-group(.still-header) {
   z-index: 100;
   animation: none;
