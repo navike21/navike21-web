@@ -22,7 +22,7 @@ La web de navike21 debe sentirse "increíblemente trabajada": nada aparece de go
 1. **Los botones no se mueven de su sitio** en hover, focus ni press: nada de sombras exteriores, subidas que desplacen el layout ni bordes que cambien la caja. Si hay borde, que aparezca sin cambiar la estructura.
 2. **Flechas: 0,5 s** (`ARROW_SECONDS`), texto y flecha con la misma curva pareja `power1.inOut`. La línea se traza de izquierda a derecha y la punta sale desde la línea hacia afuera. Brillo de botones `--duration-sheen: 500ms`.
 3. **Entradas** con la curva de diseño "salida suave" `expo.out`. Tokens de duración en `theme.css`: 90 / 160 / 240 / 500 ms.
-4. **Animaciones de scroll de ida y vuelta**: lo que se enciende al bajar se apaga al subir (como el manifiesto y el footer).
+4. **Todo se anima con el scroll, de ida y vuelta** (sus palabras: "toda animación será por el scroll, eso incluye los textos y elementos"). Marca el HTML y deja que `revealOnScroll` y `scrollOutHero` (`scroll/scenes.ts`) lo animen: `data-reveal` (texto o bloque que sube), `data-reveal="image"` (foto que se abre desde un marco), `data-reveal-items` / `data-reveal-items="image"` (hijos de una lista o cuadrícula, los de una misma fila uno tras otro) y `data-hero-text` (el texto de portada se va al bajar y vuelve al subir). Las páginas sin escenas propias se envuelven en `ScrollScenes`. Lo único por tiempo es la entrada de la portada que ya está a la vista al cargar.
 5. **Nada se corta**: deja aire para descendentes (g, j, p) en máscaras; prueba en 1366×768 y en móvil.
 6. Sin Motion/Framer Motion: la arquitectura aprobada es GSAP + Lenis + transiciones de vista.
 

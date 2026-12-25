@@ -42,7 +42,7 @@ const Hero = ({
     <div
       className={`${SITE_CONTAINER} grid items-start gap-16 lg:grid-cols-[1fr_600px] lg:gap-24`}
     >
-      <div className="flex flex-col gap-7">
+      <div data-hero-text="" className="flex flex-col gap-7">
         <div data-intro="eyebrow">
           <Eyebrow>Contacto</Eyebrow>
         </div>

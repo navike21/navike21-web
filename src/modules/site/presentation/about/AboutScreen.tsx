@@ -64,6 +64,7 @@ const Hero = ({ hero }: { readonly hero: AboutScreenProps['hero'] }) => (
       <Glow className="-bottom-96 -left-104 size-[1000px]" />
     </div>
     <div
+      data-hero-text=""
       className={`${SITE_CONTAINER} flex flex-1 flex-col justify-end gap-7 pt-36 pb-24 md:pb-35`}
     >
       <div data-intro="eyebrow">

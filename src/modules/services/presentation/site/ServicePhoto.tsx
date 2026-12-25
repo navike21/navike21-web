@@ -23,6 +23,8 @@ type ServicePhotoProps = {
   readonly decorative?: boolean
   readonly fill?: boolean
   readonly priority?: boolean
+  /** Opens with the scroll, as a framed photo coming into view. */
+  readonly reveal?: boolean
 }
 
 /** The photo chosen in the gestor, or the design's photo for that service. */
@@ -33,8 +35,10 @@ export const ServicePhoto = ({
   decorative = false,
   fill = false,
   priority = false,
+  reveal = false,
 }: ServicePhotoProps) => {
   const { image } = service
+  const scroll = reveal ? { 'data-reveal': 'image' } : {}
   if (image) {
     const size = fill ? { fill } : { width: image.width, height: image.height }
     return (
@@ -44,6 +48,7 @@ export const ServicePhoto = ({
         sizes={sizes}
         priority={priority}
         className={className}
+        {...scroll}
         {...size}
       />
     )
@@ -57,6 +62,7 @@ export const ServicePhoto = ({
       fill={fill}
       priority={priority}
       className={className}
+      {...scroll}
     />
   )
 }

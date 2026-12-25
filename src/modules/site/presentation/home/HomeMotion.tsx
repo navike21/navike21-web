@@ -16,7 +16,8 @@ import {
   parallaxPhoto,
   pinChapter,
   playHeroEntrance,
-  revealOnEnter,
+  revealOnScroll,
+  scrollOutHero,
   startSmoothScroll,
   WIDE,
 } from '../scroll/scenes'
@@ -60,7 +61,8 @@ export const HomeMotion = ({ children }: HomeMotionProps) => {
         playHeroEntrance()
         driftHeroPhoto()
         lightUpWords('manifesto')
-        revealOnEnter()
+        revealOnScroll()
+        scrollOutHero()
         growProjects()
       })
       media.add(`${MOTION_OK} and ${WIDE}`, () => {

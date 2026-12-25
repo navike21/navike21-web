@@ -1,5 +1,5 @@
 import 'server-only'
-import { SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
+import { ScrollScenes, SITE_CONTAINER, SITE_OPEN_GRAPH } from '@modules/site'
 import { ArrowLabel, Eyebrow, SharedElement } from '@shared/ui'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -38,7 +38,7 @@ const CaseHero = ({ view }: { readonly view: PublicCase }) => (
       aria-hidden="true"
       className="absolute inset-x-0 bottom-0 -z-10 h-65 bg-linear-to-t from-night-950 to-transparent"
     />
-    <div className={`${SITE_CONTAINER} flex flex-col gap-7`}>
+    <div data-hero-text="" className={`${SITE_CONTAINER} flex flex-col gap-7`}>
       <Eyebrow>
         {`Proyecto ${caseNumber(view.number)}`}
         {view.card.label === '' ? null : ` · ${view.card.label}`}
@@ -70,6 +70,7 @@ const FactValue = ({ fact }: { readonly fact: CaseFact }) =>
 const CaseFacts = ({ facts }: { readonly facts: readonly CaseFact[] }) => (
   <section aria-label="Datos del proyecto" className="py-16 md:py-20">
     <dl
+      data-reveal-items=""
       className={`${SITE_CONTAINER} grid gap-8 sm:grid-cols-2 lg:grid-cols-4`}
     >
       {facts.map((fact) => (
@@ -130,7 +131,7 @@ export const PublicCaseScreen = async ({ slug }: PublicCaseScreenProps) => {
   if (!view) notFound()
 
   return (
-    <>
+    <ScrollScenes>
       <CaseHero view={view} />
       <CaseFacts facts={view.facts} />
       {view.sections.map((section) => (
@@ -138,7 +139,7 @@ export const PublicCaseScreen = async ({ slug }: PublicCaseScreenProps) => {
       ))}
       {view.gallery.length > 0 ? <CaseGallery images={view.gallery} /> : null}
       {view.next ? <NextCase next={view.next} /> : null}
-    </>
+    </ScrollScenes>
   )
 }
 

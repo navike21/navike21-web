@@ -4,6 +4,7 @@ import { loadPublicSiteSettings } from '@modules/settings'
 import {
   HighlightedText,
   LightUpWords,
+  ScrollScenes,
   SITE_CONTAINER,
   SITE_OPEN_GRAPH,
 } from '@modules/site'
@@ -65,7 +66,10 @@ const Hero = ({
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 -z-10 h-65 bg-linear-to-t from-night-950 to-transparent"
       />
-      <div className={`${SITE_CONTAINER} flex flex-col gap-7`}>
+      <div
+        data-hero-text=""
+        className={`${SITE_CONTAINER} flex flex-col gap-7`}
+      >
         <Eyebrow>{`Servicio ${service.number}`}</Eyebrow>
         <h1 className="max-w-5xl font-display text-h2 font-light md:text-h1 xl:text-hero">
           {lead}
@@ -88,7 +92,10 @@ const Problem = ({ intro }: { readonly intro: string }) => (
   <section aria-label="Qué resolvemos" className="py-24 md:py-40">
     <div className={`${SITE_CONTAINER} flex flex-col gap-8`}>
       <Eyebrow>Qué resolvemos</Eyebrow>
-      <p className="max-w-5xl font-display text-h2 font-light md:text-statement">
+      <p
+        data-reveal=""
+        className="max-w-5xl font-display text-h2 font-light md:text-statement"
+      >
         {intro}
       </p>
     </div>
@@ -113,7 +120,10 @@ const Includes = ({ service }: { readonly service: PublicService }) => (
           </LightUpWords>
         </h2>
       </div>
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ol
+        data-reveal-items=""
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {service.includes.map((item, index) => (
           <li
             key={item.title}
@@ -143,7 +153,7 @@ const Steps = () => (
     <div
       className={`${SITE_CONTAINER} grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20`}
     >
-      <div className="flex flex-col gap-6">
+      <div data-reveal="" className="flex flex-col gap-6">
         <Eyebrow tone="light">Cómo lo hacemos</Eyebrow>
         <h2
           id="steps-title"
@@ -156,7 +166,7 @@ const Steps = () => (
           .
         </h2>
       </div>
-      <ol className="flex flex-col">
+      <ol data-reveal-items="" className="flex flex-col">
         {STEPS.map((step, index) => (
           <li
             key={step.title}
@@ -193,13 +203,13 @@ export const PublicServiceScreen = async ({
   if (!service) notFound()
 
   return (
-    <>
+    <ScrollScenes>
       <Hero service={service} whatsappNumber={contact.whatsappNumber} />
       {service.intro === '' ? null : <Problem intro={service.intro} />}
       {service.includes.length > 0 ? <Includes service={service} /> : null}
       <Steps />
       <RelatedProjectSection category={service.key} />
-    </>
+    </ScrollScenes>
   )
 }
 

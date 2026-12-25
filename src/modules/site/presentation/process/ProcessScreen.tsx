@@ -39,7 +39,10 @@ const Hero = ({ hero }: { readonly hero: ProcessScreenProps['hero'] }) => (
       <Glow color="violet" className="-top-50 -left-125 size-[1300px]" />
       <Glow className="-top-88 -right-40 size-[900px]" />
     </div>
-    <div className={`${SITE_CONTAINER} flex flex-col gap-10 md:gap-14`}>
+    <div
+      data-hero-text=""
+      className={`${SITE_CONTAINER} flex flex-col gap-10 md:gap-14`}
+    >
       <div data-intro="eyebrow">
         <Eyebrow>Cómo trabajamos</Eyebrow>
       </div>
