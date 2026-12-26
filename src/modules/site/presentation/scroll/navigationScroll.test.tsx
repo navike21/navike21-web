@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 
+import { shouldScrollToTop } from './navigationScroll'
 import { ScrollToTop } from './ScrollToTop'
-import { shouldScrollToTop } from './scrollToTop'
 
 let pathname = '/'
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }))

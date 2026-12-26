@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useLayoutEffect } from 'react'
 
-import { shouldScrollToTop } from './scrollToTop'
+import { shouldScrollToTop } from './navigationScroll'
 
 /*
  * Kept across remounts: the template that holds this remounts on every
