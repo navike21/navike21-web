@@ -1,3 +1,1 @@
-import { purgeExpiredMessagesJob } from '@modules/contact'
-
-export const POST = purgeExpiredMessagesJob
+export { purgeExpiredMessagesJob as POST } from '@modules/contact'
