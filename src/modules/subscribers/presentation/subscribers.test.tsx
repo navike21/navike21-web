@@ -220,7 +220,7 @@ describe('launch notice card', () => {
     // Assert
     expect(
       screen.getByText(
-        'Se activa el viernes 1 de enero a las 00:00 (hora de Lima).',
+        'Sale solo el viernes 1 de enero a las 9:00 (hora de Lima). Este botón queda de respaldo desde las 00:00.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enviar aviso' })).toBeDisabled()
