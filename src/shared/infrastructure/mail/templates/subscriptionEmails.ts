@@ -84,3 +84,43 @@ export const subscriptionWelcomeEmail = ({
     unsubscribeUrl,
   },
 })
+
+type LaunchNoticeInput = {
+  readonly name?: string
+  readonly siteUrl: URL
+}
+
+/** The one email the waitlist promised, sent on launch day. */
+export const launchNoticeEmail = ({
+  name,
+  siteUrl,
+}: LaunchNoticeInput): EmailTemplate => ({
+  subject: 'navike21.com ya está abierta',
+  preview: 'Abrimos hoy, viernes 1 de enero. Ya puedes visitarnos.',
+  eyebrow: 'Lista de espera',
+  title: 'Ya abrimos',
+  blocks: [
+    {
+      kind: 'paragraphs',
+      items: [
+        greeting(name),
+        'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero.',
+        'Ya puedes ver nuestros servicios y los proyectos que hemos hecho, y escribirnos si tienes una idea en mente.',
+      ],
+    },
+    {
+      kind: 'button',
+      action: { label: 'Visitar navike21.com', url: siteUrl },
+    },
+    {
+      kind: 'note',
+      tone: 'info',
+      text: 'Este es el único correo que te enviamos por la lista de espera, como te prometimos.',
+    },
+    { kind: 'signature', closing: 'Un saludo,', name: 'El equipo de navike21' },
+  ],
+  footer: {
+    reason:
+      'Recibes este correo porque dejaste tu dirección en la lista de espera de navike21.com.',
+  },
+})
