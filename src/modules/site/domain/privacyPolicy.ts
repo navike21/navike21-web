@@ -149,7 +149,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '7. Cuánto tiempo los guardamos',
     blocks: [
       paragraph(
-        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde que los recibimos: cada día, un proceso automático borra los mensajes que cumplen ese plazo. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
+        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde que los recibimos. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
       ),
       paragraph(
         'Google Analytics guarda los datos de cada visita durante 14 meses y luego los borra. Sus cookies duran hasta 2 años en tu navegador, salvo que las borres antes.',
