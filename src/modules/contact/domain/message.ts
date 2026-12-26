@@ -13,6 +13,16 @@ export type ServiceInterest = (typeof SERVICE_INTERESTS)[number]
 export const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'] as const
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number]
 
+/** The privacy policy keeps a message at most this long after it arrives. */
+const MESSAGE_RETENTION_YEARS = 2
+
+/** Messages received before this moment have passed their retention. */
+export const retentionCutoff = (now: Date): Date => {
+  const cutoff = new Date(now)
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - MESSAGE_RETENTION_YEARS)
+  return cutoff
+}
+
 export const MESSAGE_LIMITS = {
   name: 80,
   contact: 120,

@@ -1,6 +1,17 @@
 import 'server-only'
 import type { Database } from '@shared/infrastructure/database'
-import { and, count, desc, eq, gte, ilike, ne, or, type SQL } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  lt,
+  ne,
+  or,
+  type SQL,
+} from 'drizzle-orm'
 
 import type { ContactMessage } from '../domain/message'
 import type { MessageFilter, MessageRepository } from '../domain/messagePorts'
@@ -96,5 +107,12 @@ export const createDrizzleMessageRepository = (
       .where(eq(messages.id, id))
       .returning({ id: messages.id })
     return rows.length > 0
+  },
+  async deleteReceivedBefore(date) {
+    const rows = await db
+      .delete(messages)
+      .where(lt(messages.createdAt, date))
+      .returning({ id: messages.id })
+    return rows.length
   },
 })
