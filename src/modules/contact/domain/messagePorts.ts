@@ -21,6 +21,8 @@ export interface MessageRepository {
   setStatus(id: string, status: MessageStatus): Promise<void>
   markAutoReplySent(id: string): Promise<void>
   countSince(ipHash: string, since: Date): Promise<number>
+  /** False when there was no message with that id. */
+  delete(id: string): Promise<boolean>
 }
 
 /** Sends the emails; each returns false when the mail could not go out. */

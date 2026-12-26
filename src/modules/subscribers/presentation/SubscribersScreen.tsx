@@ -1,10 +1,11 @@
 import 'server-only'
-import { requireUser } from '@modules/auth'
-import { LockIcon, SearchIcon } from '@shared/ui'
+import { canManageUsers, requireUser } from '@modules/auth'
+import { DeleteButton, LockIcon, SearchIcon } from '@shared/ui'
 
 import { listSubscribers } from '../application/subscriberUseCases'
 import { getSubscriberDeps } from '../composition'
 import { SUBSCRIBER_LIMITS } from '../domain/subscriber'
+import { deleteSubscriberAction } from './subscriberActions'
 import { formatConsentDate, SOURCE_LABELS } from './subscriberLabels'
 
 const headerClassName =
@@ -29,7 +30,8 @@ const countLabel = (total: number, shown: number): string => {
 export const SubscribersScreen = async ({
   searchParams,
 }: SubscribersScreenProps) => {
-  await requireUser()
+  const user = await requireUser()
+  const canDelete = canManageUsers(user.role)
   const search = searchOf(searchParams['q'])
   const { subscribers, total } = await listSubscribers(getSubscriberDeps(), {
     search,
@@ -92,6 +94,11 @@ export const SubscribersScreen = async ({
                 <th scope="col" className={headerClassName}>
                   Aceptó el
                 </th>
+                {canDelete ? (
+                  <th scope="col" className={headerClassName}>
+                    <span className="sr-only">Acciones</span>
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -111,6 +118,17 @@ export const SubscribersScreen = async ({
                   >
                     {formatConsentDate(subscriber.consentAt)}
                   </td>
+                  {canDelete ? (
+                    <td className="px-5 py-2 text-right">
+                      <DeleteButton
+                        id={subscriber.id}
+                        action={deleteSubscriberAction}
+                        accessibleLabel={`Borrar ${subscriber.email}`}
+                        title={`¿Borrar ${subscriber.email}?`}
+                        detail="Se borra para siempre de la lista. Hazlo después del aviso del lanzamiento o si la persona lo pide."
+                      />
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
@@ -124,7 +142,7 @@ export const SubscribersScreen = async ({
       <p className="flex items-center gap-2.5 rounded-field border border-line-subtle px-4 py-3 text-admin-small text-content-secondary">
         <LockIcon width={16} height={16} className="shrink-0" />
         Son datos personales (Ley 29733). Úsalos solo para el aviso del
-        lanzamiento que prometimos.
+        lanzamiento que prometimos y bórralos después de enviarlo.
       </p>
     </div>
   )

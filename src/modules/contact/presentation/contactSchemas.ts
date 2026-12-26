@@ -50,6 +50,8 @@ export const contactFormSchema = z.object({
   startedAt: z.coerce.number().int().nonnegative(),
 })
 
+export const deleteMessageSchema = z.object({ id: z.uuid() })
+
 export const statusFormSchema = z.object({
   id: z.uuid(),
   status: z.enum(MESSAGE_STATUSES),

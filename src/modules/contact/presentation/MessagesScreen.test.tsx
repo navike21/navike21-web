@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import type * as ContactUseCases from '../application/contactUseCases'
 import type { ContactMessage } from '../domain/message'
@@ -32,7 +33,12 @@ const mocks = vi.hoisted(() => ({
   countNewMessages: vi.fn<UseCases['countNewMessages']>(),
 }))
 
-vi.mock('@modules/auth', () => ({ requireUser: async () => ({}) }))
+const auth = vi.hoisted(() => ({ role: 'editor' }))
+
+vi.mock('@modules/auth', () => ({
+  requireUser: async () => ({ role: auth.role }),
+  canManageUsers: (role: unknown) => role === 'admin',
+}))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn<() => void>() }),
 }))
@@ -40,6 +46,7 @@ vi.mock('../application/contactUseCases', () => mocks)
 vi.mock('../composition', () => ({ getContactDeps: () => ({}) }))
 vi.mock('./contactActions', () => ({
   setMessageStatusAction: vi.fn<() => void>(),
+  deleteMessageAction: vi.fn<() => Promise<{ status: 'idle' }>>(),
 }))
 
 const COUNTS = { new: 1, all: 2, replied: 0, archived: 0 }
@@ -109,6 +116,30 @@ describe('messages screen', () => {
     expect(
       within(detail).getByRole('button', { name: /Archivar/ }),
     ).toBeInTheDocument()
+  })
+
+  it('lets only an admin delete the open message, after asking', async () => {
+    // Arrange
+    mocks.openMessage.mockResolvedValue(message())
+    render(await MessagesScreen({ searchParams: { id: ID } }))
+    expect(
+      screen.queryByRole('button', { name: 'Borrar' }),
+    ).not.toBeInTheDocument()
+    cleanup()
+    auth.role = 'admin'
+
+    // Act
+    render(await MessagesScreen({ searchParams: { id: ID } }))
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar' }))
+
+    // Assert
+    expect(
+      screen.getByRole('dialog', { name: '¿Borrar el mensaje de María Ríos?' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Sí, borrar' }),
+    ).toBeInTheDocument()
+    auth.role = 'editor'
   })
 
   it('offers to restore an archived message that left only WhatsApp', async () => {

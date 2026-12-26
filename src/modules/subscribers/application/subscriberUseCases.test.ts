@@ -1,6 +1,7 @@
 import type { Subscriber } from '../domain/subscriber'
 import type { SubscriberRepository } from '../domain/subscriberPorts'
 import {
+  deleteSubscriber,
   joinWaitlist,
   listSubscribers,
   type SubscriberDeps,
@@ -19,6 +20,7 @@ const SUBSCRIBER: Subscriber = {
 
 const add = vi.fn<SubscriberRepository['add']>()
 const countSince = vi.fn<SubscriberRepository['countSince']>()
+const remove = vi.fn<SubscriberRepository['delete']>()
 
 const repository = ({
   saved = 'added',
@@ -29,9 +31,11 @@ const repository = ({
 } = {}): SubscriberRepository => {
   add.mockReset().mockResolvedValue(saved)
   countSince.mockReset().mockResolvedValue(recent)
+  remove.mockReset().mockResolvedValue(true)
   return {
     add,
     countSince,
+    delete: remove,
     list: async () => [SUBSCRIBER],
     count: async () => 1,
   }
@@ -106,5 +110,34 @@ describe('list subscribers', () => {
 
     // Assert
     expect(result).toEqual({ subscribers: [SUBSCRIBER], total: 1 })
+  })
+})
+
+describe('delete subscriber', () => {
+  it('removes the email for good', async () => {
+    // Arrange
+    const subscribers = repository()
+
+    // Act
+    const result = await deleteSubscriber(depsWith(subscribers), SUBSCRIBER.id)
+
+    // Assert
+    expect(result).toEqual({ ok: true, value: undefined })
+    expect(remove).toHaveBeenCalledWith(SUBSCRIBER.id)
+  })
+
+  it('reports an email that is no longer there', async () => {
+    // Arrange
+    const subscribers = repository()
+    remove.mockResolvedValue(false)
+
+    // Act
+    const result = await deleteSubscriber(depsWith(subscribers), SUBSCRIBER.id)
+
+    // Assert
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'SUBSCRIBER_NOT_FOUND' },
+    })
   })
 })
