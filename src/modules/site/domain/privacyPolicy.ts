@@ -183,7 +183,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '9. Cómo los protegemos',
     blocks: [
       paragraph(
-        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash.',
+        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash. Solo la persona administradora del equipo puede borrar mensajes y correos de la lista de espera, y lo hace cuando vencen los plazos de esta política o cuando nos lo pides.',
       ),
     ],
   },

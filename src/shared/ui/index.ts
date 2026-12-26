@@ -49,7 +49,7 @@ export { Tabs } from './molecules/tabs'
 export type { TabItem } from './molecules/tabs'
 
 // Organisms
-export { ConfirmDialog, Dialog } from './organisms/dialog'
+export { ConfirmDialog, DeleteButton, Dialog } from './organisms/dialog'
 export type { DialogSize, DialogTone } from './organisms/dialog'
 export { clearToasts, dismissToast, toast, Toaster } from './organisms/toaster'
 export type { ToastTone } from './organisms/toaster'
