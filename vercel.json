@@ -3,5 +3,23 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
-  "github": { "autoJobCancelation": true }
+  "github": {
+    "autoJobCancelation": true
+  },
+  "functions": {
+    "src/app/api/limpieza-de-mensajes/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "limpieza-de-mensajes": {
+      "schedule": "0 3 * * *",
+      "timezone": "America/Lima",
+      "function": "api/limpieza-de-mensajes"
+    }
+  }
 }

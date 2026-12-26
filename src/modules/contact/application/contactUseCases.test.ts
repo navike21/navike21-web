@@ -7,6 +7,7 @@ import type {
 import {
   countNewMessages,
   deleteMessage,
+  purgeExpiredMessages,
   listInbox,
   openMessage,
   setMessageStatus,
@@ -70,6 +71,9 @@ const createDeps = ({
     ),
     countSince: vi.fn<MessageRepository['countSince']>(async () => recent),
     delete: vi.fn<MessageRepository['delete']>(async () => stored !== null),
+    deleteReceivedBefore: vi.fn<MessageRepository['deleteReceivedBefore']>(
+      async () => 3,
+    ),
   } satisfies MessageRepository
   const notifier = {
     notifyTeam: vi.fn<ContactNotifier['notifyTeam']>(async () => true),
@@ -252,5 +256,21 @@ describe('deleting a message', () => {
 
     // Assert
     expect(result).toEqual({ ok: false, error: { code: 'MESSAGE_NOT_FOUND' } })
+  })
+})
+
+describe('purging expired messages', () => {
+  it('deletes what arrived more than two years ago', async () => {
+    // Arrange
+    const { deps, messages } = createDeps()
+
+    // Act
+    const deleted = await purgeExpiredMessages(deps)
+
+    // Assert
+    expect(deleted).toBe(3)
+    expect(messages.deleteReceivedBefore).toHaveBeenCalledWith(
+      new Date('2024-12-19T14:24:00Z'),
+    )
   })
 })

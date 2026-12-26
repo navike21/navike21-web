@@ -149,7 +149,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '7. Cuánto tiempo los guardamos',
     blocks: [
       paragraph(
-        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde nuestra última comunicación. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
+        'Guardamos tus mensajes mientras sea necesario para atender tu consulta y, como máximo, dos años desde que los recibimos: cada día, un proceso automático borra los mensajes que cumplen ese plazo. Si llegamos a trabajar juntos, conservaremos los datos que exijan las normas tributarias y contables durante los plazos que estas fijen. Pasado ese tiempo, los eliminamos o los anonimizamos. El correo de la lista de espera lo borramos después de enviarte el aviso del lanzamiento, o antes si nos lo pides.',
       ),
       paragraph(
         'Google Analytics guarda los datos de cada visita durante 14 meses y luego los borra. Sus cookies duran hasta 2 años en tu navegador, salvo que las borres antes.',
@@ -183,7 +183,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '9. Cómo los protegemos',
     blocks: [
       paragraph(
-        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash. Solo la persona administradora del equipo puede borrar mensajes y correos de la lista de espera, y lo hace cuando vencen los plazos de esta política o cuando nos lo pides.',
+        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash. Solo la persona administradora del equipo puede borrar mensajes y correos de la lista de espera, por ejemplo cuando nos pides que borremos tus datos.',
       ),
     ],
   },

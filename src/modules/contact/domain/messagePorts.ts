@@ -23,6 +23,8 @@ export interface MessageRepository {
   countSince(ipHash: string, since: Date): Promise<number>
   /** False when there was no message with that id. */
   delete(id: string): Promise<boolean>
+  /** Deletes every message received before the date; returns how many. */
+  deleteReceivedBefore(date: Date): Promise<number>
 }
 
 /** Sends the emails; each returns false when the mail could not go out. */
