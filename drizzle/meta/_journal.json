@@ -85,6 +85,13 @@
       "when": 1798123525965,
       "tag": "0011_logos_svg",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798268637415,
+      "tag": "0012_launch_notice",
+      "breakpoints": true
     }
   ]
 }

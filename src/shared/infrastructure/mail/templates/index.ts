@@ -11,6 +11,7 @@ export {
 } from './contactEmails'
 export type { ContactMessage } from './contactEmails'
 export {
+  launchNoticeEmail,
   subscriptionConfirmEmail,
   subscriptionWelcomeEmail,
 } from './subscriptionEmails'

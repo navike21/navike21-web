@@ -26,6 +26,10 @@ export const subscribersTable = pgTable(
     consentAt: timestamp('consent_at', { withTimezone: true }).notNull(),
     ipHash: text('ip_hash').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    /** When the one launch email went out; null until then. */
+    launchNoticeSentAt: timestamp('launch_notice_sent_at', {
+      withTimezone: true,
+    }),
   },
   (table) => [
     uniqueIndex('subscribers_email_idx').on(table.email),
