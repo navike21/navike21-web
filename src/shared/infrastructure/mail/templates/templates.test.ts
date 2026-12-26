@@ -267,7 +267,7 @@ describe('email templates', () => {
   })
 
   describe('subscription emails', () => {
-    it('tells the waitlist that the site opened earlier than announced', () => {
+    it('tells the waitlist that the site is open', () => {
       // Arrange
       const siteUrl = new URL('https://navike21.com/')
 
@@ -280,7 +280,7 @@ describe('email templates', () => {
         kind: 'paragraphs',
         items: [
           'Hola, Ana.',
-          'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero, antes del 1 de marzo que anunciamos al principio.',
+          'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero.',
           'Ya puedes ver nuestros servicios y los proyectos que hemos hecho, y escribirnos si tienes una idea en mente.',
         ],
       })

@@ -96,7 +96,7 @@ export const launchNoticeEmail = ({
   siteUrl,
 }: LaunchNoticeInput): EmailTemplate => ({
   subject: 'navike21.com ya está abierta',
-  preview: 'Abrimos hoy, 1 de enero, antes de lo que anunciamos.',
+  preview: 'Abrimos hoy, viernes 1 de enero. Ya puedes visitarnos.',
   eyebrow: 'Lista de espera',
   title: 'Ya abrimos',
   blocks: [
@@ -104,7 +104,7 @@ export const launchNoticeEmail = ({
       kind: 'paragraphs',
       items: [
         greeting(name),
-        'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero, antes del 1 de marzo que anunciamos al principio.',
+        'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero.',
         'Ya puedes ver nuestros servicios y los proyectos que hemos hecho, y escribirnos si tienes una idea en mente.',
       ],
     },
