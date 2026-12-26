@@ -96,5 +96,5 @@ export function proxy(request: NextRequest, event: BackgroundWork) {
 
 export const config = {
   // Pages only: Next.js and Vercel files, public images and anything with an extension skip it.
-  matcher: ['/((?!_next/|_vercel/|images/|brand/|.*[.][a-z0-9]+$).*)'],
+  matcher: ['/((?!_next/|_vercel/|api/|images/|brand/|.*[.][a-z0-9]+$).*)'],
 }

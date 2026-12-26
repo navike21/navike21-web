@@ -1,4 +1,9 @@
-import { initialsOf, parseContactPoint, whatsappNumberOf } from './message'
+import {
+  initialsOf,
+  parseContactPoint,
+  retentionCutoff,
+  whatsappNumberOf,
+} from './message'
 
 describe('contact message rules', () => {
   it('reads an email in any case and a phone with spaces or a plus sign', () => {
@@ -47,5 +52,15 @@ describe('contact message rules', () => {
 
     // Assert
     expect(initials).toBe('MR')
+  })
+})
+
+describe('message retention', () => {
+  it('ends two years after the message arrived, on the same day', () => {
+    // Act
+    const cutoff = retentionCutoff(new Date('2028-02-29T08:00:00Z'))
+
+    // Assert
+    expect(cutoff).toEqual(new Date('2026-03-01T08:00:00Z'))
   })
 })

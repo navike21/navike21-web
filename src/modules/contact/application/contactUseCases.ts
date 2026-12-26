@@ -2,6 +2,7 @@ import { err, HOUR_MS, ok, type Clock, type Result } from '@shared/domain'
 
 import {
   MESSAGE_LIMITS,
+  retentionCutoff,
   type ContactMessage,
   type ContactPoint,
   type MessageStatus,
@@ -118,6 +119,12 @@ export const deleteMessage = async (
   (await deps.messages.delete(id))
     ? ok(undefined)
     : err({ code: 'MESSAGE_NOT_FOUND' })
+
+/** Runs every day: deletes the messages that passed the policy's two years. */
+export const purgeExpiredMessages = async (
+  deps: Pick<ContactDeps, 'messages' | 'clock'>,
+): Promise<number> =>
+  deps.messages.deleteReceivedBefore(retentionCutoff(deps.clock()))
 
 export const countNewMessages = async (
   deps: Pick<ContactDeps, 'messages'>,
