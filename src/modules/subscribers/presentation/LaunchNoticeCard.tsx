@@ -59,7 +59,7 @@ export const LaunchNoticeCard = ({
         <p className="text-admin-small text-content-tertiary">
           {launched
             ? launchNoticeProgress(total, sent)
-            : 'Se activa el viernes 1 de enero a las 00:00 (hora de Lima).'}
+            : 'Sale solo el viernes 1 de enero a las 9:00 (hora de Lima). Este botón queda de respaldo desde las 00:00.'}
         </p>
         <Button
           disabled={!launched || pending === 0}
