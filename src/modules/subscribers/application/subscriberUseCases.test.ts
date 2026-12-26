@@ -34,6 +34,10 @@ const repository = ({
     countSince,
     list: async () => [SUBSCRIBER],
     count: async () => 1,
+    launchNoticeStatus: async () => ({ total: 1, sent: 0 }),
+    pendingLaunchNotice: async () => [],
+    claimLaunchNotice: async () => true,
+    releaseLaunchNotice: async () => undefined,
   }
 }
 

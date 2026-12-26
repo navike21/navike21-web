@@ -13,11 +13,27 @@ const mocks = vi.hoisted(() => ({
     (state: unknown, formData: FormData) => Promise<Record<string, unknown>>
   >(),
   list: vi.fn<UseCases['listSubscribers']>(),
-  requireUser: vi.fn<() => Promise<unknown>>(async () => ({})),
+  requireUser: vi.fn<() => Promise<unknown>>(async () => ({ role: 'editor' })),
+  noticeStatus: vi.fn<() => Promise<{ total: number; sent: number }>>(
+    async () => ({ total: 3, sent: 1 }),
+  ),
+  hasLaunched: vi.fn<() => boolean>(() => false),
 }))
 
 vi.mock('./waitlistActions', () => ({ joinWaitlistAction: mocks.join }))
-vi.mock('@modules/auth', () => ({ requireUser: mocks.requireUser }))
+vi.mock('@modules/auth', () => ({
+  requireUser: mocks.requireUser,
+  canManageUsers: (role: string) => role === 'admin',
+}))
+vi.mock('@shared/infrastructure/config', () => ({
+  hasLaunched: mocks.hasLaunched,
+}))
+vi.mock('./launchNoticeActions', () => ({
+  sendLaunchNoticeAction: vi.fn<() => Promise<unknown>>(),
+}))
+vi.mock('../application/launchNoticeUseCases', () => ({
+  getLaunchNoticeStatus: mocks.noticeStatus,
+}))
 vi.mock('../application/subscriberUseCases', () => ({
   listSubscribers: mocks.list,
 }))
@@ -145,5 +161,55 @@ describe('subscribers screen', () => {
     expect(formatConsentDate(new Date('2026-09-02T23:05:00Z'))).toBe(
       '2 set 2026, 18:05',
     )
+  })
+})
+
+describe('launch notice card', () => {
+  beforeEach(() => {
+    mocks.list.mockResolvedValue({ subscribers: [SUBSCRIBER], total: 3 })
+  })
+
+  it('stays hidden from editors', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'editor' })
+
+    // Act
+    render(await SubscribersScreen({ searchParams: {} }))
+
+    // Assert
+    expect(screen.queryByText('Aviso de apertura')).not.toBeInTheDocument()
+    expect(mocks.noticeStatus).not.toHaveBeenCalled()
+  })
+
+  it('waits for the launch before it lets the admin send', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+    mocks.hasLaunched.mockReturnValueOnce(false)
+
+    // Act
+    render(await SubscribersScreen({ searchParams: {} }))
+
+    // Assert
+    expect(
+      screen.getByText(
+        'Se activa el viernes 1 de enero a las 00:00 (hora de Lima).',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enviar aviso' })).toBeDisabled()
+  })
+
+  it('shows the progress once the site is open', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+    mocks.hasLaunched.mockReturnValueOnce(true)
+
+    // Act
+    render(await SubscribersScreen({ searchParams: {} }))
+
+    // Assert
+    expect(
+      screen.getByText('Aviso enviado a 1 de 3 personas.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enviar aviso' })).toBeEnabled()
   })
 })
