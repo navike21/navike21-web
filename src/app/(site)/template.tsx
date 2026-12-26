@@ -1,3 +1,4 @@
+import { ScrollToTop } from '@modules/site'
 import { PageTransition } from '@shared/ui'
 import type { ReactNode } from 'react'
 
@@ -7,5 +8,10 @@ export default function Template({
 }: {
   readonly children: ReactNode
 }) {
-  return <PageTransition>{children}</PageTransition>
+  return (
+    <>
+      <ScrollToTop />
+      <PageTransition>{children}</PageTransition>
+    </>
+  )
 }
