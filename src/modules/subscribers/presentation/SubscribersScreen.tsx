@@ -1,10 +1,13 @@
 import 'server-only'
 import { canManageUsers, requireUser } from '@modules/auth'
+import { hasLaunched } from '@shared/infrastructure/config'
 import { DeleteButton, LockIcon, SearchIcon } from '@shared/ui'
 
+import { getLaunchNoticeStatus } from '../application/launchNoticeUseCases'
 import { listSubscribers } from '../application/subscriberUseCases'
 import { getSubscriberDeps } from '../composition'
 import { SUBSCRIBER_LIMITS } from '../domain/subscriber'
+import { LaunchNoticeCard } from './LaunchNoticeCard'
 import { deleteSubscriberAction } from './subscriberActions'
 import { formatConsentDate, SOURCE_LABELS } from './subscriberLabels'
 
@@ -31,11 +34,14 @@ export const SubscribersScreen = async ({
   searchParams,
 }: SubscribersScreenProps) => {
   const user = await requireUser()
-  const canDelete = canManageUsers(user.role)
+  const isAdmin = canManageUsers(user.role)
+  const canDelete = isAdmin
   const search = searchOf(searchParams['q'])
-  const { subscribers, total } = await listSubscribers(getSubscriberDeps(), {
-    search,
-  })
+  const deps = getSubscriberDeps()
+  const [{ subscribers, total }, notice] = await Promise.all([
+    listSubscribers(deps, { search }),
+    isAdmin ? getLaunchNoticeStatus(deps) : null,
+  ])
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,6 +57,14 @@ export const SubscribersScreen = async ({
           aceptaron recibir noticias.
         </p>
       </header>
+
+      {notice ? (
+        <LaunchNoticeCard
+          total={notice.total}
+          sent={notice.sent}
+          launched={hasLaunched(new Date())}
+        />
+      ) : null}
 
       <form
         aria-label="Buscar suscriptores"

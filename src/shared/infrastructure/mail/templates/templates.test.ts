@@ -6,6 +6,7 @@ import {
   emailChangedNoticeEmail,
   passwordChangedEmail,
   passwordResetEmail,
+  launchNoticeEmail,
   subscriptionConfirmEmail,
   subscriptionWelcomeEmail,
   type ContactMessage,
@@ -266,6 +267,30 @@ describe('email templates', () => {
   })
 
   describe('subscription emails', () => {
+    it('tells the waitlist that the site opened earlier than announced', () => {
+      // Arrange
+      const siteUrl = new URL('https://navike21.com/')
+
+      // Act
+      const template = launchNoticeEmail({ name: 'Ana María', siteUrl })
+
+      // Assert
+      expect(template.subject).toBe('navike21.com ya está abierta')
+      expect(template.blocks[0]).toEqual({
+        kind: 'paragraphs',
+        items: [
+          'Hola, Ana.',
+          'Te apuntaste para que te avisáramos cuando abriera navike21.com. Abrimos hoy, viernes 1 de enero, antes del 1 de marzo que anunciamos al principio.',
+          'Ya puedes ver nuestros servicios y los proyectos que hemos hecho, y escribirnos si tienes una idea en mente.',
+        ],
+      })
+      expect(template.blocks).toContainEqual({
+        kind: 'button',
+        action: { label: 'Visitar navike21.com', url: siteUrl },
+      })
+      expect(template.footer.unsubscribeUrl).toBeUndefined()
+    })
+
     it('asks to confirm the address before subscribing', () => {
       // Arrange
       const input = { email: 'maria@correo.com', confirmUrl: LINK }
