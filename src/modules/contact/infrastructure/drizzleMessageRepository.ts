@@ -90,4 +90,11 @@ export const createDrizzleMessageRepository = (
       .where(and(eq(messages.ipHash, ipHash), gte(messages.createdAt, since)))
     return row?.total ?? 0
   },
+  async delete(id) {
+    const rows = await db
+      .delete(messages)
+      .where(eq(messages.id, id))
+      .returning({ id: messages.id })
+    return rows.length > 0
+  },
 })

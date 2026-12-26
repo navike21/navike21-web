@@ -111,4 +111,11 @@ export const createDrizzleSubscriberRepository = (
         and(eq(subscribers.id, id), isNotNull(subscribers.launchNoticeSentAt)),
       )
   },
+  async delete(id) {
+    const rows = await db
+      .delete(subscribers)
+      .where(eq(subscribers.id, id))
+      .returning({ id: subscribers.id })
+    return rows.length > 0
+  },
 })

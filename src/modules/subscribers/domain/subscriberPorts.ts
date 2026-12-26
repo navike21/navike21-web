@@ -15,6 +15,8 @@ export interface SubscriberRepository {
   list(query: SubscriberQuery): Promise<readonly Subscriber[]>
   count(): Promise<number>
   countSince(ipHash: string, since: Date): Promise<number>
+  /** False when there was no subscriber with that id. */
+  delete(id: string): Promise<boolean>
   launchNoticeStatus(): Promise<LaunchNoticeStatus>
   /** Oldest sign-ups first, only those who have not had the notice. */
   pendingLaunchNotice(limit: number): Promise<readonly LaunchNoticeRecipient[]>

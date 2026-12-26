@@ -64,3 +64,14 @@ export const listSubscribers = async (
   ])
   return { subscribers, total }
 }
+
+export type DeleteSubscriberError = { readonly code: 'SUBSCRIBER_NOT_FOUND' }
+
+/** Removes the email for good: after the launch notice or on request. */
+export const deleteSubscriber = async (
+  deps: Pick<SubscriberDeps, 'subscribers'>,
+  id: string,
+): Promise<Result<void, DeleteSubscriberError>> =>
+  (await deps.subscribers.delete(id))
+    ? ok(undefined)
+    : err({ code: 'SUBSCRIBER_NOT_FOUND' })

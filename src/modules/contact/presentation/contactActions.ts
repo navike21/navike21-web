@@ -1,17 +1,20 @@
 'use server'
 
-import { requireUser } from '@modules/auth'
+import { canManageUsers, requireUser } from '@modules/auth'
 import { readSenderIp } from '@shared/infrastructure/request'
 import type { FormState } from '@shared/ui'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
 import {
+  deleteMessage,
   setMessageStatus,
   submitContactMessage,
 } from '../application/contactUseCases'
 import { getContactDeps, hashSenderIp } from '../composition'
 import {
   contactFormSchema,
+  deleteMessageSchema,
   MIN_FILL_MS,
   statusFormSchema,
 } from './contactSchemas'
@@ -75,4 +78,23 @@ export const setMessageStatusAction = async (
   if (!parsed.success) return
   await setMessageStatus(getContactDeps(), parsed.data)
   revalidatePath('/admin', 'layout')
+}
+
+/** Only an admin deletes; the message is gone for good. */
+export const deleteMessageAction = async (
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> => {
+  const user = await requireUser()
+  if (!canManageUsers(user.role)) {
+    return { status: 'error', message: 'Solo un admin puede borrar mensajes.' }
+  }
+  const parsed = deleteMessageSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { status: 'error', message: 'Mensaje inválido.' }
+  const result = await deleteMessage(getContactDeps(), parsed.data.id)
+  if (!result.ok) {
+    return { status: 'error', message: 'Ese mensaje ya no existe.' }
+  }
+  revalidatePath('/admin', 'layout')
+  return redirect(INBOX_PATH)
 }

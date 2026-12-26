@@ -35,6 +35,7 @@ const depsAt = (now: Date): LaunchNoticeDeps => ({
     list: async () => [],
     count: async () => 0,
     countSince: async () => 0,
+    delete: async () => true,
     launchNoticeStatus,
     pendingLaunchNotice,
     claimLaunchNotice,

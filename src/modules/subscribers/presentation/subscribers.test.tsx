@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./waitlistActions', () => ({ joinWaitlistAction: mocks.join }))
 vi.mock('@modules/auth', () => ({
   requireUser: mocks.requireUser,
-  canManageUsers: (role: string) => role === 'admin',
+  canManageUsers: (role: unknown) => role === 'admin',
 }))
 vi.mock('@shared/infrastructure/config', () => ({
   hasLaunched: mocks.hasLaunched,
@@ -33,6 +33,9 @@ vi.mock('./launchNoticeActions', () => ({
 }))
 vi.mock('../application/launchNoticeUseCases', () => ({
   getLaunchNoticeStatus: mocks.noticeStatus,
+}))
+vi.mock('./subscriberActions', () => ({
+  deleteSubscriberAction: vi.fn<() => Promise<{ status: 'idle' }>>(),
 }))
 vi.mock('../application/subscriberUseCases', () => ({
   listSubscribers: mocks.list,
@@ -147,6 +150,31 @@ describe('subscribers screen', () => {
     // Assert
     expect(screen.getByText(message)).toBeInTheDocument()
     expect(screen.getByText('0 suscriptores')).toBeInTheDocument()
+  })
+
+  it('shows the delete button only to an admin', async () => {
+    // Arrange
+    mocks.list.mockResolvedValue({ subscribers: [SUBSCRIBER], total: 1 })
+    mocks.requireUser.mockResolvedValueOnce({ role: 'editor' })
+    const { unmount } = render(await SubscribersScreen({ searchParams: {} }))
+    expect(
+      screen.queryByRole('button', { name: 'Borrar ana@gmail.com' }),
+    ).not.toBeInTheDocument()
+    unmount()
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+
+    // Act
+    render(await SubscribersScreen({ searchParams: {} }))
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Borrar ana@gmail.com' }),
+      )
+    })
+
+    // Assert
+    expect(
+      screen.getByRole('dialog', { name: '¿Borrar ana@gmail.com?' }),
+    ).toBeInTheDocument()
   })
 
   it('writes one subscriber in singular', async () => {
