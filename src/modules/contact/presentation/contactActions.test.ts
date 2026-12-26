@@ -1,6 +1,7 @@
 import type * as ContactUseCases from '../application/contactUseCases'
 import type { ContactMessage } from '../domain/message'
 import {
+  deleteMessageAction,
   sendContactMessageAction,
   setMessageStatusAction,
 } from './contactActions'
@@ -15,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   requireUser: vi.fn<() => Promise<unknown>>(async () => ({})),
   submit: vi.fn<UseCases['submitContactMessage']>(),
   setStatus: vi.fn<UseCases['setMessageStatus']>(),
+  remove: vi.fn<UseCases['deleteMessage']>(),
+  redirect: vi.fn<(path: string) => never>(),
   forwarded: vi.fn<() => string | null>(() => '203.0.113.7, 10.0.0.1'),
 }))
 
@@ -25,10 +28,15 @@ vi.mock('next/headers', () => ({
       name === 'x-forwarded-for' ? mocks.forwarded() : null,
   }),
 }))
-vi.mock('@modules/auth', () => ({ requireUser: mocks.requireUser }))
+vi.mock('next/navigation', () => ({ redirect: mocks.redirect }))
+vi.mock('@modules/auth', () => ({
+  requireUser: mocks.requireUser,
+  canManageUsers: (role: unknown) => role === 'admin',
+}))
 vi.mock('../application/contactUseCases', () => ({
   submitContactMessage: mocks.submit,
   setMessageStatus: mocks.setStatus,
+  deleteMessage: mocks.remove,
 }))
 vi.mock('../composition', () => ({
   getContactDeps: () => ({}),
@@ -206,5 +214,66 @@ describe('message status action', () => {
 
     // Assert
     expect(mocks.setStatus).not.toHaveBeenCalled()
+  })
+})
+
+describe('delete message action', () => {
+  it('lets an admin delete it and goes back to the inbox', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+    mocks.remove.mockResolvedValueOnce({ ok: true, value: undefined })
+
+    // Act
+    await deleteMessageAction(IDLE, formOf({ id: MESSAGE_ID }))
+
+    // Assert
+    expect(mocks.remove).toHaveBeenCalledWith({}, MESSAGE_ID)
+    expect(mocks.revalidatePath).toHaveBeenCalledWith('/admin', 'layout')
+    expect(mocks.redirect).toHaveBeenCalledWith('/admin/mensajes')
+  })
+
+  it('refuses an editor', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'editor' })
+    mocks.remove.mockClear()
+
+    // Act
+    const state = await deleteMessageAction(IDLE, formOf({ id: MESSAGE_ID }))
+
+    // Assert
+    expect(state).toEqual({
+      status: 'error',
+      message: 'Solo un admin puede borrar mensajes.',
+    })
+    expect(mocks.remove).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid id', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+
+    // Act
+    const state = await deleteMessageAction(IDLE, formOf({ id: 'nope' }))
+
+    // Assert
+    expect(state).toEqual({ status: 'error', message: 'Mensaje inválido.' })
+  })
+
+  it('says when the message is already gone', async () => {
+    // Arrange
+    mocks.requireUser.mockResolvedValueOnce({ role: 'admin' })
+    mocks.remove.mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'MESSAGE_NOT_FOUND' },
+    })
+
+    // Act
+    const state = await deleteMessageAction(IDLE, formOf({ id: MESSAGE_ID }))
+
+    // Assert
+    expect(state).toEqual({
+      status: 'error',
+      message: 'Ese mensaje ya no existe.',
+    })
   })
 })

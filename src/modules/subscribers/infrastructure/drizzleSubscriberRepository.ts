@@ -58,4 +58,11 @@ export const createDrizzleSubscriberRepository = (
       )
     return row?.total ?? 0
   },
+  async delete(id) {
+    const rows = await db
+      .delete(subscribers)
+      .where(eq(subscribers.id, id))
+      .returning({ id: subscribers.id })
+    return rows.length > 0
+  },
 })

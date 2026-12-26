@@ -2,6 +2,7 @@ import {
   ArchiveIcon,
   buttonStyles,
   CheckIcon,
+  DeleteButton,
   LockIcon,
   MailIcon,
   MessageIcon,
@@ -13,7 +14,7 @@ import {
   SERVICE_LABELS,
   type ContactMessage,
 } from '../domain/message'
-import { setMessageStatusAction } from './contactActions'
+import { deleteMessageAction, setMessageStatusAction } from './contactActions'
 import { formatReceivedAt, formatSourcePage } from './messageLabels'
 import {
   contactLineOf,
@@ -82,9 +83,15 @@ const Fact = ({
 type MessageDetailProps = {
   readonly message: ContactMessage
   readonly now: Date
+  /** Only an admin sees the delete button. */
+  readonly canDelete?: boolean
 }
 
-export const MessageDetail = ({ message, now }: MessageDetailProps) => {
+export const MessageDetail = ({
+  message,
+  now,
+  canDelete = false,
+}: MessageDetailProps) => {
   const emailHref = replyByEmailHref(message)
   const whatsappHref = replyByWhatsappHref(message)
   const archived = message.status === 'archived'
@@ -180,6 +187,14 @@ export const MessageDetail = ({ message, now }: MessageDetailProps) => {
             variant="ghost"
           />
         )}
+        {canDelete ? (
+          <DeleteButton
+            id={message.id}
+            action={deleteMessageAction}
+            title={`¿Borrar el mensaje de ${message.name}?`}
+            detail="Se borra para siempre de la base de datos. Hazlo cuando pasen los plazos de la política de privacidad o si la persona lo pide."
+          />
+        ) : null}
       </div>
       <p className="max-w-150 text-admin-small text-content-tertiary">
         Responder abre tu correo o WhatsApp con el mensaje citado. El gestor no

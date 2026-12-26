@@ -110,6 +110,15 @@ export const setMessageStatus = async (
   return ok(undefined)
 }
 
+/** Removes the message for good: retention ends or the person asks. */
+export const deleteMessage = async (
+  deps: Pick<ContactDeps, 'messages'>,
+  id: string,
+): Promise<Result<void, ContactError>> =>
+  (await deps.messages.delete(id))
+    ? ok(undefined)
+    : err({ code: 'MESSAGE_NOT_FOUND' })
+
 export const countNewMessages = async (
   deps: Pick<ContactDeps, 'messages'>,
 ): Promise<number> => (await deps.messages.counts()).new

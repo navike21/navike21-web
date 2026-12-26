@@ -1,5 +1,5 @@
 import 'server-only'
-import { requireUser } from '@modules/auth'
+import { canManageUsers, requireUser } from '@modules/auth'
 import Link from 'next/link'
 
 import { listInbox, openMessage } from '../application/contactUseCases'
@@ -51,7 +51,7 @@ type MessagesScreenProps = {
 
 /** Inbox of the contact form: list on the left, the open message on the right. */
 export const MessagesScreen = async ({ searchParams }: MessagesScreenProps) => {
-  await requireUser()
+  const user = await requireUser()
   const view = parseInboxSearchParams(searchParams)
   const deps = getContactDeps()
   const selected = view.selectedId
@@ -81,7 +81,11 @@ export const MessagesScreen = async ({ searchParams }: MessagesScreenProps) => {
       </section>
       <div className="px-12 pt-10 pb-12">
         {selected ? (
-          <MessageDetail message={selected} now={now} />
+          <MessageDetail
+            message={selected}
+            now={now}
+            canDelete={canManageUsers(user.role)}
+          />
         ) : (
           <p className="pt-24 text-center text-admin-body text-content-secondary">
             {view.selectedId

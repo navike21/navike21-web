@@ -10,7 +10,7 @@ const PRIVACY_EMAIL = 'contacto@navike21.com'
  */
 export const PRIVACY_POLICY_PATH = '/politica-de-privacidad'
 
-export const PRIVACY_POLICY_UPDATED_ON = '21 de diciembre de 2026'
+export const PRIVACY_POLICY_UPDATED_ON = '26 de diciembre de 2026'
 
 export type PolicyBlock =
   | { readonly kind: 'paragraph'; readonly text: string }
@@ -68,10 +68,10 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Tu correo electrónico o tu número de WhatsApp, el que prefieras dejarnos.',
         'El servicio que te interesa y el mensaje que nos escribes.',
         'La página de navike21.com desde la que nos escribes, y la fecha y hora en que aceptaste esta política.',
-        'Una versión cifrada (hash) de tu dirección IP, que no permite leer la dirección original y que solo usamos para frenar envíos masivos o automatizados.',
+        'Una huella (hash) de tu dirección IP, calculada con una clave secreta, que no permite recuperar la dirección original y que solo usamos para frenar envíos masivos o automatizados.',
       ),
       paragraph(
-        'Cuando te anotas en la lista de espera de la página "Estamos construyendo la nueva navike21": tu correo electrónico, la fecha y hora en que te anotaste y una versión cifrada (hash) de tu dirección IP, que solo usamos para frenar registros automatizados.',
+        'Cuando te anotas en la lista de espera de la página "Estamos construyendo la nueva navike21": tu correo electrónico, la fecha y hora en que te anotaste y una huella (hash) de tu dirección IP, que solo usamos para frenar registros automatizados.',
       ),
       paragraph(
         'Cuando navegas por navike21.com usamos Vercel Web Analytics para contar visitas de forma agregada: páginas vistas, país, tipo de dispositivo y navegador, y la página de la que vienes. Esta herramienta no usa cookies y no nos permite saber quién eres.',
@@ -98,7 +98,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     blocks: [
       list(
         'Responder tu consulta y, si lo pides, preparar una propuesta o cotización.',
-        'Enviarte un correo automático que confirma que recibimos tu mensaje.',
+        'Si nos dejas tu correo, enviarte un correo automático que confirma que recibimos tu mensaje.',
         'Si te anotaste en la lista de espera, escribirte una sola vez, el día del lanzamiento de la nueva web.',
         'Mantener la seguridad del sitio y evitar spam y abusos.',
         'Medir, con estadísticas de conjunto, cómo se usa el sitio y de dónde llegan las visitas, para mejorarlo.',
@@ -131,9 +131,9 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
         'Solo el equipo de navike21 lee tus mensajes. Para que el sitio funcione usamos proveedores que tratan los datos por encargo nuestro y bajo nuestras instrucciones:',
       ),
       list(
-        'Vercel Inc., que aloja el sitio y ofrece la analítica de visitas, con servidores en Estados Unidos.',
+        'Vercel Inc., que aloja el sitio, procesa los formularios y ofrece la analítica de visitas, con servidores en Estados Unidos.',
         'Google LLC, que presta Google Analytics, con servidores en Estados Unidos y otros países.',
-        'Neon, el servicio de base de datos donde guardamos los mensajes, con servidores en Estados Unidos.',
+        'Neon, el servicio de base de datos donde guardamos los mensajes y la lista de espera, con servidores en el este de Estados Unidos.',
         'Nuestro proveedor de correo electrónico del dominio navike21.com, con el que te respondemos y te enviamos la confirmación.',
       ),
       paragraph(
@@ -161,7 +161,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '8. Cookies y cómo desactivar la medición',
     blocks: [
       paragraph(
-        'Una cookie es un pequeño archivo que un sitio guarda en tu navegador. En navike21.com solo usan cookies Google Analytics, si lo aceptas, con las cookies _ga y _ga_ seguida del código de nuestra propiedad, y el gestor de contenido, con una cookie de sesión que solo existe cuando una persona del equipo inicia sesión.',
+        'Una cookie es un pequeño archivo que un sitio guarda en tu navegador. En navike21.com solo usan cookies Google Analytics, si lo aceptas, con las cookies _ga y _ga_ seguida del código de nuestra propiedad, y el gestor de contenido, con cookies técnicas que solo se crean cuando una persona del equipo inicia sesión en él.',
       ),
       paragraph(
         'Tu respuesta al aviso de cookies se guarda solo en tu navegador, en su almacenamiento local, y no la enviamos a ningún servidor.',
@@ -183,7 +183,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly PolicySection[] = [
     title: '9. Cómo los protegemos',
     blocks: [
       paragraph(
-        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash.',
+        'Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso al gestor solo para personas autorizadas del equipo, contraseñas guardadas de forma cifrada y tu dirección IP guardada solo como hash. Solo la persona administradora del equipo puede borrar mensajes y correos de la lista de espera, y lo hace cuando vencen los plazos de esta política o cuando nos lo pides.',
       ),
     ],
   },

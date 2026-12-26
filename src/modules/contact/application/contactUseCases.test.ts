@@ -6,6 +6,7 @@ import type {
 } from '../domain/messagePorts'
 import {
   countNewMessages,
+  deleteMessage,
   listInbox,
   openMessage,
   setMessageStatus,
@@ -68,6 +69,7 @@ const createDeps = ({
       async () => undefined,
     ),
     countSince: vi.fn<MessageRepository['countSince']>(async () => recent),
+    delete: vi.fn<MessageRepository['delete']>(async () => stored !== null),
   } satisfies MessageRepository
   const notifier = {
     notifyTeam: vi.fn<ContactNotifier['notifyTeam']>(async () => true),
@@ -225,5 +227,30 @@ describe('the inbox', () => {
     // Assert
     expect(saved).toEqual({ ok: false, error: { code: 'MESSAGE_NOT_FOUND' } })
     expect(opened).toBeNull()
+  })
+})
+
+describe('deleting a message', () => {
+  it('removes it for good', async () => {
+    // Arrange
+    const { deps, messages } = createDeps()
+
+    // Act
+    const result = await deleteMessage(deps, 'message-1')
+
+    // Assert
+    expect(result).toEqual({ ok: true, value: undefined })
+    expect(messages.delete).toHaveBeenCalledWith('message-1')
+  })
+
+  it('reports a message that no longer exists', async () => {
+    // Arrange
+    const { deps } = createDeps({ stored: null })
+
+    // Act
+    const result = await deleteMessage(deps, 'gone')
+
+    // Assert
+    expect(result).toEqual({ ok: false, error: { code: 'MESSAGE_NOT_FOUND' } })
   })
 })
