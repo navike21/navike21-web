@@ -10,15 +10,27 @@ import {
 import { useRef, type ReactNode } from 'react'
 
 import {
-  pinChapter,
+  NARROW,
   playTitleEntrance,
   revealOnScroll,
   scrollOutHero,
   startSmoothScroll,
   WIDE,
 } from '../scroll/scenes'
+import {
+  drawStepsOnScroll,
+  fillPrinciples,
+  joinDeliverables,
+  pinSteps,
+  raiseDeliverables,
+} from './processScenes'
 
-/** Scroll scenes of Cómo trabajamos; nothing moves with reduced motion. */
+/**
+ * Escenas de Cómo trabajamos: the cover title rises word by word, the steps
+ * draw their line drawings with the scroll (pinned on wide screens), the
+ * deliverables join with a line and the principles fill their top line.
+ * Nothing moves with reduced motion.
+ */
 export const ProcessMotion = ({
   children,
 }: {
@@ -31,14 +43,21 @@ export const ProcessMotion = ({
       const scope = root.current
       if (!scope) return
       const media = gsap.matchMedia()
+      const stage = scope.querySelector<HTMLElement>('[data-steps-stage]')
       media.add(MOTION_OK, () => {
         playTitleEntrance()
-        revealOnScroll()
-        scrollOutHero()
+        revealOnScroll(scope)
+        scrollOutHero(scope)
+        fillPrinciples(scope)
       })
-      media.add(`${MOTION_OK} and ${WIDE}`, () =>
-        pinChapter(scope.querySelector<HTMLElement>('[data-scene="steps"]')),
-      )
+      media.add(`${MOTION_OK} and ${WIDE}`, () => {
+        joinDeliverables(scope)
+        return pinSteps(stage)
+      })
+      media.add(`${MOTION_OK} and ${NARROW}`, () => {
+        raiseDeliverables(scope)
+        return drawStepsOnScroll(stage)
+      })
       media.add(`${MOTION_OK} and ${FINE_POINTER}`, startSmoothScroll)
       document.documentElement.classList.remove('intro-pending')
       // The titles below set up their scenes first: put every scene back in
