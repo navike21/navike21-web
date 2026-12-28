@@ -239,23 +239,31 @@ export const joinDeliverables = (root: ParentNode): void => {
   })
 }
 
-/** Lo que recibes, phone: each card rises and draws its check. */
+/**
+ * Lo que recibes, phone: each card rises on its node, draws its check, and
+ * the line on the left grows down to the next card.
+ */
 export const raiseDeliverables = (root: ParentNode): void => {
   for (const card of all<HTMLElement>(root, '[data-deliverable]')) {
     const checks = all(card, '[data-mark-check]')
+    const node = card.querySelector('[data-node]')
+    const rail = card.querySelector('[data-rail]')
     hideLines(checks)
-    gsap
-      .timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: card,
-          start: 'top 88%',
-          end: 'top 50%',
-          scrub: true,
-        },
-      })
-      .from(card, { y: 40, autoAlpha: 0, duration: 0.5 })
+    const timeline = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 88%',
+        end: 'top 50%',
+        scrub: true,
+      },
+    })
+    if (node) timeline.from(node, { scale: 0, duration: 0.2 }, 0)
+    timeline
+      .from(card, { y: 40, autoAlpha: 0, duration: 0.5 }, 0)
       .to(checks, { strokeDashoffset: 0, duration: 0.3 })
+    if (rail)
+      timeline.fromTo(rail, { scaleY: 0 }, { scaleY: 1, duration: 0.4 }, '<')
   }
 }
 
