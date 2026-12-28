@@ -11,7 +11,7 @@ import {
 
 import {
   initialsOf,
-  SERVICE_LABELS,
+  servicesLabel,
   type ContactMessage,
 } from '../domain/message'
 import { deleteMessageAction, setMessageStatusAction } from './contactActions'
@@ -130,7 +130,10 @@ export const MessageDetail = ({
         />
       </header>
       <dl className="flex flex-wrap gap-3">
-        <Fact label="Servicio" value={SERVICE_LABELS[message.service]} />
+        <Fact
+          label={message.services.length > 1 ? 'Servicios' : 'Servicio'}
+          value={servicesLabel(message.services)}
+        />
         <Fact
           label="Recibido"
           value={formatReceivedAt(message.createdAt, now)}

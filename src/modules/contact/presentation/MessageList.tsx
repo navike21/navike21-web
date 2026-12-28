@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import {
   initialsOf,
-  SERVICE_LABELS,
+  servicesLabel,
   type ContactMessage,
 } from '../domain/message'
 import { formatListDate } from './messageLabels'
@@ -64,7 +64,7 @@ const MessageRow = ({
             </span>
           </span>
           <span className="text-admin-small text-content-tertiary">
-            {SERVICE_LABELS[message.service]}
+            {servicesLabel(message.services)}
           </span>
           <span
             className={`line-clamp-2 text-admin-small ${unread ? 'text-content-secondary' : 'text-content-tertiary'}`}

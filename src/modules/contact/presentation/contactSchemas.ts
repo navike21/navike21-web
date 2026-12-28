@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   MESSAGE_LIMITS,
   MESSAGE_STATUSES,
+  normalizeInterests,
   parseContactPoint,
   SERVICE_INTERESTS,
 } from '../domain/message'
@@ -33,7 +34,11 @@ export const contactFormSchema = z.object({
       }
       return point
     }),
-  service: z.enum(SERVICE_INTERESTS, 'Elige qué necesitas.'),
+  /** Every chip picked in "¿Qué necesitas?"; at least one. */
+  service: z
+    .array(z.enum(SERVICE_INTERESTS), 'Elige qué necesitas.')
+    .min(1, 'Elige qué necesitas.')
+    .transform(normalizeInterests),
   body: z
     .string()
     .trim()

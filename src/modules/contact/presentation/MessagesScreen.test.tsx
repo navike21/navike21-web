@@ -16,7 +16,7 @@ const message = (overrides: Partial<ContactMessage> = {}): ContactMessage => ({
   name: 'María Ríos',
   email: 'maria@gmail.com',
   phone: '+51987654321',
-  service: 'web',
+  services: ['web'],
   body: 'Tengo una pastelería y quiero vender por internet.',
   page: '/',
   status: 'read',

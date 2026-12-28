@@ -10,7 +10,7 @@ const MESSAGE: ContactMessage = {
   name: 'María Ríos',
   email: 'maria@gmail.com',
   phone: null,
-  service: 'web',
+  services: ['web'],
   body: 'Quiero vender por internet.',
   page: '/',
   status: 'new',
@@ -60,7 +60,7 @@ describe('contact notifier', () => {
       ...MESSAGE,
       email: null,
       phone: '+51987654321',
-      service: 'unsure',
+      services: ['unsure'],
     })
 
     // Assert

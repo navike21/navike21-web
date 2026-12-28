@@ -6,7 +6,7 @@ import {
   type TemplateMailer,
 } from '@shared/infrastructure/mail'
 
-import { SERVICE_LABELS, type ContactMessage } from '../domain/message'
+import { servicesLabel, type ContactMessage } from '../domain/message'
 import type { ContactNotifier } from '../domain/messagePorts'
 
 type NotifierConfig = {
@@ -19,13 +19,17 @@ type NotifierConfig = {
   readonly projectsUrl: URL
 }
 
+/** "Aún no lo sé" says nothing to the team, so the mail leaves it out. */
+const knownServices = (message: ContactMessage) =>
+  message.services.filter((service) => service !== 'unsure')
+
 const toEmailContact = (message: ContactMessage): EmailContact => ({
   name: message.name,
   ...(message.email ? { email: message.email } : {}),
   ...(message.phone ? { phone: message.phone } : {}),
-  ...(message.service === 'unsure'
+  ...(knownServices(message).length === 0
     ? {}
-    : { service: SERVICE_LABELS[message.service] }),
+    : { service: servicesLabel(knownServices(message)) }),
   message: message.body,
   receivedAt: message.createdAt,
 })

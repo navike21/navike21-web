@@ -7,6 +7,7 @@ import { InboxSearch } from './InboxSearch'
 import { MessageStatusSelect } from './MessageStatusSelect'
 
 const mocks = vi.hoisted(() => ({
+  pathname: vi.fn<() => string>(() => '/proyectos'),
   replace: vi.fn<(href: string) => void>(),
   push: vi.fn<(href: string) => void>(),
   send: vi.fn<(state: FormState, formData: FormData) => Promise<FormState>>(),
@@ -16,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/proyectos',
+  usePathname: () => mocks.pathname(),
   useRouter: () => ({ replace: mocks.replace, push: mocks.push }),
 }))
 vi.mock('./contactActions', () => ({
@@ -26,8 +27,12 @@ vi.mock('./contactActions', () => ({
 
 const WHATSAPP = 'https://wa.me/51991400860'
 
+afterEach(() => {
+  mocks.pathname.mockReturnValue('/proyectos')
+})
+
 describe('contact form', () => {
-  it('sends the page, the start time and Web as the default need', async () => {
+  it('sends the page and the start time, with no need picked by default', async () => {
     // Arrange
     mocks.send.mockResolvedValue({
       status: 'success',
@@ -49,9 +54,49 @@ describe('contact form', () => {
     const formData = mocks.send.mock.calls[0]?.[1]
     expect(formData?.get('page')).toBe('/proyectos')
     expect(Number(formData?.get('startedAt'))).toBeGreaterThan(0)
-    expect(formData?.get('service')).toBe('web')
+    expect(formData?.getAll('service')).toEqual([])
     expect(screen.getByRole('status')).toHaveTextContent('¡Gracias, Ana!')
     expect(mocks.push).toHaveBeenCalledWith('/gracias')
+  })
+
+  it('picks the answer of the service page and keeps "Aún no lo sé" alone', () => {
+    // Arrange
+    mocks.pathname.mockReturnValue('/servicios/marketing-digital-y-seo')
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+        servicePages={[
+          { key: 'web', href: '/servicios/web-y-ecommerce' },
+          { key: 'marketing', href: '/servicios/marketing-digital-y-seo' },
+        ]}
+      />,
+    )
+    const marketing = screen.getByRole('checkbox', { name: 'Marketing y SEO' })
+    const web = screen.getByRole('checkbox', { name: 'Web o tienda' })
+    const unsure = screen.getByRole('checkbox', { name: 'Aún no lo sé' })
+
+    // Act
+    fireEvent.click(web)
+
+    // Assert
+    expect(marketing).toBeChecked()
+    expect(web).toBeChecked()
+
+    // Act
+    fireEvent.click(unsure)
+
+    // Assert
+    expect(marketing).not.toBeChecked()
+    expect(web).not.toBeChecked()
+    expect(unsure).toBeChecked()
+
+    // Act
+    fireEvent.click(web)
+
+    // Assert
+    expect(unsure).not.toBeChecked()
+    expect(web).toBeChecked()
   })
 
   it('saves the draft and reloads when the site changed while open', async () => {
@@ -92,7 +137,7 @@ describe('contact form', () => {
       JSON.stringify({
         name: 'Ana',
         contact: 'ana@correo.pe',
-        service: 'software',
+        service: 'software,marketing',
         body: 'Quiero una app',
       }),
     )
@@ -110,7 +155,12 @@ describe('contact form', () => {
     expect(screen.getByLabelText('Cuéntanos de tu proyecto')).toHaveValue(
       'Quiero una app',
     )
-    expect(screen.getByRole('radio', { name: 'Software o app' })).toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'Software o app' }),
+    ).toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'Marketing y SEO' }),
+    ).toBeChecked()
     expect(screen.getByRole('status')).toHaveTextContent(
       'Tu mensaje sigue aquí',
     )

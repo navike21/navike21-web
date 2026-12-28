@@ -4,5 +4,8 @@ export {
   PublicServiceScreen,
 } from './presentation/site/PublicServiceScreen'
 export { PublicServicesScreen } from './presentation/site/PublicServicesScreen'
-export { loadServiceLinks } from './presentation/site/publicServiceData'
+export {
+  loadServiceLinks,
+  loadServicePages,
+} from './presentation/site/publicServiceData'
 export { HomeServicesSection } from './presentation/site/HomeServicesSection'

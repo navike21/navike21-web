@@ -12,6 +12,7 @@ import {
 } from '@shared/ui'
 import { usePathname, useRouter } from 'next/navigation'
 import {
+  type ChangeEvent,
   type ReactNode,
   useActionState,
   useEffect,
@@ -20,6 +21,7 @@ import {
 } from 'react'
 
 import {
+  interestOfServiceKey,
   MESSAGE_LIMITS,
   SERVICE_INTERESTS,
   type ServiceInterest,
@@ -103,12 +105,48 @@ const fillForm = (form: HTMLFormElement, draft: ContactDraft): void => {
       field.value = draft[name]
     }
   }
-  for (const radio of form.querySelectorAll<HTMLInputElement>(
+  const picked = draft.service.split(',')
+  for (const chip of form.querySelectorAll<HTMLInputElement>(
     'input[name="service"]',
   )) {
-    radio.checked = radio.value === draft.service
+    chip.checked = picked.includes(chip.value)
   }
 }
+
+/**
+ * "Aún no lo sé" goes alone: picking it clears the other answers, and
+ * picking any other answer clears it.
+ */
+const keepUnsureAlone = (event: ChangeEvent<HTMLInputElement>): void => {
+  const chip = event.currentTarget
+  if (!chip.checked) return
+  const unsure = chip.value === 'unsure'
+  for (const other of chip.form?.querySelectorAll<HTMLInputElement>(
+    'input[name="service"]',
+  ) ?? []) {
+    if (other !== chip && (unsure || other.value === 'unsure'))
+      other.checked = false
+  }
+}
+
+/** A service of the site and its page, to pick its answer ahead of time. */
+type ServicePage = { readonly key: string; readonly href: string }
+
+/** The answer picked ahead of time on a service page, if this is one. */
+const preselectedOn = (
+  page: string,
+  servicePages: readonly ServicePage[],
+): ServiceInterest | undefined => {
+  const servicePage = servicePages.find((candidate) => candidate.href === page)
+  return servicePage ? interestOfServiceKey(servicePage.key) : undefined
+}
+
+/** The picked answers of "¿Qué necesitas?", joined with commas. */
+const pickedServices = (formData: FormData): string =>
+  formData
+    .getAll('service')
+    .filter((value) => typeof value === 'string')
+    .join(',')
 
 /** The page that thanks the visitor once the message is saved. */
 const THANKS_PATH = '/gracias'
@@ -117,6 +155,11 @@ type ContactFormProps = {
   readonly whatsappHref: string
   /** Privacy policy page, opened in a new tab from the consent checkbox. */
   readonly privacyHref: string
+  /**
+   * The service pages: on one of them its answer comes picked. Elsewhere
+   * "¿Qué necesitas?" starts with nothing picked.
+   */
+  readonly servicePages?: readonly ServicePage[]
 }
 
 /** Short form of the Conversemos section, on every public page. Once sent, it
@@ -124,11 +167,20 @@ type ContactFormProps = {
 export const ContactForm = ({
   whatsappHref,
   privacyHref,
+  servicePages = [],
 }: ContactFormProps) => {
-  const [state, formAction] = useActionState(sendOrReload, IDLE_FORM_STATE)
+  const pickedRef = useRef('')
+  const [state, formAction] = useActionState(
+    async (previous: FormState, formData: FormData) => {
+      pickedRef.current = pickedServices(formData)
+      return sendOrReload(previous, formData)
+    },
+    IDLE_FORM_STATE,
+  )
   const [restored, setRestored] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const page = usePathname()
+  const preselected = preselectedOn(page, servicePages)
   const router = useRouter()
   const startedRef = useRef<HTMLInputElement>(null)
   const errors = state.fieldErrors ?? {}
@@ -144,7 +196,11 @@ export const ContactForm = ({
 
   useEffect(() => {
     if (state.status === 'success') {
-      trackEvent('generate_lead', { form: 'conversemos', page_path: page })
+      trackEvent('generate_lead', {
+        form: 'conversemos',
+        page_path: page,
+        services: pickedRef.current,
+      })
       router.push(THANKS_PATH)
     }
   }, [state, page, router])
@@ -228,16 +284,21 @@ export const ContactForm = ({
           />
         </PublicField>
       </div>
-      <fieldset className="flex flex-col gap-3">
-        <legend className={`${LABEL} mb-3`}>¿Qué necesitas?</legend>
+      {/* Keyed by page: the form stays mounted between service pages. */}
+      <fieldset key={page} className="flex flex-col gap-3">
+        <legend className={`${LABEL} mb-3`}>
+          ¿Qué necesitas?{' '}
+          <span className="normal-case">(puedes elegir varias)</span>
+        </legend>
         <div className="flex flex-wrap gap-2">
           {SERVICE_INTERESTS.map((service) => (
             <label key={service} className="relative">
               <input
-                type="radio"
+                type="checkbox"
                 name="service"
                 value={service}
-                defaultChecked={service === 'web'}
+                defaultChecked={service === preselected}
+                onChange={keepUnsureAlone}
                 className="peer sr-only"
               />
               <span className={CHIP}>{SERVICE_CHIPS[service]}</span>
