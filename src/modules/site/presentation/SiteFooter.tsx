@@ -16,6 +16,7 @@ import {
 import { FooterMotion } from './FooterMotion'
 import { SITE_CONTAINER, SITE_LINKS } from './siteLayout'
 import { SiteLinkItem } from './SiteLinkItem'
+import { SocialLink } from './SocialLink'
 
 const ITEM = 'text-body text-content-secondary'
 
@@ -28,6 +29,13 @@ const LINK_MOTION = [
 ].join(' ')
 
 const LINK = `${ITEM} ${LINK_MOTION}`
+
+/* Icon links: only the color changes, so nothing moves around them. */
+const SOCIAL = [
+  'grid size-10 place-items-center rounded-full text-content-secondary',
+  'transition-colors duration-(--duration-sheen) ease-out-soft hover:text-content-primary',
+  'focus-visible:text-content-primary focus-visible:outline-2 focus-visible:outline-cyan-300',
+].join(' ')
 
 /** A service in the footer: its name and its page. */
 type FooterService = {
@@ -125,18 +133,17 @@ export const SiteFooter = async ({
                     {line}
                   </li>
                 ))}
-                {contact.social.map((profile) => (
-                  <li key={profile.network} data-footer="item">
-                    <a
-                      href={profile.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={LINK}
-                    >
-                      {profile.label}
-                    </a>
+                {contact.social.length > 0 ? (
+                  <li data-footer="item" className="-ml-2.5 flex pt-1">
+                    {contact.social.map((profile) => (
+                      <SocialLink
+                        key={profile.network}
+                        profile={profile}
+                        className={SOCIAL}
+                      />
+                    ))}
                   </li>
-                ))}
+                ) : null}
               </FooterColumn>
             </div>
           </div>

@@ -1,5 +1,12 @@
 import type { EmailTemplate } from '../emailLayout'
+import { withEmailUtm } from '../utm'
 import { greeting } from './greeting'
+
+const CAMPAIGNS = {
+  confirm: 'confirmar-suscripcion',
+  welcome: 'bienvenida-suscripcion',
+  launch: 'aviso-apertura',
+} as const
 
 type ConfirmInput = {
   readonly name?: string
@@ -36,6 +43,7 @@ export const subscriptionConfirmEmail = ({
       text: 'Si no te suscribiste, ignora este correo y no te enviaremos nada más.',
     },
   ],
+  campaign: CAMPAIGNS.confirm,
   footer: {
     reason:
       'Recibes este correo porque alguien se suscribió con esta dirección en navike21.com.',
@@ -75,9 +83,13 @@ export const subscriptionWelcomeEmail = ({
     },
     {
       kind: 'button',
-      action: { label: 'Ver proyectos', url: projectsUrl },
+      action: {
+        label: 'Ver proyectos',
+        url: withEmailUtm(projectsUrl, CAMPAIGNS.welcome),
+      },
     },
   ],
+  campaign: CAMPAIGNS.welcome,
   footer: {
     reason:
       'Recibes este correo porque te suscribiste a las novedades de navike21.',
@@ -110,7 +122,10 @@ export const launchNoticeEmail = ({
     },
     {
       kind: 'button',
-      action: { label: 'Visitar navike21.com', url: siteUrl },
+      action: {
+        label: 'Visitar navike21.com',
+        url: withEmailUtm(siteUrl, CAMPAIGNS.launch),
+      },
     },
     {
       kind: 'note',
@@ -119,6 +134,7 @@ export const launchNoticeEmail = ({
     },
     { kind: 'signature', closing: 'Un saludo,', name: 'El equipo de navike21' },
   ],
+  campaign: CAMPAIGNS.launch,
   footer: {
     reason:
       'Recibes este correo porque dejaste tu dirección en la lista de espera de navike21.com.',

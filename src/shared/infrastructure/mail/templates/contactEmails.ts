@@ -1,4 +1,5 @@
 import type { EmailTemplate } from '../emailLayout'
+import { withEmailUtm } from '../utm'
 import { firstName, greeting, limaDateTime } from './greeting'
 
 export type ContactMessage = {
@@ -80,6 +81,8 @@ type AutoReplyDetails = {
   readonly projectsUrl: URL
 }
 
+const AUTO_REPLY_CAMPAIGN = 'respuesta-conversemos'
+
 export const contactAutoReplyEmail = (
   contact: ContactMessage,
   { schedule, whatsappUrl, projectsUrl }: AutoReplyDetails,
@@ -117,10 +120,14 @@ export const contactAutoReplyEmail = (
     {
       kind: 'buttons',
       primary: { label: 'Escríbenos por WhatsApp', url: whatsappUrl },
-      secondary: { label: 'Ver proyectos', url: projectsUrl },
+      secondary: {
+        label: 'Ver proyectos',
+        url: withEmailUtm(projectsUrl, AUTO_REPLY_CAMPAIGN),
+      },
     },
     { kind: 'signature', closing: 'Un saludo,', name: 'El equipo de navike21' },
   ],
+  campaign: AUTO_REPLY_CAMPAIGN,
   footer: {
     reason:
       'Recibes este correo porque escribiste a navike21 desde navike21.com.',

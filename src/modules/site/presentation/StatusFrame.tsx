@@ -5,9 +5,12 @@ import type { ReactNode } from 'react'
 
 import { COMPANY, mailtoUrl, whatsappUrl } from '../domain/siteInfo'
 import { SITE_CONTAINER } from './siteLayout'
+import { SocialLink } from './SocialLink'
 
 const FOOTER_LINK =
   'text-content-secondary/80 transition-colors hover:text-content-primary'
+
+const SOCIAL_LINK = `${FOOTER_LINK} grid size-9 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-cyan-300`
 
 type StatusContact = Pick<
   PublicSiteSettings,
@@ -75,17 +78,14 @@ export const StatusFrame = ({
       <div className="flex flex-col items-center gap-3 border-t border-white/8 py-5 text-note md:h-18 md:flex-row-reverse md:justify-between md:py-0">
         <ul className="flex flex-col items-center gap-3 md:flex-row md:gap-7">
           {contact.social.length > 0 ? (
-            <li className="flex gap-5 md:gap-7">
+            <li className="flex gap-1 md:gap-2">
               {contact.social.map((social) => (
-                <a
+                <SocialLink
                   key={social.network}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={FOOTER_LINK}
-                >
-                  {social.label}
-                </a>
+                  profile={social}
+                  className={SOCIAL_LINK}
+                  iconClassName="size-4.5"
+                />
               ))}
             </li>
           ) : null}
