@@ -19,7 +19,7 @@ const MESSAGE: ContactMessage = {
   name: 'María Ríos',
   email: 'maria@gmail.com',
   phone: '987654321',
-  service: 'web',
+  services: ['web'],
   body: 'Hola.\nQuiero una tienda.',
   page: '/',
   status: 'read',

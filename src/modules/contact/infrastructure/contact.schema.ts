@@ -21,7 +21,13 @@ export const contactMessagesTable = pgTable(
     name: text('name').notNull(),
     email: text('email'),
     phone: text('phone'),
-    service: serviceInterestEnum('service').notNull(),
+    /** What the person needs; one or more answers of the form. */
+    services: serviceInterestEnum('services')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    /** Before several answers: the single answer. Kept for old messages. */
+    service: serviceInterestEnum('service'),
     body: text('body').notNull(),
     page: text('page').notNull(),
     status: messageStatusEnum('status').notNull().default('new'),

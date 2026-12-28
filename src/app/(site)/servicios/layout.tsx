@@ -1,5 +1,5 @@
 import { ContactForm } from '@modules/contact/client'
-import { loadServiceLinks } from '@modules/services'
+import { loadServiceLinks, loadServicePages } from '@modules/services'
 import { loadPublicSiteSettings } from '@modules/settings'
 import {
   ContactSection,
@@ -27,6 +27,7 @@ export default async function ServicesLayout({ children }: SiteLayoutProps) {
               (await loadPublicSiteSettings()).whatsappNumber,
             )}
             privacyHref={PRIVACY_POLICY_PATH}
+            servicePages={await loadServicePages()}
           />
         </ContactSection>
       </main>

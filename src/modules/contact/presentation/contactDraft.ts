@@ -7,6 +7,7 @@
 export type ContactDraft = {
   readonly name: string
   readonly contact: string
+  /** The answers of "¿Qué necesitas?", joined with commas. */
   readonly service: string
   readonly body: string
 }
@@ -46,7 +47,10 @@ export const saveDraftForReload = (
     const draft: ContactDraft = {
       name: text(formData, 'name'),
       contact: text(formData, 'contact'),
-      service: text(formData, 'service'),
+      service: formData
+        .getAll('service')
+        .filter((value) => typeof value === 'string')
+        .join(','),
       body: text(formData, 'body'),
     }
     storage.setItem(DRAFT_KEY, JSON.stringify(draft))

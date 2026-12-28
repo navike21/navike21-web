@@ -19,8 +19,16 @@ import { contactMessagesTable as messages } from './contact.schema'
 
 type MessageRow = typeof messages.$inferSelect
 
-const toMessage = ({ ipHash: _ipHash, ...row }: MessageRow): ContactMessage =>
-  row
+/** Messages from before several answers keep their single answer. */
+const toMessage = ({
+  ipHash: _ipHash,
+  service,
+  services,
+  ...row
+}: MessageRow): ContactMessage => ({
+  ...row,
+  services: services.length > 0 || service === null ? services : [service],
+})
 
 const FILTERS: Record<MessageFilter, SQL> = {
   new: eq(messages.status, 'new'),
@@ -50,7 +58,15 @@ export const createDrizzleMessageRepository = (
   db: Database,
 ): MessageRepository => ({
   async create(message) {
-    const [row] = await db.insert(messages).values(message).returning()
+    const [row] = await db
+      .insert(messages)
+      // The single answer is still written for pages and code from before.
+      .values({
+        ...message,
+        services: [...message.services],
+        service: message.services[0] ?? null,
+      })
+      .returning()
     if (!row) throw new Error('The message was not saved.')
     return toMessage(row)
   },

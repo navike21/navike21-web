@@ -33,3 +33,9 @@ export const loadServiceLinks = cache(
   async (): Promise<readonly Pick<PublicService, 'name' | 'href'>[]> =>
     (await loadPublicServices()).map(({ name, href }) => ({ name, href })),
 )
+
+/** Each service's key and page, so Conversemos can pick its answer there. */
+export const loadServicePages = cache(
+  async (): Promise<readonly Pick<PublicService, 'key' | 'href'>[]> =>
+    (await loadPublicServices()).map(({ key, href }) => ({ key, href })),
+)
