@@ -202,6 +202,10 @@ describe('public site shell', () => {
     expect(
       screen.getByRole('link', { name: 'Política de privacidad' }),
     ).toHaveAttribute('href', '/politica-de-privacidad')
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/navike21',
+    )
   })
 
   it('shows the privacy policy under Peruvian law with every section', () => {

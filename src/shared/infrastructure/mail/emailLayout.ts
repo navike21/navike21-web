@@ -6,6 +6,7 @@ import {
   type EmailBlock,
 } from './emailBlocks'
 import { BRAND, FONTS, darkModeCss, light, themeClass } from './emailTheme'
+import { withEmailUtm } from './utm'
 
 export type EmailTemplate = {
   readonly subject: string
@@ -14,6 +15,11 @@ export type EmailTemplate = {
   readonly eyebrow: string
   readonly title: string
   readonly blocks: readonly EmailBlock[]
+  /**
+   * utm_campaign for links to the public site, set only on emails that go to
+   * people outside the team. The footer's site link carries it too.
+   */
+  readonly campaign?: string
   readonly footer: {
     /** Why the person gets this email. */
     readonly reason: string
@@ -85,6 +91,10 @@ const body = (template: EmailTemplate, siteUrl: URL): string =>
 const footerLink = (url: URL, label: string, extra: string): string =>
   `<a class="${themeClass('color', 'link')}" href="${escapeHtml(url.href)}" target="_blank" style="color:${light('link')};${extra}">${escapeHtml(label)}</a>`
 
+/** The site link of the footer, tagged when the email has a campaign. */
+const footerSiteUrl = ({ campaign }: EmailTemplate, siteUrl: URL): URL =>
+  campaign ? withEmailUtm(siteUrl, campaign) : siteUrl
+
 const footer = (template: EmailTemplate, siteUrl: URL): string => {
   const { reason, unsubscribeUrl } = template.footer
   const unsubscribe = unsubscribeUrl
@@ -93,7 +103,7 @@ const footer = (template: EmailTemplate, siteUrl: URL): string => {
   return (
     `<tr><td align="center" class="px" style="padding:32px 40px 8px;text-align:center">` +
     `<img src="${assetUrl(siteUrl, 'isotipo-navike21@2x.png')}" width="24" height="24" alt="" style="display:block;margin:0 auto;border:0">` +
-    `<p style="margin:12px 0 0;${SMALL}">${footerLink(siteUrl, siteUrl.host, 'text-decoration:none')}</p>` +
+    `<p style="margin:12px 0 0;${SMALL}">${footerLink(footerSiteUrl(template, siteUrl), siteUrl.host, 'text-decoration:none')}</p>` +
     `<p class="${themeClass('color', 'muted')}" style="margin:8px 0 0;${SMALL};color:${light('muted')}">${escapeHtml(reason)}</p>` +
     `<p class="${themeClass('color', 'muted')}" style="margin:8px 0 0;${SMALL};color:${light('muted')}">${escapeHtml(COMPANY_LINE)}</p>` +
     `${unsubscribe}</td></tr>`
@@ -133,7 +143,7 @@ export const renderEmailText = (
     '--',
     reason,
     COMPANY_LINE,
-    siteUrl.href,
+    footerSiteUrl(template, siteUrl).href,
     ...unsubscribe,
   ].join('\n')
 }
