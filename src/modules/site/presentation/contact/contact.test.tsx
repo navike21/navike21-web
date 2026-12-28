@@ -88,7 +88,7 @@ describe('ThanksScreen', () => {
     render(
       <ThanksScreen
         title="Gracias, ya tenemos tu mensaje."
-        text="Te escribimos en horario de atención."
+        text="Te escribimos en menos de un día hábil."
         whatsappHref="https://wa.me/51991400860"
       />,
     )

@@ -34,7 +34,7 @@ describe('toClosingSection', () => {
       title: { before: '¿', word: 'Conversamos', after: '?' },
       text: 'Cuéntanos de tu negocio y lo que quieres lograr. Te respondemos con claridad desde el primer mensaje.',
       formTitle: 'Escríbenos',
-      formNote: 'Te respondemos en horario de atención.',
+      formNote: 'Te respondemos en menos de un día hábil.',
     })
   })
 
@@ -220,7 +220,7 @@ describe('toContactTexts', () => {
     expect(texts.hero.title).toBe('Conversemos.')
     expect(texts.form).toEqual({
       title: 'Escríbenos',
-      note: 'Te respondemos en horario de atención.',
+      note: 'Te respondemos en menos de un día hábil.',
     })
     expect(texts.next.items.map((item) => item.title)).toEqual([
       'Te escribimos',
