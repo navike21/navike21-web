@@ -10,6 +10,33 @@ export const SERVICE_INTERESTS = [
 ] as const
 export type ServiceInterest = (typeof SERVICE_INTERESTS)[number]
 
+/**
+ * What the person needs, as saved: in the order of the form, each once, and
+ * "Aún no lo sé" only when nothing else is picked.
+ */
+export const normalizeInterests = (
+  values: readonly string[],
+): readonly ServiceInterest[] => {
+  const picked = SERVICE_INTERESTS.filter((interest) =>
+    values.includes(interest),
+  )
+  const known = picked.filter((interest) => interest !== 'unsure')
+  return known.length > 0 ? known : picked
+}
+
+/** The answer each service page picks ahead of time, by service key. */
+const INTEREST_BY_SERVICE_KEY: Readonly<Record<string, ServiceInterest>> = {
+  web: 'web',
+  apps: 'software',
+  brand: 'design',
+  marketing: 'marketing',
+}
+
+/** The form answer that matches a service of the site, if any. */
+export const interestOfServiceKey = (
+  key: string,
+): ServiceInterest | undefined => INTEREST_BY_SERVICE_KEY[key]
+
 export const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'] as const
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number]
 
@@ -44,7 +71,8 @@ export type ContactMessage = {
   readonly name: string
   readonly email: string | null
   readonly phone: string | null
-  readonly service: ServiceInterest
+  /** What the person needs, at least one. */
+  readonly services: readonly ServiceInterest[]
   readonly body: string
   /** Page the form was sent from, e.g. "/proyectos". */
   readonly page: string
@@ -96,10 +124,14 @@ export const initialsOf = (name: string): string =>
     .join('')
 
 /** Names used in the admin and in the team's notice. */
-export const SERVICE_LABELS: Record<ServiceInterest, string> = {
+const SERVICE_LABELS: Record<ServiceInterest, string> = {
   web: 'Web y e-commerce',
   software: 'Software y apps',
   design: 'Diseño UX/UI y marca',
   marketing: 'Marketing digital y SEO',
   unsure: 'Aún no lo sé',
 }
+
+/** "Web y e-commerce, Marketing digital y SEO", for the admin and the mails. */
+export const servicesLabel = (services: readonly ServiceInterest[]): string =>
+  services.map((service) => SERVICE_LABELS[service]).join(', ')

@@ -25,7 +25,7 @@ export type ContactDeps = {
 export type SubmitMessageInput = {
   readonly name: string
   readonly contact: ContactPoint
-  readonly service: ServiceInterest
+  readonly services: readonly ServiceInterest[]
   readonly body: string
   readonly page: string
   readonly ipHash: string
@@ -57,7 +57,7 @@ export const submitContactMessage = async (
     name: input.name,
     email: input.contact.kind === 'email' ? input.contact.email : null,
     phone: input.contact.kind === 'phone' ? input.contact.phone : null,
-    service: input.service,
+    services: input.services,
     body: input.body,
     page: input.page,
     privacyAcceptedAt: now,

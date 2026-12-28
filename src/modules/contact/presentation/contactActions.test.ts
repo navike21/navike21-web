@@ -67,7 +67,7 @@ const SAVED: ContactMessage = {
   name: 'María Ríos',
   email: null,
   phone: '+51987654321',
-  service: 'design',
+  services: ['design'],
   body: 'Necesito un logo y una web sencilla.',
   page: '/proyectos',
   status: 'new',
@@ -100,7 +100,7 @@ describe('contact form action', () => {
       {
         name: 'María Ríos',
         contact: { kind: 'phone', phone: '+51987654321' },
-        service: 'design',
+        services: ['design'],
         body: 'Necesito un logo y una web sencilla.',
         page: '/proyectos',
         ipHash: 'hash:203.0.113.7',
@@ -111,6 +111,35 @@ describe('contact form action', () => {
       message: '¡Gracias, María! Recibimos tu mensaje y te respondemos pronto.',
     })
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/admin/mensajes')
+  })
+
+  it('takes several answers and drops "Aún no lo sé" next to another one', async () => {
+    // Arrange
+    const formData = formOf(VALID)
+    formData.append('service', 'unsure')
+    formData.append('service', 'web')
+
+    // Act
+    await sendContactMessageAction(IDLE, formData)
+
+    // Assert
+    expect(mocks.submit).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ services: ['web', 'design'] }),
+    )
+  })
+
+  it('asks what the person needs when nothing is picked', async () => {
+    // Arrange
+    const formData = formOf(VALID)
+    formData.delete('service')
+
+    // Act
+    const state = await sendContactMessageAction(IDLE, formData)
+
+    // Assert
+    expect(state.fieldErrors?.['service']).toBe('Elige qué necesitas.')
+    expect(mocks.submit).not.toHaveBeenCalled()
   })
 
   it('marks each field that is missing or wrong', async () => {

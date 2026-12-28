@@ -1,7 +1,10 @@
 import {
   initialsOf,
+  interestOfServiceKey,
+  normalizeInterests,
   parseContactPoint,
   retentionCutoff,
+  servicesLabel,
   whatsappNumberOf,
 } from './message'
 
@@ -62,5 +65,29 @@ describe('message retention', () => {
 
     // Assert
     expect(cutoff).toEqual(new Date('2026-03-01T08:00:00Z'))
+  })
+})
+
+describe('service answers', () => {
+  it('keeps the form order, each answer once, and drops unsure next to others', () => {
+    // Act
+    const mixed = normalizeInterests(['marketing', 'unsure', 'web', 'web'])
+    const alone = normalizeInterests(['unsure'])
+
+    // Assert
+    expect(mixed).toEqual(['web', 'marketing'])
+    expect(alone).toEqual(['unsure'])
+  })
+
+  it('matches each service of the site and labels several answers', () => {
+    // Act
+    const apps = interestOfServiceKey('apps')
+    const none = interestOfServiceKey('otro')
+    const label = servicesLabel(['web', 'marketing'])
+
+    // Assert
+    expect(apps).toBe('software')
+    expect(none).toBeUndefined()
+    expect(label).toBe('Web y e-commerce, Marketing digital y SEO')
   })
 })

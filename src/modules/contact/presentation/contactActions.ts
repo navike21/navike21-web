@@ -40,7 +40,11 @@ export const sendContactMessageAction = async (
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> => {
-  const parsed = contactFormSchema.safeParse(Object.fromEntries(formData))
+  const parsed = contactFormSchema.safeParse({
+    ...Object.fromEntries(formData),
+    // "¿Qué necesitas?" takes several answers.
+    service: formData.getAll('service'),
+  })
   if (!parsed.success) {
     return {
       status: 'error',
@@ -49,7 +53,7 @@ export const sendContactMessageAction = async (
     }
   }
   const { website, startedAt, name, contact, service, body, page } = parsed.data
-  const input = { name, contact, service, body, page }
+  const input = { name, contact, services: service, body, page }
   const thanks = `¡Gracias, ${firstName(input.name)}! Recibimos tu mensaje y te respondemos pronto.`
   if (looksAutomated(website, startedAt)) {
     return { status: 'success', message: thanks }
