@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import { isAdminPath } from '../config/siteRouting'
 import { removeAnalyticsCookies } from './consent'
 import { CookieNotice } from './CookieNotice'
-import { trackWhatsappClicks } from './events'
+import { trackLinkClicks } from './events'
 import { useAnalyticsConsent } from './useAnalyticsConsent'
 
 type GoogleAnalyticsProps = {
@@ -49,7 +49,7 @@ export function GoogleAnalytics({
   }, [loaded, measurementId, inAdmin])
 
   const measuring = loaded && !inAdmin
-  useEffect(() => (measuring ? trackWhatsappClicks() : undefined), [measuring])
+  useEffect(() => (measuring ? trackLinkClicks() : undefined), [measuring])
 
   if (!askConsent || inAdmin) return null
   if (consent === 'unanswered') return <CookieNotice />
