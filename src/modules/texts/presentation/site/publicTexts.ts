@@ -118,6 +118,14 @@ const itemsOf = (texts: PageTexts, prefix: string, count: number) =>
     text: texts[`${prefix}.${index + 1}.text`] ?? '',
   })).filter((item) => item.title !== '')
 
+/** The deliverables, each with what the client does at that stage. */
+const deliverablesOf = (texts: PageTexts) =>
+  Array.from({ length: 4 }, (_, index) => ({
+    title: texts[`deliverables.${index + 1}.title`] ?? '',
+    text: texts[`deliverables.${index + 1}.text`] ?? '',
+    mark: texts[`deliverables.${index + 1}.mark`] ?? '',
+  })).filter((item) => item.title !== '')
+
 export type ProcessTexts = ReturnType<typeof toProcessTexts>
 
 /** The texts of Cómo trabajamos, grouped by section. */
@@ -126,14 +134,14 @@ export const toProcessTexts = (texts: PageTexts) => ({
     title: texts['hero.title'] ?? '',
     text: texts['hero.text'] ?? '',
   },
-  // This page tells each step in full; Inicio keeps the short text.
-  steps: processSteps(texts).map((step, index) => ({
-    ...step,
-    text: texts[`steps.${index + 1}.detail`] || step.text,
-  })),
+  statement: texts['hero.statement'] ?? '',
+  steps: {
+    title: texts['steps.title'] ?? '',
+    items: processSteps(texts),
+  },
   deliverables: {
     title: texts['deliverables.title'] ?? '',
-    items: itemsOf(texts, 'deliverables', 4),
+    items: deliverablesOf(texts),
   },
   principles: {
     title: texts['principles.title'] ?? '',

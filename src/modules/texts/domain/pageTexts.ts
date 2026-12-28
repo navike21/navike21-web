@@ -116,6 +116,14 @@ const STEPS: readonly (readonly [string, string, string])[] = [
   ],
 ]
 
+/* What the client does at each deliverable, under its card. */
+const DELIVERABLE_MARKS = [
+  'Lo apruebas',
+  'Lo apruebas',
+  'Lo pruebas cada semana',
+  'Seguimos contigo',
+] as const
+
 const HOME: TextPageDefinition = {
   page: 'home',
   slug: 'inicio',
@@ -456,6 +464,14 @@ const PROCESS: TextPageDefinition = {
             'Un proceso claro, con entregables que apruebas en cada etapa.',
           ),
         ],
+        [
+          paragraph(
+            'hero.statement',
+            'Frase bajo la portada',
+            160,
+            'No empezamos por el código. Empezamos por entender tu negocio, a tus clientes y lo que quieres lograr.',
+          ),
+        ],
       ],
     },
     {
@@ -463,23 +479,33 @@ const PROCESS: TextPageDefinition = {
       number: '02',
       title: 'Los cuatro pasos',
       description:
-        'El texto corto se ve en Inicio y el detalle en esta página. Sin detalle, aquí también se ve el texto corto.',
-      rows: STEPS.flatMap(([title, text, detail], index) => {
-        const number = String(index + 1).padStart(2, '0')
-        const key = `steps.${index + 1}`
-        return [
-          [
-            line(`${key}.title`, `${number} · Título`, 40, title),
-            paragraph(
-              `${key}.text`,
-              `${number} · Texto corto (Inicio)`,
-              220,
-              text,
-            ),
-          ],
-          [paragraph(`${key}.detail`, `${number} · Detalle`, 420, detail)],
-        ]
-      }),
+        'El texto corto se ve en Inicio y en esta página. El detalle queda guardado, pero hoy no se muestra.',
+      rows: [
+        [
+          line(
+            'steps.title',
+            'Titular',
+            80,
+            'Cuatro pasos, y en cada uno tú decides.',
+          ),
+        ],
+        ...STEPS.flatMap(([title, text, detail], index) => {
+          const number = String(index + 1).padStart(2, '0')
+          const key = `steps.${index + 1}`
+          return [
+            [
+              line(`${key}.title`, `${number} · Título`, 40, title),
+              paragraph(
+                `${key}.text`,
+                `${number} · Texto corto (Inicio)`,
+                220,
+                text,
+              ),
+            ],
+            [paragraph(`${key}.detail`, `${number} · Detalle`, 420, detail)],
+          ]
+        }),
+      ],
     },
     {
       id: 'deliverables',
@@ -515,6 +541,14 @@ const PROCESS: TextPageDefinition = {
             ],
           ],
           { title: 40, text: 120 },
+        ),
+        DELIVERABLE_MARKS.map((mark, index) =>
+          line(
+            `deliverables.${index + 1}.mark`,
+            `${String(index + 1).padStart(2, '0')} · Qué haces tú`,
+            40,
+            mark,
+          ),
         ),
       ],
     },
