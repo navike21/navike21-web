@@ -237,9 +237,17 @@ describe('email templates', () => {
         label: 'Horario',
         value: links.schedule,
       })
-      expect(template.blocks).toContainEqual(
-        expect.objectContaining({ kind: 'buttons' }),
-      )
+      expect(template.blocks).toContainEqual({
+        kind: 'buttons',
+        primary: { label: 'Escríbenos por WhatsApp', url: links.whatsappUrl },
+        secondary: {
+          label: 'Ver proyectos',
+          url: new URL(
+            'https://navike21.com/proyectos?utm_source=navike21&utm_medium=email&utm_campaign=respuesta-conversemos',
+          ),
+        },
+      })
+      expect(template.campaign).toBe('respuesta-conversemos')
     })
 
     it('skips the service row when there is none', () => {
@@ -286,8 +294,14 @@ describe('email templates', () => {
       })
       expect(template.blocks).toContainEqual({
         kind: 'button',
-        action: { label: 'Visitar navike21.com', url: siteUrl },
+        action: {
+          label: 'Visitar navike21.com',
+          url: new URL(
+            'https://navike21.com/?utm_source=navike21&utm_medium=email&utm_campaign=aviso-apertura',
+          ),
+        },
       })
+      expect(template.campaign).toBe('aviso-apertura')
       expect(template.footer.unsubscribeUrl).toBeUndefined()
     })
 
@@ -316,7 +330,7 @@ describe('email templates', () => {
       // Act
       const template = subscriptionWelcomeEmail({
         name: 'María',
-        projectsUrl: LINK,
+        projectsUrl: new URL('/proyectos', LINK),
         unsubscribeUrl,
       })
 
@@ -325,6 +339,16 @@ describe('email templates', () => {
       expect(template.blocks).toContainEqual(
         expect.objectContaining({ kind: 'list' }),
       )
+      expect(template.blocks).toContainEqual({
+        kind: 'button',
+        action: {
+          label: 'Ver proyectos',
+          url: new URL(
+            '/proyectos?utm_source=navike21&utm_medium=email&utm_campaign=bienvenida-suscripcion',
+            LINK,
+          ),
+        },
+      })
     })
   })
 

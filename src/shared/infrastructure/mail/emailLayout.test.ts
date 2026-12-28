@@ -159,6 +159,25 @@ describe('emailLayout', () => {
       expect(html).not.toContain('Darte de baja')
     })
 
+    it('tags the footer link to the site only when the email has a campaign', () => {
+      // Arrange
+      const tagged: EmailTemplate = { ...template, campaign: 'aviso-apertura' }
+
+      // Act
+      const html = renderEmailHtml(tagged, SITE)
+      const text = renderEmailText(tagged, SITE)
+      const plain = renderEmailHtml(template, SITE)
+
+      // Assert
+      const link =
+        'https://navike21.com/?utm_source=navike21&amp;utm_medium=email&amp;utm_campaign=aviso-apertura'
+      expect(html).toContain(`href="${link}"`)
+      expect(text).toContain(
+        'https://navike21.com/?utm_source=navike21&utm_medium=email&utm_campaign=aviso-apertura',
+      )
+      expect(plain).not.toContain('utm_source')
+    })
+
     it('adds the unsubscribe link when the footer has one', () => {
       // Arrange
       const input: EmailTemplate = {
