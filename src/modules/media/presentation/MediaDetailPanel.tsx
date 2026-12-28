@@ -252,7 +252,7 @@ export const MediaDetailPanel = ({
           {uploader} el {formatUploadDate(asset.createdAt)}
         </p>
       </div>
-      <AltTextForm key={asset.id} asset={asset} />
+      <AltTextForm key={`alt-${asset.id}`} asset={asset} />
       <div className="flex flex-col gap-2">
         <p className="font-mono text-admin-label text-content-secondary uppercase">
           Se usa en
@@ -285,7 +285,7 @@ export const MediaDetailPanel = ({
         <CopyLinkButton url={asset.url} />
       </div>
       <DeleteForm
-        key={asset.id}
+        key={`delete-${asset.id}`}
         asset={asset}
         isUsed={isUsed}
         closeHref={closeHref}

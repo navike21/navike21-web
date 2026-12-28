@@ -186,6 +186,37 @@ describe('MediaDetailPanel', () => {
     expect(deleteButton).toBeDisabled()
   })
 
+  it('keeps a single alternative text when another image is chosen', () => {
+    // Arrange
+    const other: MediaAsset = {
+      ...asset,
+      id: 'media-2',
+      altText: 'Logo del cliente',
+    }
+    const { rerender } = render(
+      <MediaDetailPanel
+        asset={asset}
+        references={[]}
+        closeHref="/admin/biblioteca"
+      />,
+    )
+
+    // Act
+    rerender(
+      <MediaDetailPanel
+        asset={other}
+        references={[]}
+        closeHref="/admin/biblioteca"
+      />,
+    )
+
+    // Assert
+    const fields = screen.getAllByRole('textbox', { name: 'Texto alternativo' })
+    expect(fields).toHaveLength(1)
+    expect(fields[0]).toHaveValue('Logo del cliente')
+    expect(screen.getAllByRole('button', { name: 'Borrar' })).toHaveLength(1)
+  })
+
   it('saves the alternative text', async () => {
     // Arrange
     render(
