@@ -207,7 +207,7 @@ const GalleryItem = ({
     {choice ? (
       <Thumb
         choice={choice}
-        className="aspect-[3/2] w-full rounded-image object-cover"
+        className="aspect-[3/2] w-full rounded-image bg-surface-field object-contain p-[6%]"
       />
     ) : (
       <span className="block aspect-[3/2] w-full rounded-image bg-surface-field" />
