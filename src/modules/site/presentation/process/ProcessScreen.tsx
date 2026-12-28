@@ -270,18 +270,27 @@ const Deliverables = ({
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
+        <ul className="grid gap-4 pl-7 sm:grid-cols-2 sm:pl-0 md:gap-6 lg:grid-cols-4">
           {deliverables.items.map((item, index) => (
             <li
               key={item.title}
               data-deliverable=""
               className="relative flex flex-col gap-3 rounded-card border border-line-subtle bg-night-900 px-6.5 pt-7 pb-6"
             >
+              {/* On the phone the node sits on a line down the left that
+                  joins the cards; on wide screens, on the line above them. */}
               <span
                 data-node=""
                 aria-hidden="true"
-                className="absolute -top-8 left-6.5 hidden size-3 rounded-full border-2 border-cyan-500 bg-night-950 lg:block"
+                className="absolute top-8 -left-7 size-3 rounded-full border-2 border-cyan-500 bg-night-950 sm:hidden lg:-top-8 lg:left-6.5 lg:block"
               />
+              {index < deliverables.items.length - 1 ? (
+                <span
+                  data-rail=""
+                  aria-hidden="true"
+                  className="absolute top-9.5 -bottom-13.5 -left-[22.75px] w-[1.5px] origin-top bg-linear-to-b from-cyan-300 to-violet-300 sm:hidden"
+                />
+              ) : null}
               <span className="font-mono text-label text-cyan-300">
                 {pad(index + 1)}
               </span>

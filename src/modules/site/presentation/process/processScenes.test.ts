@@ -1,10 +1,11 @@
-import { gsap } from '@shared/ui'
+import { gsap, ScrollTrigger } from '@shared/ui'
 
 import {
   addStepDrawing,
   drawStepsOnScroll,
   joinDeliverables,
   pinSteps,
+  raiseDeliverables,
 } from './processScenes'
 
 const SVG = 'http://www.w3.org/2000/svg'
@@ -59,5 +60,28 @@ describe('processScenes', () => {
     expect(single).toBeUndefined()
     expect(phone).toBeUndefined()
     expect(stage).not.toHaveAttribute('data-pinned')
+  })
+
+  it('raises each deliverable on its node and grows the line to the next one', () => {
+    // Arrange
+    const root = document.createElement('div')
+    root.innerHTML = [
+      '<li data-deliverable=""><span data-node=""></span><span data-rail=""></span></li>',
+      '<li data-deliverable=""><span data-node=""></span></li>',
+    ].join('')
+    document.body.append(root)
+    const rail = root.querySelector('[data-rail]')
+    const nodes = [...root.querySelectorAll('[data-node]')]
+
+    // Act
+    raiseDeliverables(root)
+
+    // Assert
+    expect(gsap.getTweensOf(rail)).toHaveLength(1)
+    expect(nodes.map((node) => gsap.getTweensOf(node).length)).toEqual([1, 1])
+
+    // Cleanup
+    for (const trigger of ScrollTrigger.getAll()) trigger.kill()
+    root.remove()
   })
 })

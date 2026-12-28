@@ -21,21 +21,29 @@ const caseNumber = (number: number): string => String(number).padStart(2, '0')
 
 const CaseHero = ({ view }: { readonly view: PublicCase }) => (
   <section className="relative isolate flex min-h-[640px] items-end overflow-hidden pt-36 pb-16 md:h-[860px] md:pb-24">
-    {view.cover ? (
-      <SharedElement kind="project-cover" id={view.card.id}>
-        <Image
-          src={view.cover.url}
-          alt={view.cover.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover"
-        />
+    {/* On the phone the cover takes the top of the hero, so its logo sits
+        above the title instead of behind it. */}
+    <div className="absolute inset-x-0 top-0 -z-20 h-[56%] md:bottom-0 md:h-auto">
+      {view.cover ? (
+        <SharedElement kind="project-cover" id={view.card.id}>
+          <Image
+            src={view.cover.url}
+            alt={view.cover.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover"
+          />
+        </SharedElement>
+      ) : null}
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-20 h-1/3 bg-linear-to-t from-night-950 to-transparent md:hidden"
+      />
+      <SharedElement kind="project-logo" id={view.card.id}>
+        <CoverLogo logo={view.card.logo} className="-z-20" />
       </SharedElement>
-    ) : null}
-    <SharedElement kind="project-logo" id={view.card.id}>
-      <CoverLogo logo={view.card.logo} className="-z-20" />
-    </SharedElement>
+    </div>
     <div
       aria-hidden="true"
       className={`${LANDING_VEIL} absolute inset-0 -z-10`}
