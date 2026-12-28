@@ -54,6 +54,91 @@ describe('contact form', () => {
     expect(mocks.push).toHaveBeenCalledWith('/gracias')
   })
 
+  it('saves the draft and reloads when the site changed while open', async () => {
+    // Arrange
+    sessionStorage.clear()
+    const reload = vi
+      .spyOn(globalThis.location, 'reload')
+      .mockImplementation(() => undefined)
+    mocks.send.mockRejectedValueOnce(new Error('Server Action not found'))
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+      />,
+    )
+    fireEvent.change(screen.getByLabelText('Nombre'), {
+      target: { value: 'Ana' },
+    })
+
+    // Act
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Enviar mensaje/ }))
+    })
+
+    // Assert
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem('navike21:conversemos:borrador')).toContain(
+      'Ana',
+    )
+    reload.mockRestore()
+  })
+
+  it('fills itself back in after that reload', () => {
+    // Arrange
+    sessionStorage.clear()
+    sessionStorage.setItem(
+      'navike21:conversemos:borrador',
+      JSON.stringify({
+        name: 'Ana',
+        contact: 'ana@correo.pe',
+        service: 'software',
+        body: 'Quiero una app',
+      }),
+    )
+
+    // Act
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+      />,
+    )
+
+    // Assert
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Ana')
+    expect(screen.getByLabelText('Cuéntanos de tu proyecto')).toHaveValue(
+      'Quiero una app',
+    )
+    expect(screen.getByRole('radio', { name: 'Software o app' })).toBeChecked()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tu mensaje sigue aquí',
+    )
+  })
+
+  it('shows an error when sending fails again right after the reload', async () => {
+    // Arrange
+    sessionStorage.clear()
+    sessionStorage.setItem('navike21:conversemos:recargado', String(Date.now()))
+    mocks.send.mockRejectedValueOnce(new Error('down'))
+    render(
+      <ContactForm
+        whatsappHref={WHATSAPP}
+        privacyHref="/politica-de-privacidad"
+      />,
+    )
+
+    // Act
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Enviar mensaje/ }))
+    })
+
+    // Assert
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'No pudimos enviar tu mensaje',
+    )
+  })
+
   it('opens the privacy policy in a new tab from the consent checkbox', () => {
     // Arrange
     const privacyHref = '/politica-de-privacidad'

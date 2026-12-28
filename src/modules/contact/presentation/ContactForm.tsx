@@ -3,6 +3,7 @@
 import { trackEvent } from '@shared/infrastructure/analytics'
 import {
   Alert,
+  type FormState,
   ArrowLabel,
   Checkbox,
   describedBy,
@@ -10,7 +11,13 @@ import {
   SubmitButton,
 } from '@shared/ui'
 import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useActionState, useEffect, useRef } from 'react'
+import {
+  type ReactNode,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import {
   MESSAGE_LIMITS,
@@ -18,6 +25,11 @@ import {
   type ServiceInterest,
 } from '../domain/message'
 import { sendContactMessageAction } from './contactActions'
+import {
+  type ContactDraft,
+  saveDraftForReload,
+  takeDraft,
+} from './contactDraft'
 
 const SERVICE_CHIPS: Record<ServiceInterest, string> = {
   web: 'Web o tienda',
@@ -55,6 +67,49 @@ const PublicField = ({ id, label, error, children }: PublicFieldProps) => (
   </div>
 )
 
+const SEND_FAILED: FormState = {
+  status: 'error',
+  message:
+    'No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.',
+}
+
+/**
+ * Sends the message. If sending fails because the site was deployed while the
+ * page was open, the old Server Action is gone: the draft is saved and the
+ * page reloads onto the new version instead of showing an error.
+ */
+const sendOrReload = async (
+  state: FormState,
+  formData: FormData,
+): Promise<FormState> => {
+  try {
+    return await sendContactMessageAction(state, formData)
+  } catch {
+    if (saveDraftForReload(formData, globalThis.sessionStorage)) {
+      globalThis.location.reload()
+      return state
+    }
+    return SEND_FAILED
+  }
+}
+
+const fillForm = (form: HTMLFormElement, draft: ContactDraft): void => {
+  for (const name of ['name', 'contact', 'body'] as const) {
+    const field = form.elements.namedItem(name)
+    if (
+      field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement
+    ) {
+      field.value = draft[name]
+    }
+  }
+  for (const radio of form.querySelectorAll<HTMLInputElement>(
+    'input[name="service"]',
+  )) {
+    radio.checked = radio.value === draft.service
+  }
+}
+
 /** The page that thanks the visitor once the message is saved. */
 const THANKS_PATH = '/gracias'
 
@@ -70,10 +125,9 @@ export const ContactForm = ({
   whatsappHref,
   privacyHref,
 }: ContactFormProps) => {
-  const [state, formAction] = useActionState(
-    sendContactMessageAction,
-    IDLE_FORM_STATE,
-  )
+  const [state, formAction] = useActionState(sendOrReload, IDLE_FORM_STATE)
+  const [restored, setRestored] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const page = usePathname()
   const router = useRouter()
   const startedRef = useRef<HTMLInputElement>(null)
@@ -81,6 +135,11 @@ export const ContactForm = ({
 
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now())
+    const draft = takeDraft(globalThis.sessionStorage)
+    if (draft && formRef.current) {
+      fillForm(formRef.current, draft)
+      setRestored(true)
+    }
   }, [])
 
   useEffect(() => {
@@ -107,7 +166,12 @@ export const ContactForm = ({
   }
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-6">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="page" value={page} />
       <input ref={startedRef} type="hidden" name="startedAt" defaultValue="0" />
       <div
@@ -123,6 +187,12 @@ export const ContactForm = ({
           autoComplete="off"
         />
       </div>
+      {restored && state.status === 'idle' ? (
+        <Alert tone="info">
+          Actualizamos la web mientras escribías. Tu mensaje sigue aquí:
+          revísalo y envíalo otra vez.
+        </Alert>
+      ) : null}
       {state.status === 'error' && state.message ? (
         <Alert tone="error">{state.message}</Alert>
       ) : null}
