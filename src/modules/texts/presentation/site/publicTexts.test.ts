@@ -131,7 +131,15 @@ describe('toProcessTexts', () => {
 
     // Assert
     expect(texts.hero.title).toBe('Contigo, paso a paso.')
-    expect(texts.steps).toHaveLength(4)
+    expect(texts.statement).toContain('Empezamos por entender tu negocio')
+    expect(texts.steps.title).toBe('Cuatro pasos, y en cada uno tú decides.')
+    expect(texts.steps.items).toHaveLength(4)
+    expect(texts.deliverables.items.map((item) => item.mark)).toEqual([
+      'Lo apruebas',
+      'Lo apruebas',
+      'Lo pruebas cada semana',
+      'Seguimos contigo',
+    ])
     expect(texts.deliverables.title).toBe('Algo concreto en cada etapa.')
     expect(texts.deliverables.items.map((item) => item.title)).toEqual([
       'Plan y alcance',
@@ -142,15 +150,18 @@ describe('toProcessTexts', () => {
     expect(texts.principles.items).toHaveLength(3)
   })
 
-  it('tells each step in full here and keeps the short text without a detail', () => {
+  it('shows the short text of each step here, as on Inicio', () => {
     // Arrange
     const saved = {
+      'steps.title': 'Cuatro pasos.',
       'steps.1.title': 'Escuchamos',
       'steps.1.text': 'Corto.',
       'steps.1.detail': 'Con más detalle.',
       'steps.2.title': 'Diseñamos',
       'steps.2.text': 'Solo corto.',
-      'steps.2.detail': '',
+      'deliverables.1.title': 'Plan y alcance',
+      'deliverables.1.mark': 'Lo apruebas',
+      'hero.statement': 'No empezamos por el código.',
     }
 
     // Act
@@ -158,14 +169,17 @@ describe('toProcessTexts', () => {
     const home = toHomeTexts({}, saved)
 
     // Assert
-    expect(process.steps.map((step) => step.text)).toEqual([
-      'Con más detalle.',
+    expect(process.steps.title).toBe('Cuatro pasos.')
+    expect(process.steps.items.map((step) => step.text)).toEqual([
+      'Corto.',
       'Solo corto.',
     ])
     expect(home.steps.map((step) => step.text)).toEqual([
       'Corto.',
       'Solo corto.',
     ])
+    expect(process.statement).toBe('No empezamos por el código.')
+    expect(process.deliverables.items[0]?.mark).toBe('Lo apruebas')
   })
 
   it('drops empty items and reads the page on each request', async () => {
