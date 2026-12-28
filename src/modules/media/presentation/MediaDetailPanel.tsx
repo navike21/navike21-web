@@ -241,7 +241,7 @@ export const MediaDetailPanel = ({
         width={asset.width}
         height={asset.height}
         sizes="340px"
-        className="aspect-[3/2] w-full rounded-image object-cover"
+        className="aspect-[3/2] w-full rounded-image bg-surface-field object-contain"
       />
       <div>
         <p className="text-admin-body font-medium break-all">

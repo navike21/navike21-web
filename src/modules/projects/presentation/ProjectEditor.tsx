@@ -308,7 +308,7 @@ const CoverCard = ({
       <>
         <Thumb
           choice={cover}
-          className="aspect-[3/2] w-full rounded-image object-cover"
+          className="aspect-[3/2] w-full rounded-image bg-surface-field object-contain"
         />
         <p className="text-admin-small text-content-secondary">
           {cover.altText === ''

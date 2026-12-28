@@ -177,7 +177,7 @@ export const MediaPicker = ({
                         width={choice.width}
                         height={choice.height}
                         sizes="200px"
-                        className="aspect-[3/2] w-full object-cover"
+                        className="aspect-[3/2] w-full bg-surface-field object-contain"
                       />
                       {isSelected ? (
                         <span className="absolute top-2 left-2 flex size-6 items-center justify-center rounded-control bg-content-accent text-surface-app">

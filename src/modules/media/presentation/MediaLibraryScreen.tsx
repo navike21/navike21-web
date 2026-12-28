@@ -95,7 +95,7 @@ const MediaTile = ({
           width={asset.width}
           height={asset.height}
           sizes="(min-width: 1440px) 200px, 25vw"
-          className="aspect-[3/2] w-full object-cover transition-opacity group-hover:opacity-90"
+          className="aspect-[3/2] w-full bg-surface-field object-contain transition-opacity group-hover:opacity-90"
         />
         {asset.altText === '' ? (
           <span className="absolute bottom-2 left-2 rounded-full bg-status-warning-soft px-2 py-0.5 text-admin-small text-status-warning backdrop-blur">
