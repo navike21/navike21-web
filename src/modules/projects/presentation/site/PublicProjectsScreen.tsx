@@ -27,7 +27,10 @@ const CategoryFilters = ({
 }: {
   readonly active: ProjectCategory | null
 }) => (
-  <nav aria-label="Filtrar por categoría" className="flex flex-wrap gap-2">
+  <nav
+    aria-label="Filtrar por categoría"
+    className="-mx-6 flex gap-2 overflow-x-auto px-6 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+  >
     {FILTERS.map((category) => (
       <Link
         key={category ?? 'all'}
