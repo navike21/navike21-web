@@ -370,7 +370,7 @@ const ImageCard = ({
           width={image.width}
           height={image.height}
           sizes="320px"
-          className="aspect-[3/2] w-full rounded-image bg-surface-field object-contain"
+          className="aspect-[3/2] w-full rounded-image bg-surface-field object-contain p-[6%]"
         />
         <p className="text-admin-small text-content-secondary">
           {image.altText === ''
