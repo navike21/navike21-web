@@ -66,8 +66,9 @@ const PROPS: HomeScreenProps = {
       logo: { url: 'https://x/logo.png', alt: '', width: 200, height: 80 },
     },
   ],
+  spot: { number: '06' },
   story: {
-    number: '06',
+    number: '07',
     title: 'Nacimos en Chiclayo. Crecimos en Lima.',
     text: 'Un desarrollador que nunca dejó de aprender.',
   },
@@ -261,6 +262,14 @@ describe('HomeScreen', () => {
       clients.querySelector('[data-alt="Colegio La Unión"]'),
     ).not.toBeNull()
     expect(screen.getByText('Lima.')).toHaveClass('text-gradient-luminous')
+    expect(screen.getByText('06 — Ya estamos en línea')).toBeInTheDocument()
+    expect(screen.getByLabelText('Ya estamos en línea')).toHaveAttribute(
+      'preload',
+      'none',
+    )
+    expect(
+      screen.getByRole('link', { name: /Ver el video en su página/ }),
+    ).toHaveAttribute('href', '/ya-estamos-en-linea')
     expect(
       screen.getByRole('region', { name: 'Conversemos de prueba' }),
     ).toBeInTheDocument()
