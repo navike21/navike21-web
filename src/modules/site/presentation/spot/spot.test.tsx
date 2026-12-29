@@ -25,22 +25,25 @@ describe('SpotVideo', () => {
     render(<SpotVideo />)
 
     // Act
-    const video = screen.getByLabelText('navike21 en 20 segundos')
+    const video = screen.getByLabelText('Ya estamos en línea')
 
     // Assert
     expect(video).toHaveAttribute('preload', 'none')
-    expect(video).toHaveAttribute('poster', '/video/navike21-spot-20s.jpg')
+    expect(video).toHaveAttribute(
+      'poster',
+      '/video/navike21-ya-estamos-en-linea.jpg',
+    )
     expect(video).not.toHaveAttribute('autoplay')
     expect(video.querySelector('track')).toHaveAttribute(
       'src',
-      '/video/navike21-spot-20s.es.vtt',
+      '/video/navike21-ya-estamos-en-linea.es.vtt',
     )
   })
 
-  it('tells GA4 when the spot starts once and when it ends', () => {
+  it('tells GA4 when the video starts once and when it ends', () => {
     // Arrange
     render(<SpotVideo />)
-    const video = screen.getByLabelText('navike21 en 20 segundos')
+    const video = screen.getByLabelText('Ya estamos en línea')
 
     // Act
     fireEvent.play(video)
@@ -49,7 +52,7 @@ describe('SpotVideo', () => {
 
     // Assert
     const params = {
-      video_title: 'navike21 en 20 segundos',
+      video_title: 'Ya estamos en línea',
       video_provider: 'navike21',
     }
     expect(gtag.mock.calls).toEqual([
@@ -60,7 +63,7 @@ describe('SpotVideo', () => {
 })
 
 describe('SpotScreen', () => {
-  it('puts the spot first and lists what each scene says', () => {
+  it('puts the video first and lists what each scene says', () => {
     // Arrange
     render(<SpotScreen />)
 
@@ -68,7 +71,7 @@ describe('SpotScreen', () => {
     const title = screen.getByRole('heading', { level: 1 })
 
     // Assert
-    expect(title).toHaveTextContent('Vemos el potencial de tu negocio.')
+    expect(title).toHaveTextContent('Ya estamos en línea')
     expect(
       screen.getByText('Que tu equipo trabaje ordenado.'),
     ).toBeInTheDocument()

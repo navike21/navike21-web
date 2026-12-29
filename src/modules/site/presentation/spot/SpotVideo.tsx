@@ -10,7 +10,7 @@ type SpotVideoProps = {
 }
 
 /**
- * The spot with the browser's own controls. Nothing downloads until the
+ * The launch video with the browser's own controls. Nothing downloads until the
  * visitor presses play, it never starts on its own, and GA4 gets
  * video_start the first time it plays and video_complete when it ends.
  */

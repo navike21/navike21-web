@@ -26,7 +26,7 @@ export const metadata: Metadata = {
         url: SPOT.posterUrl,
         width: SPOT.posterWidth,
         height: SPOT.posterHeight,
-        alt: 'Escena del spot: una pastelera revisa un pedido en su teléfono. Persona generada con IA.',
+        alt: 'Escena del video: una pastelera revisa un pedido en su teléfono. Persona generada con IA.',
       },
     ],
     videos: [
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function SpotPage() {
+export default async function LaunchVideoPage() {
   return (
     <>
       <SiteHeader />

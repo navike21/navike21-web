@@ -8,7 +8,7 @@ import { SPOT_FRAME, SPOT_VIDEO } from './spotFrame'
 import { SpotVideo } from './SpotVideo'
 
 /**
- * /spot: the spot as the page's main content, so Google can list it as a
+ * /ya-estamos-en-linea: the launch video as the page's main content, so Google can list it as a
  * video. Under it, what each scene says, for anyone who can't play it.
  */
 export const SpotScreen = () => (
@@ -20,10 +20,9 @@ export const SpotScreen = () => (
       </div>
       <div className={`${SITE_CONTAINER} flex flex-col gap-10 md:gap-14`}>
         <div data-hero-text="" className="flex max-w-4xl flex-col gap-6">
-          <Eyebrow>Spot · 20 segundos</Eyebrow>
+          <Eyebrow>Video · navike21 en 2027</Eyebrow>
           <h1 className="font-display text-h2 font-light md:text-h1">
-            Vemos el <span className="text-gradient-luminous">potencial</span>{' '}
-            de tu negocio.
+            Ya estamos <span className="text-gradient-luminous">en línea</span>
           </h1>
           <p className="max-w-2xl text-body text-content-secondary md:text-body-lg">
             {SPOT.description}

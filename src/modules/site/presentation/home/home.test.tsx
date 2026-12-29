@@ -262,14 +262,14 @@ describe('HomeScreen', () => {
       clients.querySelector('[data-alt="Colegio La Unión"]'),
     ).not.toBeNull()
     expect(screen.getByText('Lima.')).toHaveClass('text-gradient-luminous')
-    expect(screen.getByText('06 — En 20 segundos')).toBeInTheDocument()
-    expect(screen.getByLabelText('navike21 en 20 segundos')).toHaveAttribute(
+    expect(screen.getByText('06 — Ya estamos en línea')).toBeInTheDocument()
+    expect(screen.getByLabelText('Ya estamos en línea')).toHaveAttribute(
       'preload',
       'none',
     )
     expect(
-      screen.getByRole('link', { name: /Ver el spot en su página/ }),
-    ).toHaveAttribute('href', '/spot')
+      screen.getByRole('link', { name: /Ver el video en su página/ }),
+    ).toHaveAttribute('href', '/ya-estamos-en-linea')
     expect(
       screen.getByRole('region', { name: 'Conversemos de prueba' }),
     ).toBeInTheDocument()
