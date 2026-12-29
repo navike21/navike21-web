@@ -6,6 +6,8 @@ export {
 } from './domain/seo'
 export { mailtoUrl, SITE_ORIGIN, whatsappUrl } from './domain/siteInfo'
 export { sitemapEntries } from './domain/sitemap'
+export { SPOT, spotVideoJsonLd } from './domain/spot'
+export { SpotScreen } from './presentation/spot/SpotScreen'
 export { ComingSoonScreen } from './presentation/ComingSoonScreen'
 export { ContactSection } from './presentation/ContactSection'
 export type { ContactSectionTexts } from './presentation/ContactSection'

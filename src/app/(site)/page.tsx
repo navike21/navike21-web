@@ -33,6 +33,7 @@ const chapterNumbers = (withProjects: boolean) => {
     'process',
     ...(withProjects ? ['projects'] : []),
     'trust',
+    'spot',
     'story',
   ]
   return (chapter: string): string =>
@@ -83,6 +84,7 @@ export default async function HomePage() {
           }
           trust={{ number: number('trust'), stats: texts.stats }}
           clients={clients}
+          spot={{ number: number('spot') }}
           story={{ number: number('story'), ...texts.story }}
           closing={
             <ContactSection texts={closing}>

@@ -37,6 +37,7 @@ describe('sitemapEntries', () => {
       'https://navike21.com/contacto',
       'https://navike21.com/servicios/desarrollo-web',
       'https://navike21.com/proyectos/tentaciones',
+      'https://navike21.com/spot',
       'https://navike21.com/politica-de-privacidad',
     ])
   })
