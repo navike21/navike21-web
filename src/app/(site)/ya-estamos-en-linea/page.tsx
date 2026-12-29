@@ -1,5 +1,9 @@
+import { ContactForm } from '@modules/contact/client'
 import { loadServiceLinks } from '@modules/services'
+import { loadPublicSiteSettings } from '@modules/settings'
 import {
+  ContactSection,
+  PRIVACY_POLICY_PATH,
   serializeJsonLd,
   SiteFooter,
   SiteHeader,
@@ -8,7 +12,9 @@ import {
   SPOT,
   SpotScreen,
   spotVideoJsonLd,
+  whatsappUrl,
 } from '@modules/site'
+import { loadClosingSection } from '@modules/texts'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -41,6 +47,10 @@ export const metadata: Metadata = {
 }
 
 export default async function LaunchVideoPage() {
+  const [closing, settings] = await Promise.all([
+    loadClosingSection(),
+    loadPublicSiteSettings(),
+  ])
   return (
     <>
       <SiteHeader />
@@ -52,7 +62,16 @@ export default async function LaunchVideoPage() {
             __html: serializeJsonLd(spotVideoJsonLd(SITE_ORIGIN)),
           }}
         />
-        <SpotScreen />
+        <SpotScreen
+          closing={
+            <ContactSection texts={closing}>
+              <ContactForm
+                whatsappHref={whatsappUrl(settings.whatsappNumber)}
+                privacyHref={PRIVACY_POLICY_PATH}
+              />
+            </ContactSection>
+          }
+        />
       </main>
       <SiteFooter services={await loadServiceLinks()} />
     </>

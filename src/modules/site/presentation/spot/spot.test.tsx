@@ -65,7 +65,9 @@ describe('SpotVideo', () => {
 describe('SpotScreen', () => {
   it('puts the video first and lists what each scene says', () => {
     // Arrange
-    render(<SpotScreen />)
+    render(
+      <SpotScreen closing={<section aria-label="Conversemos de prueba" />} />,
+    )
 
     // Act
     const title = screen.getByRole('heading', { level: 1 })
@@ -75,9 +77,8 @@ describe('SpotScreen', () => {
     expect(
       screen.getByText('Que tu equipo trabaje ordenado.'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Conversemos' })).toHaveAttribute(
-      'href',
-      '/contacto',
-    )
+    expect(
+      screen.getByRole('region', { name: 'Conversemos de prueba' }),
+    ).toBeInTheDocument()
   })
 })

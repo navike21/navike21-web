@@ -1,5 +1,6 @@
 import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { SPOT, SPOT_SCENES } from '../../domain/spot'
 import { ScrollScenes } from '../scroll/ScrollScenes'
@@ -11,7 +12,12 @@ import { SpotVideo } from './SpotVideo'
  * /ya-estamos-en-linea: the launch video as the page's main content, so Google can list it as a
  * video. Under it, what each scene says, for anyone who can't play it.
  */
-export const SpotScreen = () => (
+export const SpotScreen = ({
+  closing,
+}: {
+  /** Conversemos, the closing section with the form. */
+  readonly closing: ReactNode
+}) => (
   <ScrollScenes>
     <section className="relative isolate overflow-hidden pt-36 pb-16 md:pt-44 md:pb-24">
       <div aria-hidden="true" className="-z-10">
@@ -34,7 +40,7 @@ export const SpotScreen = () => (
       </div>
     </section>
     <section className="pb-24 md:pb-32">
-      <div className={SITE_CONTAINER}>
+      <div className={`${SITE_CONTAINER} flex flex-col`}>
         <h2 data-reveal="" className="font-display text-h3 font-light">
           Lo que vas a ver
         </h2>
@@ -51,21 +57,15 @@ export const SpotScreen = () => (
             </li>
           ))}
         </ol>
-        <div
+        <Link
           data-reveal=""
-          className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center"
+          href="/servicios"
+          className={`${buttonStyles({ size: 'lg' })} mt-12 self-start`}
         >
-          <Link href="/servicios" className={buttonStyles({ size: 'lg' })}>
-            <ArrowLabel size={20}>Ver servicios</ArrowLabel>
-          </Link>
-          <Link
-            href="/contacto"
-            className={buttonStyles({ variant: 'secondary', size: 'lg' })}
-          >
-            Conversemos
-          </Link>
-        </div>
+          <ArrowLabel size={20}>Ver servicios</ArrowLabel>
+        </Link>
       </div>
     </section>
+    {closing}
   </ScrollScenes>
 )
