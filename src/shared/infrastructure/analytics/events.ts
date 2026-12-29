@@ -8,6 +8,8 @@ export type AnalyticsEvent =
   | 'whatsapp_click'
   | 'email_click'
   | 'social_click'
+  | 'video_start'
+  | 'video_complete'
 
 type Gtag = (command: 'event', name: string, params?: object) => void
 

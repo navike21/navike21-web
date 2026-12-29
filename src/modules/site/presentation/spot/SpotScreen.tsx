@@ -1,0 +1,71 @@
+import { ArrowLabel, buttonStyles, Eyebrow, Glow } from '@shared/ui'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+
+import { SPOT, SPOT_SCENES } from '../../domain/spot'
+import { ScrollScenes } from '../scroll/ScrollScenes'
+import { SITE_CONTAINER } from '../siteLayout'
+import { SPOT_FRAME, SPOT_VIDEO } from './spotFrame'
+import { SpotVideo } from './SpotVideo'
+
+/**
+ * /ya-estamos-en-linea: the launch video as the page's main content, so Google can list it as a
+ * video. Under it, what each scene says, for anyone who can't play it.
+ */
+export const SpotScreen = ({
+  closing,
+}: {
+  /** Conversemos, the closing section with the form. */
+  readonly closing: ReactNode
+}) => (
+  <ScrollScenes>
+    <section className="relative isolate overflow-hidden pt-36 pb-16 md:pt-44 md:pb-24">
+      <div aria-hidden="true" className="-z-10">
+        <Glow color="violet" className="top-40 -left-60 size-[900px]" />
+        <Glow className="-top-40 left-[60%] size-[700px]" />
+      </div>
+      <div className={`${SITE_CONTAINER} flex flex-col gap-10 md:gap-14`}>
+        <div data-hero-text="" className="flex max-w-4xl flex-col gap-6">
+          <Eyebrow>Video · navike21 en 2027</Eyebrow>
+          <h1 className="font-display text-h2 font-light md:text-h1">
+            Ya estamos <span className="text-gradient-luminous">en línea</span>
+          </h1>
+          <p className="max-w-2xl text-body text-content-secondary md:text-body-lg">
+            {SPOT.description}
+          </p>
+        </div>
+        <div data-reveal="image" className={SPOT_FRAME}>
+          <SpotVideo className={SPOT_VIDEO} />
+        </div>
+      </div>
+    </section>
+    <section className="pb-24 md:pb-32">
+      <div className={`${SITE_CONTAINER} flex flex-col`}>
+        <h2 data-reveal="" className="font-display text-h3 font-light">
+          Lo que vas a ver
+        </h2>
+        <ol data-reveal-items="" className="mt-8 grid gap-8 md:grid-cols-3">
+          {SPOT_SCENES.map((scene, index) => (
+            <li
+              key={scene.label}
+              className="flex flex-col gap-3 border-t border-line-strong pt-6"
+            >
+              <span className="font-mono text-label text-cyan-300">
+                {`0${index + 1} · ${scene.label}`}
+              </span>
+              <p className="text-body-lg text-content-primary">{scene.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Link
+          data-reveal=""
+          href="/servicios"
+          className={`${buttonStyles({ size: 'lg' })} mt-12 self-start`}
+        >
+          <ArrowLabel size={20}>Ver servicios</ArrowLabel>
+        </Link>
+      </div>
+    </section>
+    {closing}
+  </ScrollScenes>
+)

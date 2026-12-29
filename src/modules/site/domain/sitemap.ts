@@ -1,5 +1,6 @@
 import { PRIVACY_POLICY_PATH } from './privacyPolicy'
 import { SITE_ORIGIN } from './siteInfo'
+import { SPOT } from './spot'
 
 export type SitemapEntry = {
   readonly url: string
@@ -45,6 +46,7 @@ export const sitemapEntries = (
     ...OPEN_SITE_PAGES.map((path) => entry(path, 'monthly', 0.8)),
     ...hrefs.services.map((href) => entry(href, 'monthly', 0.7)),
     ...hrefs.projects.map((href) => entry(href, 'monthly', 0.6)),
+    entry(SPOT.path, 'yearly', 0.5),
     privacy,
   ]
 }

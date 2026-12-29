@@ -5,6 +5,7 @@ import { HomeHero, type HomeHeroTexts } from './HomeHero'
 import { HomeManifesto, type HomeManifestoTexts } from './HomeManifesto'
 import { HomeMotion } from './HomeMotion'
 import { HomeProcess, type HomeProcessTexts } from './HomeProcess'
+import { HomeSpot, type HomeSpotTexts } from './HomeSpot'
 import { HomeStory, type HomeStoryTexts } from './HomeStory'
 import { HomeTrust, type HomeClient, type HomeTrustTexts } from './HomeTrust'
 
@@ -18,6 +19,8 @@ export type HomeScreenProps = {
   readonly projects: ReactNode
   readonly trust: HomeTrustTexts
   readonly clients: readonly HomeClient[]
+  /** The 20-second spot, between the figures and the story. */
+  readonly spot: HomeSpotTexts
   readonly story: HomeStoryTexts
   /** 08 · Conversemos, the closing section with the form. */
   readonly closing: ReactNode
@@ -34,6 +37,7 @@ export const HomeScreen = (props: HomeScreenProps) => (
     <HomeProcess texts={props.process} />
     {props.projects}
     <HomeTrust texts={props.trust} clients={props.clients} />
+    <HomeSpot texts={props.spot} />
     <HomeStory texts={props.story} />
     {props.closing}
   </HomeMotion>
