@@ -11,6 +11,14 @@ export const SITE_OPEN_GRAPH = {
   locale: 'es_PE',
 } as const
 
+/**
+ * Site ownership tags for the head of every page. Meta Business reads
+ * facebook-domain-verification to verify navike21.com.
+ */
+export const SITE_VERIFICATION = {
+  other: { 'facebook-domain-verification': '89i2ekqbzqahqrgem8dibz7dryydhm' },
+} as const
+
 const ADDRESS = {
   streetAddress: 'Jr. Pomabamba 361',
   addressLocality: 'Breña',

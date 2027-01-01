@@ -1,5 +1,5 @@
 import { loadPublicSiteSettings } from '@modules/settings'
-import { SITE_OPEN_GRAPH } from '@modules/site'
+import { SITE_OPEN_GRAPH, SITE_VERIFICATION } from '@modules/site'
 import { GoogleAnalytics } from '@shared/infrastructure/analytics'
 import { readAnalyticsEnv, readAppEnv } from '@shared/infrastructure/config'
 import { fontVariables } from '@shared/styles/fonts'
@@ -9,7 +9,10 @@ import type { ReactNode } from 'react'
 
 import './globals.css'
 
-/** Title and description from Ajustes → SEO por defecto. */
+/**
+ * Title and description from Ajustes → SEO por defecto, plus the site
+ * verification tags that every page inherits.
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const { seoTitle, seoDescription } = await loadPublicSiteSettings()
   return {
@@ -18,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seoDescription,
     openGraph: { ...SITE_OPEN_GRAPH, type: 'website' },
     twitter: { card: 'summary_large_image' },
+    verification: SITE_VERIFICATION,
   }
 }
 

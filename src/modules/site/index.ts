@@ -3,6 +3,7 @@ export {
   organizationJsonLd,
   serializeJsonLd,
   SITE_OPEN_GRAPH,
+  SITE_VERIFICATION,
 } from './domain/seo'
 export { mailtoUrl, SITE_ORIGIN, whatsappUrl } from './domain/siteInfo'
 export { sitemapEntries } from './domain/sitemap'
