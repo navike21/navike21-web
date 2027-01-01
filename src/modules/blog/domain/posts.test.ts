@@ -55,7 +55,7 @@ describe('blog entries', () => {
     const missing = files.filter((url) => !existsSync(publicFile(url)))
 
     // Assert
-    expect(files).toHaveLength(6 * 5)
+    expect(files).toHaveLength(6 * 6)
     expect(missing).toEqual([])
   })
 
