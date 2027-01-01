@@ -18,7 +18,7 @@ const imagesOf = (post: (typeof BLOG_POSTS)[number]) => [
 ]
 
 describe('blog entries', () => {
-  it('has the six TikTok guides, each at its own address', () => {
+  it('has the six guides, each at its own address and topic', () => {
     // Arrange
     const posts = BLOG_POSTS
 
@@ -34,13 +34,13 @@ describe('blog entries', () => {
       '/blog/whatsapp-o-tienda-en-linea',
       '/blog/trucos-gratis-de-whatsapp-business',
     ])
-    expect(posts.map((post) => post.tiktokKeyword)).toEqual([
-      'SISTEMA',
-      'GOOGLE',
-      'WEB',
-      'MARCA',
-      'TIENDA',
-      'GRATIS',
+    expect(posts.map((post) => post.topic)).toEqual([
+      'Gestión del negocio',
+      'Google Maps',
+      'Velocidad web',
+      'Marca',
+      'Tienda en línea',
+      'WhatsApp Business',
     ])
   })
 
@@ -55,8 +55,21 @@ describe('blog entries', () => {
     const missing = files.filter((url) => !existsSync(publicFile(url)))
 
     // Assert
-    expect(files).toHaveLength(6 * 6)
+    expect(files).toHaveLength(6 * 5)
     expect(missing).toEqual([])
+  })
+
+  it('never ties what it shows to TikTok or to a comment', () => {
+    // Arrange
+    const shown = BLOG_POSTS.map(
+      ({ tiktokKeyword: _word, tiktokDate: _date, ...post }) => post,
+    )
+
+    // Act
+    const text = JSON.stringify(shown)
+
+    // Assert
+    expect(text).not.toMatch(/tiktok|comenta/i)
   })
 
   it('describes every illustration and never shows a price', () => {
