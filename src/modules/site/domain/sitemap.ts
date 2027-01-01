@@ -29,13 +29,16 @@ const entry = (
 
 /**
  * Pages Google may index. Before the launch only / (the countdown) and the
- * privacy policy; from the launch on, every public page, service and case.
+ * privacy policy; from the launch on, every public page, service, case and
+ * blog entry.
  */
 export const sitemapEntries = (
   launched: boolean,
   hrefs: {
     readonly services: readonly string[]
     readonly projects: readonly string[]
+    /** The blog's index and its entries. */
+    readonly blog: readonly string[]
   },
 ): readonly SitemapEntry[] => {
   const home = entry('/', 'weekly', 1)
@@ -46,6 +49,7 @@ export const sitemapEntries = (
     ...OPEN_SITE_PAGES.map((path) => entry(path, 'monthly', 0.8)),
     ...hrefs.services.map((href) => entry(href, 'monthly', 0.7)),
     ...hrefs.projects.map((href) => entry(href, 'monthly', 0.6)),
+    ...hrefs.blog.map((href) => entry(href, 'monthly', 0.6)),
     entry(SPOT.path, 'yearly', 0.5),
     privacy,
   ]

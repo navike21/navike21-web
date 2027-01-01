@@ -1,3 +1,4 @@
+import { blogHrefs } from '@modules/blog'
 import { loadHomeProjects } from '@modules/projects'
 import { loadServiceLinks } from '@modules/services'
 import { sitemapEntries } from '@modules/site'
@@ -27,5 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, projects] = launched
     ? await Promise.all([hrefsOf(loadServiceLinks), hrefsOf(loadHomeProjects)])
     : [[], []]
-  return [...sitemapEntries(launched, { services, projects })]
+  return [
+    ...sitemapEntries(launched, { services, projects, blog: blogHrefs() }),
+  ]
 }
