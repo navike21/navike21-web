@@ -56,6 +56,7 @@ describe('public site shell', () => {
     expect(nav.querySelector('a[href="/proyectos"]')).toHaveTextContent(
       'Proyectos',
     )
+    expect(nav.querySelector('a[href="/blog"]')).toHaveTextContent('Blog')
     expect(nav.querySelector('a[href="#conversemos"]')).toHaveTextContent(
       'Conversemos',
     )
