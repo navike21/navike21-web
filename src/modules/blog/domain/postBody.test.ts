@@ -16,7 +16,7 @@ Es gratis.
 1. **Entra.** Desde el celular.
 2. **Pega la dirección.** Y toca Analizar.
 
-- **90 a 100:** Bien.
+- **90 a 100:** Bien. {bien}
 - **0 a 49:** Lenta.
 
 > Empieza por las imágenes.
@@ -54,7 +54,7 @@ Un párrafo más.
           {
             kind: 'terms',
             items: [
-              { lead: '90 a 100:', text: 'Bien.' },
+              { lead: '90 a 100:', text: 'Bien.', tone: 'good' },
               { lead: '0 a 49:', text: 'Lenta.' },
             ],
           },

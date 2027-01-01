@@ -1,4 +1,10 @@
-import type { PostBlock, PostImage, PostItem, PostSection } from './post'
+import type {
+  ItemTone,
+  PostBlock,
+  PostImage,
+  PostItem,
+  PostSection,
+} from './post'
 
 /** The illustrations of the guides are 3:4, 1200 px wide. */
 const BODY_IMAGE_SIZE = { width: 1200, height: 1600 } as const
@@ -16,6 +22,25 @@ const item = (list: ListKind, text: string, lead?: string): Line => ({
   list,
   item: lead === undefined ? { text } : { lead, text },
 })
+
+/** The words that give a pair its tone, written at its end as `{bien}`. */
+const TONE_WORDS: Readonly<Record<string, ItemTone>> = {
+  bien: 'good',
+  regular: 'fair',
+  mal: 'poor',
+}
+
+/** A label and meaning pair, with its tone when it ends in one. */
+const pair = (lead: string, raw: string): Line => {
+  const match = /^(.*?)\s*\{(bien|regular|mal)\}$/.exec(raw)
+  const tone = match ? TONE_WORDS[match[2] ?? ''] : undefined
+  const text = match ? (match[1] ?? '') : raw
+  return {
+    kind: 'item',
+    list: 'terms',
+    item: tone ? { lead, text, tone } : { lead, text },
+  }
+}
 
 /** Each kind of line the body may hold, tried in this order. */
 const PATTERNS: readonly {
@@ -43,7 +68,7 @@ const PATTERNS: readonly {
   },
   {
     pattern: /^- \*\*(.+?)\*\* (.+)$/,
-    read: ([, lead, text = '']) => item('terms', text, lead),
+    read: ([, lead = '', text = '']) => pair(lead, text),
   },
   { pattern: /^> (.+)$/, read: ([, text = '']) => ({ kind: 'note', text }) },
 ]
@@ -101,7 +126,8 @@ const toSection = ({ heading, image, intro, blocks }: Draft): PostSection => ({
 /**
  * Reads the body of an entry, written in the small part of Markdown the
  * guides use: `## ` starts a section, then an image, an intro line,
- * numbered steps with a bold title, `- **label** text` pairs, `- [ ]`
+ * numbered steps with a bold title, `- **label** text` pairs (ending in
+ * `{bien}`, `{regular}` or `{mal}` to give them a tone), `- [ ]`
  * boxes and `> ` notes. Anything before the first section is left out.
  */
 export const parsePostBody = (body: string): readonly PostSection[] => {

@@ -34,6 +34,7 @@ const GRATIS = 'trucos-gratis-de-whatsapp-business'
 
 const sistema: BlogPost = {
   slug: SISTEMA,
+  related: [TIENDA, GRATIS, WEB],
   title: '3 señales de que tu negocio ya necesita un sistema',
   summary:
     'Pedidos que se pierden, stock que cuentas a mano y una caja que no cuadra. Qué hacer hoy, sin gastar, y cuándo dar el salto a un sistema.',
@@ -100,6 +101,7 @@ Cierras el día y los números no coinciden con lo que vendiste.
 
 const google: BlogPost = {
   slug: GOOGLE,
+  related: [WEB, GRATIS, MARCA],
   title: 'Revisa tu negocio en Google Maps en 5 minutos',
   summary:
     'Cómo revisar tu perfil de Google Maps como lo ve tu cliente: verificación, categoría, horario, fotos y reseñas, y qué arreglar primero.',
@@ -166,6 +168,8 @@ Cada reseña es una conversación que otros leen.
 
 const web: BlogPost = {
   slug: WEB,
+  related: [TIENDA, GOOGLE, SISTEMA],
+  featured: true,
   title: 'Mide la velocidad de tu web en un minuto con PageSpeed Insights',
   summary:
     'Cómo medir y leer la velocidad de tu web con PageSpeed Insights, sin ser programador: la nota, LCP, INP y CLS, y qué revisar primero si sale en rojo.',
@@ -201,9 +205,9 @@ Es gratis y es de Google.
 
 Es un número de 0 a 100 con un color.
 
-- **90 a 100:** Bien.
-- **50 a 89:** Se puede mejorar.
-- **0 a 49:** Lenta.
+- **90 a 100:** Bien. {bien}
+- **50 a 89:** Se puede mejorar. {regular}
+- **0 a 49:** Lenta. {mal}
 
 > Si dice que no hay suficientes datos de usuarios reales, no pasa nada: mira la nota y la lista de mejoras que aparece debajo.
 
@@ -234,6 +238,7 @@ Debajo de la nota verás estas tres. Este es el límite de cada una.
 
 const marca: BlogPost = {
   slug: MARCA,
+  related: [GOOGLE, WEB, TIENDA],
   title: 'Un logo no es una marca: por dónde empezar',
   summary:
     'Lo que la gente recuerda de tu negocio en seis piezas: colores, letras, fotos, tono, trato y piezas. Y una prueba que puedes hacer hoy.',
@@ -292,6 +297,7 @@ El mismo producto se siente distinto según cómo lo entregas.
 
 const tienda: BlogPost = {
   slug: TIENDA,
+  related: [GRATIS, SISTEMA, WEB],
   title: '¿WhatsApp o tienda en línea? Haz la prueba',
   summary:
     'Cinco preguntas para saber si tu negocio ya necesita una tienda en línea, o si todavía basta con WhatsApp Business bien usado.',
@@ -351,6 +357,7 @@ Antes de una tienda, saca todo lo que WhatsApp Business ya te da.
 
 const gratis: BlogPost = {
   slug: GRATIS,
+  related: [TIENDA, GOOGLE, SISTEMA],
   title: '5 trucos gratis de WhatsApp Business',
   summary:
     'Respuestas rápidas, catálogo con enlace, perfil completo, mensajes de bienvenida y ausencia, y etiquetas para ordenar tus chats.',

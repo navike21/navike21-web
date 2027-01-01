@@ -2,10 +2,16 @@ import { SITE_OPEN_GRAPH } from '@modules/site'
 import type { Metadata } from 'next'
 
 import {
+  BLOG_CATEGORIES,
   BLOG_PATH,
+  type BlogCategory,
   type BlogPost,
+  categoryHref,
+  findCategory,
   findPost,
   postHref,
+  postsInCategory,
+  relatedPosts,
   serviceKeyOfOffer,
 } from '../domain/post'
 import { BLOG_POSTS } from '../domain/posts'
@@ -20,9 +26,23 @@ export const blogPosts = (): readonly BlogPost[] => BLOG_POSTS
 export const blogPost = (slug: string): BlogPost | undefined =>
   findPost(BLOG_POSTS, slug)
 
-/** The hrefs of the index and every entry, for the sitemap. */
+/** A category by its slug, such as guias. */
+export const blogCategory = (slug: string): BlogCategory | undefined =>
+  findCategory(slug)
+
+/** The entries of a category, in the blog's order. */
+export const blogCategoryPosts = (
+  category: BlogCategory,
+): readonly BlogPost[] => postsInCategory(BLOG_POSTS, category)
+
+/** Three entries of the same category to read after this one. */
+export const blogRelated = (post: BlogPost): readonly BlogPost[] =>
+  relatedPosts(BLOG_POSTS, post)
+
+/** The hrefs of the index, each category and every entry, for the sitemap. */
 export const blogHrefs = (): readonly string[] => [
   BLOG_PATH,
+  ...BLOG_CATEGORIES.map(categoryHref),
   ...BLOG_POSTS.map(postHref),
 ]
 
@@ -77,6 +97,23 @@ export const postMetadata = (slug: string): Metadata => {
           alt: post.shareImage.alt,
         },
       ],
+    },
+  }
+}
+
+/** Title, description and address of a category's page. */
+export const categoryMetadata = (category: BlogCategory): Metadata => {
+  const href = categoryHref(category)
+  return {
+    title: category.title,
+    description: category.description,
+    alternates: { canonical: href },
+    openGraph: {
+      ...SITE_OPEN_GRAPH,
+      type: 'website',
+      title: category.title,
+      description: category.description,
+      url: href,
     },
   }
 }
