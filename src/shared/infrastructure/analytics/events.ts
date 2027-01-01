@@ -10,6 +10,9 @@ export type AnalyticsEvent =
   | 'social_click'
   | 'video_start'
   | 'video_complete'
+  | 'blog_post_view'
+  | 'blog_post_select'
+  | 'blog_contact_click'
 
 type Gtag = (command: 'event', name: string, params?: object) => void
 

@@ -71,11 +71,16 @@ export type BlogPost = {
   /** 1200×630 crop of the cover, for links shared on social networks. */
   readonly shareImage: PostImage
   readonly category: 'Guías'
-  /** The word people comment on TikTok to get this guide. */
+  /** What the guide is about, in a few words, shown with the category. */
+  readonly topic: string
+  /**
+   * The word of the social campaign that points to this guide. Kept for
+   * the campaigns only; the blog never shows it.
+   */
   readonly tiktokKeyword: string
   /** When the entry went up on the web, ISO 8601 with Lima's offset. */
   readonly publishedAt: string
-  /** The day of the TikTok that asks for the word. */
+  /** The day the social campaign points to this guide. */
   readonly tiktokDate: string
   readonly offer: PostOffer
   /** The same guide as a PDF, for those who want to keep it. */

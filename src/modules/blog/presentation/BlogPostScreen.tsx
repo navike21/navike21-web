@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 import { BLOG_PATH, type BlogPost, type PostSection } from '../domain/post'
 import { parsePostBody } from '../domain/postBody'
+import { ContactClickLink, PostViewEvent } from './blogTracking'
 import { PostBlockView } from './PostBlocks'
 import { PostCard } from './PostCard'
 
@@ -40,7 +41,7 @@ const PostHero = ({ post }: { readonly post: BlogPost }) => (
           </span>
           <span className="text-content-secondary">{post.category}</span>
         </nav>
-        <Eyebrow>{`Guía ${post.tiktokKeyword}`}</Eyebrow>
+        <Eyebrow>{`Guía · ${post.topic}`}</Eyebrow>
         <h1 className="font-display text-h2 font-light md:text-h1">
           {post.title}
         </h1>
@@ -106,13 +107,14 @@ const Closing = ({ post }: { readonly post: BlogPost }) => (
     <p data-reveal="" className="max-w-2xl text-body-lg text-content-secondary">
       {post.closing.text}
     </p>
-    <a
-      data-reveal=""
+    <ContactClickLink
       href={`#${CONTACT_ANCHOR}`}
+      slug={post.slug}
+      offer={post.offer}
       className={`${buttonStyles({ size: 'lg' })} self-start`}
     >
       <ArrowLabel size={20}>Escríbenos</ArrowLabel>
-    </a>
+    </ContactClickLink>
   </section>
 )
 
@@ -132,7 +134,7 @@ const MorePosts = ({ posts }: { readonly posts: readonly BlogPost[] }) => (
       >
         {posts.map((post) => (
           <li key={post.slug}>
-            <PostCard post={post} />
+            <PostCard post={post} list="more_posts" />
           </li>
         ))}
       </ul>
@@ -141,7 +143,7 @@ const MorePosts = ({ posts }: { readonly posts: readonly BlogPost[] }) => (
 )
 
 /**
- * /blog/[entry]: a guide from TikTok as a page. The steps, an illustration
+ * /blog/[entry]: one guide as a page. The steps, an illustration
  * beside each part, the way to Conversemos and the other guides.
  */
 export const BlogPostScreen = ({
@@ -153,6 +155,7 @@ export const BlogPostScreen = ({
   readonly others: readonly BlogPost[]
 }) => (
   <ScrollScenes>
+    <PostViewEvent slug={post.slug} topic={post.topic} offer={post.offer} />
     <article>
       <PostHero post={post} />
       <div className={`${SITE_CONTAINER} flex flex-col gap-16 pb-24 md:pb-32`}>
