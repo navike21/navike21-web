@@ -78,3 +78,25 @@ export const ContactClickLink = ({
     {children}
   </a>
 )
+
+/** blog_pdf_download: the guide was downloaded as a PDF. */
+export const PdfDownloadLink = ({
+  slug,
+  href,
+  className,
+  children,
+}: {
+  readonly slug: string
+  readonly href: string
+  readonly className: string
+  readonly children: ReactNode
+}) => (
+  <a
+    href={href}
+    download=""
+    className={className}
+    onClick={() => trackEvent('blog_pdf_download', { post_slug: slug })}
+  >
+    {children}
+  </a>
+)

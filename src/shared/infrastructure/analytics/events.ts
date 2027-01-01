@@ -13,6 +13,7 @@ export type AnalyticsEvent =
   | 'blog_post_view'
   | 'blog_post_select'
   | 'blog_contact_click'
+  | 'blog_pdf_download'
 
 type Gtag = (command: 'event', name: string, params?: object) => void
 

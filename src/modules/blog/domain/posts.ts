@@ -19,6 +19,12 @@ const shareImage = (slug: string, alt: string): PostImage => ({
   alt,
 })
 
+/**
+ * The guide as a PDF, in public/blog/pdf. These are the web versions: the
+ * cover says only "Guía", with nothing about where the reader came from.
+ */
+const pdf = (slug: string): string => `/blog/pdf/${slug}.pdf`
+
 const SISTEMA = '3-senales-de-que-tu-negocio-necesita-un-sistema'
 const GOOGLE = 'revisa-tu-negocio-en-google-maps'
 const WEB = 'mide-la-velocidad-de-tu-web'
@@ -45,6 +51,7 @@ const sistema: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-18',
   offer: 'sistema-a-medida',
+  pdfUrl: pdf(SISTEMA),
   body: `
 ## Señal 1: los pedidos se pierden
 
@@ -110,6 +117,7 @@ const google: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-20',
   offer: 'perfil-google',
+  pdfUrl: pdf(GOOGLE),
   body: `
 ## Paso 1: búscate como un cliente
 
@@ -175,6 +183,7 @@ const web: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-22',
   offer: 'diagnostico-web',
+  pdfUrl: pdf(WEB),
   body: `
 ## Paso 1: mide
 
@@ -242,6 +251,7 @@ const marca: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-25',
   offer: 'identidad-de-marca',
+  pdfUrl: pdf(MARCA),
   body: `
 ## Lo que se ve
 
@@ -299,6 +309,7 @@ const tienda: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-27',
   offer: 'tienda-en-linea',
+  pdfUrl: pdf(TIENDA),
   body: `
 ## WhatsApp va bien si…
 
@@ -357,6 +368,7 @@ const gratis: BlogPost = {
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-29',
   offer: 'automatizacion',
+  pdfUrl: pdf(GRATIS),
   body: `
 ## Truco 1: respuestas rápidas
 
