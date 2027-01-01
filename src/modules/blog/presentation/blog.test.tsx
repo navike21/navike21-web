@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('BlogIndexScreen', () => {
-  it('links every guide with its TikTok word', () => {
+  it('links every guide with its topic and never ties the blog to TikTok', () => {
     // Arrange
     const posts = blogPosts()
 
@@ -41,7 +41,10 @@ describe('BlogIndexScreen', () => {
       'href',
       '/blog/3-senales-de-que-tu-negocio-necesita-un-sistema',
     )
-    expect(within(list).getByText('Guías · GRATIS')).toBeInTheDocument()
+    expect(
+      within(list).getByText('Guías · WhatsApp Business'),
+    ).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/tiktok/i)
   })
 })
 
@@ -51,12 +54,17 @@ describe('BlogPostScreen', () => {
 
   it('shows the guide with its steps, scores, PDF and the way to Conversemos', () => {
     // Arrange
-    const view = <BlogPostScreen post={post} others={others} />
+    const withPdf = {
+      ...post,
+      pdfUrl: '/blog/pdf/mide-la-velocidad-de-tu-web.pdf',
+    }
+    const view = <BlogPostScreen post={withPdf} others={others} />
 
     // Act
     render(view)
 
     // Assert
+    expect(screen.getByText('Guía · Velocidad web')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { level: 1, name: post.title }),
     ).toBeInTheDocument()

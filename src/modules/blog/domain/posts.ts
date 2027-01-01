@@ -19,8 +19,6 @@ const shareImage = (slug: string, alt: string): PostImage => ({
   alt,
 })
 
-const pdf = (slug: string): string => `/blog/pdf/${slug}.pdf`
-
 const SISTEMA = '3-senales-de-que-tu-negocio-necesita-un-sistema'
 const GOOGLE = 'revisa-tu-negocio-en-google-maps'
 const WEB = 'mide-la-velocidad-de-tu-web'
@@ -42,11 +40,11 @@ const sistema: BlogPost = {
     'Una bodeguera revisa de noche un cuaderno lleno de pedidos tachados.',
   ),
   category: 'Guías',
+  topic: 'Gestión del negocio',
   tiktokKeyword: 'SISTEMA',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-18',
   offer: 'sistema-a-medida',
-  pdfUrl: pdf(SISTEMA),
   body: `
 ## Señal 1: los pedidos se pierden
 
@@ -107,11 +105,11 @@ const google: BlogPost = {
     'Un celular con un mapa y marcadores frente a la costa de Lima de noche.',
   ),
   category: 'Guías',
+  topic: 'Google Maps',
   tiktokKeyword: 'GOOGLE',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-20',
   offer: 'perfil-google',
-  pdfUrl: pdf(GOOGLE),
   body: `
 ## Paso 1: búscate como un cliente
 
@@ -172,11 +170,11 @@ const web: BlogPost = {
     'Un joven espera impaciente a que cargue una web en su celular.',
   ),
   category: 'Guías',
+  topic: 'Velocidad web',
   tiktokKeyword: 'WEB',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-22',
   offer: 'diagnostico-web',
-  pdfUrl: pdf(WEB),
   body: `
 ## Paso 1: mide
 
@@ -239,11 +237,11 @@ const marca: BlogPost = {
     'Una tarjeta con un logo flota sola bajo un haz de luz.',
   ),
   category: 'Guías',
+  topic: 'Marca',
   tiktokKeyword: 'MARCA',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-25',
   offer: 'identidad-de-marca',
-  pdfUrl: pdf(MARCA),
   body: `
 ## Lo que se ve
 
@@ -296,11 +294,11 @@ const tienda: BlogPost = {
     'Un celular con un chat y otro con una tienda en línea, con un signo de pregunta entre ellos.',
   ),
   category: 'Guías',
+  topic: 'Tienda en línea',
   tiktokKeyword: 'TIENDA',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-27',
   offer: 'tienda-en-linea',
-  pdfUrl: pdf(TIENDA),
   body: `
 ## WhatsApp va bien si…
 
@@ -354,11 +352,11 @@ const gratis: BlogPost = {
     'Un celular con un chat, engranajes y un robot que responde.',
   ),
   category: 'Guías',
+  topic: 'WhatsApp Business',
   tiktokKeyword: 'GRATIS',
   publishedAt: LAUNCH,
   tiktokDate: '2027-01-29',
   offer: 'automatizacion',
-  pdfUrl: pdf(GRATIS),
   body: `
 ## Truco 1: respuestas rápidas
 
@@ -396,7 +394,7 @@ Tres ajustes de cinco minutos.
   },
 }
 
-/** The entries of phase 1: the six guides that TikTok sends people to. */
+/** The entries of the blog, in the order the index lists them. */
 export const BLOG_POSTS: readonly BlogPost[] = [
   sistema,
   google,

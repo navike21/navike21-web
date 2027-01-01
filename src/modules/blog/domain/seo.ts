@@ -44,7 +44,7 @@ export const postJsonLd = (siteUrl: URL, post: BlogPost) => [
     dateModified: post.publishedAt,
     inLanguage: 'es-PE',
     articleSection: post.category,
-    keywords: post.tiktokKeyword,
+    keywords: post.topic,
     mainEntityOfPage: absolute(postHref(post), siteUrl),
     author: PUBLISHER(siteUrl),
     publisher: PUBLISHER(siteUrl),

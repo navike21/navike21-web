@@ -5,8 +5,8 @@ import type { BlogPost } from '../domain/post'
 import { PostCard } from './PostCard'
 
 /**
- * /blog, the link on navike21's TikTok profile: every guide in one place,
- * first the one whose TikTok comes first.
+ * /blog: every guide of navike21's blog in one place. The blog stands on
+ * its own; social networks only bring visits to it.
  */
 export const BlogIndexScreen = ({
   posts,
@@ -29,8 +29,9 @@ export const BlogIndexScreen = ({
           <span className="text-gradient-luminous">funcione mejor</span>
         </h1>
         <p className="max-w-2xl text-body text-content-secondary md:text-body-lg">
-          Lo que contamos en TikTok, paso a paso. Cada guía se lee en unos
-          minutos y la puedes aplicar hoy, sin gastar.
+          Guías prácticas para ordenar tu negocio, aparecer en Google, mejorar
+          tu web y vender mejor. Cada una se lee en unos minutos y la puedes
+          aplicar hoy, sin gastar.
         </p>
       </div>
     </section>

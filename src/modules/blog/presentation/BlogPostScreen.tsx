@@ -40,7 +40,7 @@ const PostHero = ({ post }: { readonly post: BlogPost }) => (
           </span>
           <span className="text-content-secondary">{post.category}</span>
         </nav>
-        <Eyebrow>{`Guía ${post.tiktokKeyword}`}</Eyebrow>
+        <Eyebrow>{`Guía · ${post.topic}`}</Eyebrow>
         <h1 className="font-display text-h2 font-light md:text-h1">
           {post.title}
         </h1>
@@ -141,7 +141,7 @@ const MorePosts = ({ posts }: { readonly posts: readonly BlogPost[] }) => (
 )
 
 /**
- * /blog/[entry]: a guide from TikTok as a page. The steps, an illustration
+ * /blog/[entry]: one guide as a page. The steps, an illustration
  * beside each part, the way to Conversemos and the other guides.
  */
 export const BlogPostScreen = ({

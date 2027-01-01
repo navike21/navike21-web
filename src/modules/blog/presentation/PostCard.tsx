@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import { type BlogPost, postHref } from '../domain/post'
 
-/** An entry in a list: its cover, the TikTok word, the title and summary. */
+/** An entry in a list: its cover, category and topic, title and summary. */
 export const PostCard = ({
   post,
   priority = false,
@@ -29,7 +29,7 @@ export const PostCard = ({
     </div>
     <div className="flex flex-1 flex-col gap-3 p-6 md:p-8">
       <p className="font-mono text-label text-cyan-300">
-        {`${post.category} · ${post.tiktokKeyword}`}
+        {`${post.category} · ${post.topic}`}
       </p>
       <h2 className="font-display text-h4 font-semibold">
         <ArrowLabel arrowClassName="size-5 text-cyan-300">
