@@ -1,4 +1,4 @@
-import { organizationJsonLd, serializeJsonLd } from './seo'
+import { organizationJsonLd, serializeJsonLd, SITE_VERIFICATION } from './seo'
 
 const CONTACT = {
   email: 'contacto@navike21.com',
@@ -8,6 +8,17 @@ const CONTACT = {
 } as const
 
 describe('seo', () => {
+  it('carries the Meta Business domain verification code', () => {
+    // Arrange
+    const { other } = SITE_VERIFICATION
+
+    // Act
+    const code = other['facebook-domain-verification']
+
+    // Assert
+    expect(code).toBe('89i2ekqbzqahqrgem8dibz7dryydhm')
+  })
+
   it('describes the company for Google', () => {
     // Arrange
     const siteUrl = new URL('https://navike21.com')
