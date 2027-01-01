@@ -41,28 +41,19 @@ export type PostImage = {
   readonly alt: string
 }
 
-/** One part of a section's body. */
+/** A line of a list: an optional bold lead, such as a step's title, and its text. */
+export type PostItem = { readonly lead?: string; readonly text: string }
+
+/**
+ * One part of a section's body: numbered steps, label and meaning pairs
+ * (such as score ranges), boxes to tick, a highlighted note or a paragraph.
+ */
 export type PostBlock =
-  /** Numbered steps, each with a bold title and its text. */
   | {
-      readonly kind: 'steps'
-      readonly items: readonly {
-        readonly title: string
-        readonly text: string
-      }[]
+      readonly kind: 'steps' | 'terms' | 'checklist'
+      readonly items: readonly PostItem[]
     }
-  /** A short list of a label and its meaning, such as score ranges. */
-  | {
-      readonly kind: 'terms'
-      readonly items: readonly {
-        readonly label: string
-        readonly text: string
-      }[]
-    }
-  /** Boxes the reader ticks in their head. */
-  | { readonly kind: 'checklist'; readonly items: readonly string[] }
-  /** A highlighted note that closes the section. */
-  | { readonly kind: 'note'; readonly text: string }
+  | { readonly kind: 'note' | 'text'; readonly text: string }
 
 export type PostSection = {
   readonly heading: string
@@ -89,7 +80,8 @@ export type BlogPost = {
   readonly offer: PostOffer
   /** The same guide as a PDF, for those who want to keep it. */
   readonly pdfUrl?: string | undefined
-  readonly sections: readonly PostSection[]
+  /** The guide itself, in the small part of Markdown that parsePostBody reads. */
+  readonly body: string
   /** The last section, which leads to the Conversemos form. */
   readonly closing: {
     readonly heading: string

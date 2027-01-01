@@ -11,6 +11,7 @@ import {
   postMetadata,
 } from './blogPages'
 import { BlogPostScreen } from './BlogPostScreen'
+import { PostBlockView } from './PostBlocks'
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({
@@ -172,5 +173,32 @@ describe('blog pages', () => {
     // Assert
     expect(canonical).toBe('/blog')
     expect(metadata.title).toBe('Blog: guías para tu negocio')
+  })
+})
+
+describe('PostBlockView', () => {
+  it('shows list lines without a bold lead and plain paragraphs', () => {
+    // Arrange
+    const blocks = [
+      { kind: 'steps', items: [{ text: 'Paso sin título.' }] },
+      { kind: 'terms', items: [{ text: 'Sin etiqueta.' }] },
+      { kind: 'text', text: 'Un párrafo.' },
+    ] as const
+
+    // Act
+    render(
+      <>
+        {blocks.map((block) => (
+          <PostBlockView key={block.kind} block={block} />
+        ))}
+      </>,
+    )
+
+    // Assert
+    expect(
+      screen.getByText('Paso sin título.').querySelector('strong'),
+    ).toBeNull()
+    expect(screen.getByText('Sin etiqueta.')).toBeInTheDocument()
+    expect(screen.getByText('Un párrafo.').tagName).toBe('P')
   })
 })

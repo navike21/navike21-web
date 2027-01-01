@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { findPost, postHref, POST_OFFERS, serviceKeyOfOffer } from './post'
+import { parsePostBody } from './postBody'
 import { BLOG_POSTS } from './posts'
 import { blogJsonLd, postJsonLd } from './seo'
 
@@ -11,7 +12,9 @@ const publicFile = (url: string): string => join(process.cwd(), 'public', url)
 const imagesOf = (post: (typeof BLOG_POSTS)[number]) => [
   post.cover,
   post.shareImage,
-  ...post.sections.flatMap((section) => (section.image ? [section.image] : [])),
+  ...parsePostBody(post.body).flatMap((section) =>
+    section.image ? [section.image] : [],
+  ),
 ]
 
 describe('blog entries', () => {

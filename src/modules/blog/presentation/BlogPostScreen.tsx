@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { BLOG_PATH, type BlogPost, type PostSection } from '../domain/post'
+import { parsePostBody } from '../domain/postBody'
 import { PostBlockView } from './PostBlocks'
 import { PostCard } from './PostCard'
 
@@ -155,7 +156,7 @@ export const BlogPostScreen = ({
     <article>
       <PostHero post={post} />
       <div className={`${SITE_CONTAINER} flex flex-col gap-16 pb-24 md:pb-32`}>
-        {post.sections.map((section) => (
+        {parsePostBody(post.body).map((section) => (
           <SectionView key={section.heading} section={section} />
         ))}
         <Closing post={post} />
