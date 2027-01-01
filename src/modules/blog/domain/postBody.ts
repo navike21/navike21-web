@@ -32,14 +32,13 @@ const TONE_WORDS: Readonly<Record<string, ItemTone>> = {
 
 /** A label and meaning pair, with its tone when it ends in one. */
 const pair = (lead: string, raw: string): Line => {
-  const match = /^(.*?)\s*\{(bien|regular|mal)\}$/.exec(raw)
-  const tone = match ? TONE_WORDS[match[2] ?? ''] : undefined
-  const text = match ? (match[1] ?? '') : raw
-  return {
-    kind: 'item',
-    list: 'terms',
-    item: tone ? { lead, text, tone } : { lead, text },
-  }
+  const marked = Object.entries(TONE_WORDS).find(([word]) =>
+    raw.endsWith(`{${word}}`),
+  )
+  if (!marked) return { kind: 'item', list: 'terms', item: { lead, text: raw } }
+  const [word, tone] = marked
+  const text = raw.slice(0, -`{${word}}`.length).trimEnd()
+  return { kind: 'item', list: 'terms', item: { lead, text, tone } }
 }
 
 /** Each kind of line the body may hold, tried in this order. */
