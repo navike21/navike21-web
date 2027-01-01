@@ -19,11 +19,13 @@ export type SiteLink =
       readonly href: `#${string}`
     }
 
-/** The pages of the menu. Nosotros goes first (José Iván, 23 dic). */
+/** The pages of the menu. Nosotros goes first (José Iván, 23 dic); Blog
+ * joined on 1 ene 2027. */
 export const SITE_LINKS: readonly SiteLink[] = [
   { label: 'Nosotros', kind: 'page', href: '/nosotros' },
   { label: 'Servicios', kind: 'page', href: '/servicios' },
   { label: 'Proyectos', kind: 'page', href: '/proyectos' },
   { label: 'Cómo trabajamos', kind: 'page', href: '/como-trabajamos' },
+  { label: 'Blog', kind: 'page', href: '/blog' },
   { label: 'Contacto', kind: 'page', href: '/contacto', menuOnly: true },
 ]

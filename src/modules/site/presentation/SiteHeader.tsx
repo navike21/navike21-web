@@ -32,7 +32,7 @@ export const SiteHeader = async ({
           </Link>
           <nav
             aria-label="Principal"
-            className="hidden items-center gap-10 md:flex"
+            className="hidden items-center gap-10 lg:flex"
           >
             {SITE_LINKS.filter(
               (link) => link.kind === 'page' && link.menuOnly !== true,
