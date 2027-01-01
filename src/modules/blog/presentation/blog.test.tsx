@@ -253,6 +253,21 @@ describe('blog events in GA4', () => {
     })
   })
 
+  it('sends the PDF download with the entry', () => {
+    // Arrange
+    render(<BlogPostScreen post={post} others={others} />)
+
+    // Act
+    fireEvent.click(
+      screen.getByRole('link', { name: 'Descargar la guía en PDF' }),
+    )
+
+    // Assert
+    expect(gtag).toHaveBeenCalledWith('event', 'blog_pdf_download', {
+      post_slug: 'mide-la-velocidad-de-tu-web',
+    })
+  })
+
   it('sends which guide was chosen and from which list', () => {
     // Arrange
     render(<BlogIndexScreen posts={blogPosts()} />)

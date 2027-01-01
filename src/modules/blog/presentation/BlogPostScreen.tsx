@@ -5,18 +5,28 @@ import Link from 'next/link'
 
 import { BLOG_PATH, type BlogPost, type PostSection } from '../domain/post'
 import { parsePostBody } from '../domain/postBody'
-import { ContactClickLink, PostViewEvent } from './blogTracking'
+import {
+  ContactClickLink,
+  PdfDownloadLink,
+  PostViewEvent,
+} from './blogTracking'
 import { PostBlockView } from './PostBlocks'
 import { PostCard } from './PostCard'
 
-const PdfLink = ({ href }: { readonly href: string }) => (
-  <a
+const PdfLink = ({
+  slug,
+  href,
+}: {
+  readonly slug: string
+  readonly href: string
+}) => (
+  <PdfDownloadLink
+    slug={slug}
     href={href}
-    download=""
     className={`${buttonStyles({ variant: 'secondary', size: 'lg' })} self-start`}
   >
     <ArrowLabel size={20}>Descargar la guía en PDF</ArrowLabel>
-  </a>
+  </PdfDownloadLink>
 )
 
 const PostHero = ({ post }: { readonly post: BlogPost }) => (
@@ -48,7 +58,7 @@ const PostHero = ({ post }: { readonly post: BlogPost }) => (
         <p className="max-w-2xl text-body text-content-secondary md:text-body-lg">
           {post.summary}
         </p>
-        {post.pdfUrl ? <PdfLink href={post.pdfUrl} /> : null}
+        {post.pdfUrl ? <PdfLink slug={post.slug} href={post.pdfUrl} /> : null}
       </div>
       <div
         data-reveal="image"
