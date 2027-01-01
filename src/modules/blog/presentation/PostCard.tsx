@@ -1,19 +1,24 @@
 import { ArrowLabel } from '@shared/ui'
 import Image from 'next/image'
-import Link from 'next/link'
 
 import { type BlogPost, postHref } from '../domain/post'
+import { PostSelectLink } from './blogTracking'
 
 /** An entry in a list: its cover, category and topic, title and summary. */
 export const PostCard = ({
   post,
   priority = false,
+  list,
 }: {
   readonly post: BlogPost
+  /** Where the card is listed, for GA4. */
+  readonly list: 'blog_index' | 'more_posts'
   /** The first cards, visible as the page opens. */
   readonly priority?: boolean
 }) => (
-  <Link
+  <PostSelectLink
+    slug={post.slug}
+    list={list}
     href={postHref(post)}
     className="group flex h-full flex-col overflow-hidden rounded-card border border-line-subtle bg-night-900 transition-colors hover:border-line-base focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
   >
@@ -38,5 +43,5 @@ export const PostCard = ({
       </h2>
       <p className="text-body text-content-secondary">{post.summary}</p>
     </div>
-  </Link>
+  </PostSelectLink>
 )

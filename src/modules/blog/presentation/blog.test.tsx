@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import { BLOG_POSTS } from '../domain/posts'
 import { BlogIndexScreen } from './BlogIndexScreen'
@@ -208,5 +208,63 @@ describe('PostBlockView', () => {
     ).toBeNull()
     expect(screen.getByText('Sin etiqueta.')).toBeInTheDocument()
     expect(screen.getByText('Un párrafo.').tagName).toBe('P')
+  })
+})
+
+describe('blog events in GA4', () => {
+  const gtag = vi.fn<(command: string, name: string, params?: object) => void>()
+  const post = BLOG_POSTS[2]!
+  const others = BLOG_POSTS.filter(({ slug }) => slug !== post.slug)
+
+  beforeEach(() => {
+    vi.stubGlobal('gtag', gtag)
+  })
+
+  afterEach(() => {
+    gtag.mockReset()
+  })
+
+  it('sends the opened entry with its slug, topic and offer', () => {
+    // Arrange
+    const view = <BlogPostScreen post={post} others={others} />
+
+    // Act
+    render(view)
+
+    // Assert
+    expect(gtag).toHaveBeenCalledWith('event', 'blog_post_view', {
+      post_slug: 'mide-la-velocidad-de-tu-web',
+      post_topic: 'Velocidad web',
+      offer: 'diagnostico-web',
+    })
+  })
+
+  it('sends the click to Conversemos with the entry and its offer', () => {
+    // Arrange
+    render(<BlogPostScreen post={post} others={others} />)
+
+    // Act
+    fireEvent.click(screen.getByRole('link', { name: 'Escríbenos' }))
+
+    // Assert
+    expect(gtag).toHaveBeenCalledWith('event', 'blog_contact_click', {
+      post_slug: 'mide-la-velocidad-de-tu-web',
+      offer: 'diagnostico-web',
+    })
+  })
+
+  it('sends which guide was chosen and from which list', () => {
+    // Arrange
+    render(<BlogIndexScreen posts={blogPosts()} />)
+    const [first] = within(screen.getByRole('list')).getAllByRole('link')
+
+    // Act
+    fireEvent.click(first!)
+
+    // Assert
+    expect(gtag).toHaveBeenCalledWith('event', 'blog_post_select', {
+      post_slug: '3-senales-de-que-tu-negocio-necesita-un-sistema',
+      list: 'blog_index',
+    })
   })
 })

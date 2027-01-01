@@ -42,7 +42,7 @@ export const BlogIndexScreen = ({
       >
         {posts.map((post, index) => (
           <li key={post.slug}>
-            <PostCard post={post} priority={index < 3} />
+            <PostCard post={post} priority={index < 3} list="blog_index" />
           </li>
         ))}
       </ul>
