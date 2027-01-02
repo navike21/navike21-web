@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { parseEnv, readAppEnv, readBlobEnv } from './env'
+import { parseEnv, readAppEnv, readBlobEnv, readYouTubeEnv } from './env'
 
 describe('env', () => {
   describe('parseEnv', () => {
@@ -108,5 +108,34 @@ describe('env', () => {
       // Assert
       expect(reading).toThrow('BLOB_READ_WRITE_TOKEN')
     })
+  })
+})
+
+describe('readYouTubeEnv', () => {
+  it('returns the three YouTube variables once all are set', () => {
+    // Arrange
+    const source = {
+      YOUTUBE_CLIENT_ID: 'id.apps.googleusercontent.com',
+      YOUTUBE_CLIENT_SECRET: 'secret',
+      YOUTUBE_TOKEN_KEY: Buffer.alloc(32, 1).toString('base64'),
+    }
+
+    // Act
+    const env = readYouTubeEnv(source)
+
+    // Assert
+    expect(env).toEqual(source)
+  })
+
+  it('returns null while one is missing or the key is not base64', () => {
+    // Act & Assert
+    expect(readYouTubeEnv({ YOUTUBE_CLIENT_ID: 'id' })).toBeNull()
+    expect(
+      readYouTubeEnv({
+        YOUTUBE_CLIENT_ID: 'id',
+        YOUTUBE_CLIENT_SECRET: 'secret',
+        YOUTUBE_TOKEN_KEY: 'not base64!',
+      }),
+    ).toBeNull()
   })
 })

@@ -19,6 +19,7 @@ import {
   SlidersIcon,
   Toaster,
   UsersIcon,
+  VideoIcon,
 } from '@shared/ui'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -76,6 +77,11 @@ export default async function PanelLayout({ children }: PanelLayoutProps) {
             href="/admin/biblioteca"
             icon={<ImageIcon />}
             label="Biblioteca"
+          />
+          <AdminNavLink
+            href="/admin/youtube"
+            icon={<VideoIcon />}
+            label="YouTube"
           />
           <p className={groupTitleClassName}>Contactos</p>
           <AdminNavLink
