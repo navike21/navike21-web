@@ -22,5 +22,8 @@ export {
   passwordResetEmail,
   subscriptionConfirmEmail,
   subscriptionWelcomeEmail,
+  youtubeFailedEmail,
+  youtubeReconnectEmail,
+  youtubeRetryingEmail,
 } from './templates'
 export type { ContactMessage } from './templates'

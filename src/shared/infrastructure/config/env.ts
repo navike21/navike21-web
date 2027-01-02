@@ -33,6 +33,13 @@ const blobEnvSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().startsWith('vercel_blob_rw_'),
 })
 
+const youtubeEnvSchema = z.object({
+  YOUTUBE_CLIENT_ID: z.string().min(1),
+  YOUTUBE_CLIENT_SECRET: z.string().min(1),
+  /** 32 random bytes in base64: `openssl rand -base64 32`. */
+  YOUTUBE_TOKEN_KEY: z.base64().min(43),
+})
+
 export type AppEnv = {
   /** Where links point: the preview itself on a Vercel preview. */
   readonly appUrl: URL
@@ -42,6 +49,7 @@ export type AppEnv = {
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>
 export type SessionEnv = z.infer<typeof sessionEnvSchema>
 export type SmtpEnv = z.infer<typeof smtpEnvSchema>
+export type YouTubeEnv = z.infer<typeof youtubeEnvSchema>
 export type BlobEnv = z.infer<typeof blobEnvSchema> & {
   /** Public host of our store, the only one whose files we accept. */
   readonly publicHost: string
@@ -105,4 +113,12 @@ export const readBlobEnv = (source: EnvSource = process.env): BlobEnv => {
     ...env,
     publicHost: `${storeId.toLowerCase()}.public.blob.vercel-storage.com`,
   }
+}
+
+/** null until the three YouTube variables are set for this environment. */
+export const readYouTubeEnv = (
+  source: EnvSource = process.env,
+): YouTubeEnv | null => {
+  const parsed = youtubeEnvSchema.safeParse(source)
+  return parsed.success ? parsed.data : null
 }

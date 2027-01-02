@@ -15,3 +15,8 @@ export {
   subscriptionConfirmEmail,
   subscriptionWelcomeEmail,
 } from './subscriptionEmails'
+export {
+  youtubeFailedEmail,
+  youtubeReconnectEmail,
+  youtubeRetryingEmail,
+} from './youtubeEmails'

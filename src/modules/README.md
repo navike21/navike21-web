@@ -36,3 +36,4 @@ src/modules/<module>/
 | `contact`      | Contact form, inbox and SMTP notifications         |
 | `subscribers`  | Newsletter subscribers and export                  |
 | `settings`     | Site status; later contact, schedule, social, SEO  |
+| `youtube`      | Channel connection and scheduled YouTube uploads   |

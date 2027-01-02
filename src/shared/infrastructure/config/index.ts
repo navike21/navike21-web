@@ -5,8 +5,16 @@ export {
   readDatabaseEnv,
   readSessionEnv,
   readSmtpEnv,
+  readYouTubeEnv,
 } from './env'
-export type { AppEnv, BlobEnv, DatabaseEnv, SessionEnv, SmtpEnv } from './env'
+export type {
+  AppEnv,
+  BlobEnv,
+  DatabaseEnv,
+  SessionEnv,
+  SmtpEnv,
+  YouTubeEnv,
+} from './env'
 export { readAnalyticsEnv } from './analytics'
 export type { AnalyticsEnv } from './analytics'
 export {
