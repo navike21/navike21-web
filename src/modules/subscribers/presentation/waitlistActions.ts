@@ -1,6 +1,7 @@
 'use server'
 
 import { readSenderIp } from '@shared/infrastructure/request'
+import { isBotRequest } from '@shared/infrastructure/security'
 import type { FormState } from '@shared/ui'
 import { revalidatePath } from 'next/cache'
 
@@ -13,8 +14,17 @@ import {
   waitlistFormSchema,
 } from './waitlistSchemas'
 
-const looksAutomated = (website: string | undefined, startedAt: number) =>
-  (website ?? '') !== '' || Date.now() - startedAt < MIN_FILL_MS
+/**
+ * The honeypot filled, the form sent too fast, or BotID saw a bot. The
+ * answer then looks like a success, so the bot learns nothing.
+ */
+const looksAutomated = async (
+  website: string | undefined,
+  startedAt: number,
+): Promise<boolean> =>
+  (website ?? '') !== '' ||
+  Date.now() - startedAt < MIN_FILL_MS ||
+  isBotRequest()
 
 /** The waitlist form of the coming soon page. */
 export const joinWaitlistAction = async (
@@ -31,7 +41,7 @@ export const joinWaitlistAction = async (
     }
   }
   const { email, website, startedAt } = parsed.data
-  if (looksAutomated(website, startedAt)) {
+  if (await looksAutomated(website, startedAt)) {
     return { status: 'success', message: WAITLIST_MESSAGES.joined }
   }
 
