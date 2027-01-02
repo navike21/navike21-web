@@ -2,6 +2,7 @@
 
 import { canManageUsers, requireUser } from '@modules/auth'
 import { readSenderIp } from '@shared/infrastructure/request'
+import { isBotRequest } from '@shared/infrastructure/security'
 import type { FormState } from '@shared/ui'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -32,9 +33,17 @@ const fieldErrorsOf = (
     issues.toReversed().map((issue) => [String(issue.path[0]), issue.message]),
   )
 
-/** Looks like a success to a bot, so it learns nothing. */
-const looksAutomated = (website: string | undefined, startedAt: number) =>
-  (website ?? '') !== '' || Date.now() - startedAt < MIN_FILL_MS
+/**
+ * The honeypot filled, the form sent too fast, or BotID saw a bot. The
+ * answer then looks like a success, so the bot learns nothing.
+ */
+const looksAutomated = async (
+  website: string | undefined,
+  startedAt: number,
+): Promise<boolean> =>
+  (website ?? '') !== '' ||
+  Date.now() - startedAt < MIN_FILL_MS ||
+  isBotRequest()
 
 export const sendContactMessageAction = async (
   _previous: FormState,
@@ -55,7 +64,7 @@ export const sendContactMessageAction = async (
   const { website, startedAt, name, contact, service, body, page } = parsed.data
   const input = { name, contact, services: service, body, page }
   const thanks = `¡Gracias, ${firstName(input.name)}! Recibimos tu mensaje y te respondemos pronto.`
-  if (looksAutomated(website, startedAt)) {
+  if (await looksAutomated(website, startedAt)) {
     return { status: 'success', message: thanks }
   }
 

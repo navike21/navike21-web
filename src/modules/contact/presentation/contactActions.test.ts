@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn<UseCases['deleteMessage']>(),
   redirect: vi.fn<(path: string) => never>(),
   forwarded: vi.fn<() => string | null>(() => '203.0.113.7, 10.0.0.1'),
+  isBot: vi.fn<() => Promise<boolean>>(async () => false),
 }))
 
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }))
@@ -29,6 +30,9 @@ vi.mock('next/headers', () => ({
   }),
 }))
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }))
+vi.mock('@shared/infrastructure/security', () => ({
+  isBotRequest: mocks.isBot,
+}))
 vi.mock('@modules/auth', () => ({
   requireUser: mocks.requireUser,
   canManageUsers: (role: unknown) => role === 'admin',
@@ -193,6 +197,21 @@ describe('contact form action', () => {
 
     // Assert
     expect(states.map((state) => state.status)).toEqual(['success', 'success'])
+    expect(mocks.submit).not.toHaveBeenCalled()
+  })
+
+  it('pretends to succeed and saves nothing when BotID sees a bot', async () => {
+    // Arrange
+    mocks.isBot.mockResolvedValueOnce(true)
+
+    // Act
+    const state = await sendContactMessageAction(
+      { status: 'idle' },
+      formOf(VALID),
+    )
+
+    // Assert
+    expect(state.status).toBe('success')
     expect(mocks.submit).not.toHaveBeenCalled()
   })
 
