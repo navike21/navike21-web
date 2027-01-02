@@ -29,7 +29,17 @@ export const PostViewEvent = ({
   return null
 }
 
-/** blog_post_select: a guide was chosen from a list (the index or "Más guías"). */
+/**
+ * The lists a guide can be chosen from: the index's grid or its featured
+ * card, a category's page, or "Más en …" at the end of an entry.
+ */
+export type PostList =
+  | 'blog_index'
+  | 'blog_featured'
+  | 'category'
+  | 'more_posts'
+
+/** blog_post_select: a guide was chosen from a list. */
 export const PostSelectLink = ({
   slug,
   list,
@@ -38,7 +48,7 @@ export const PostSelectLink = ({
   children,
 }: {
   readonly slug: string
-  readonly list: 'blog_index' | 'more_posts'
+  readonly list: PostList
   readonly href: `/blog/${string}`
   readonly className: string
   readonly children: ReactNode

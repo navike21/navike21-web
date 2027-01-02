@@ -2,6 +2,7 @@ import {
   blogPost,
   blogPosts,
   BlogPostScreen,
+  blogRelated,
   postJsonLd,
   postMetadata,
 } from '@modules/blog'
@@ -38,10 +39,7 @@ export default async function PostPage({ params }: PostPageProps) {
           __html: serializeJsonLd(postJsonLd(SITE_ORIGIN, post)),
         }}
       />
-      <BlogPostScreen
-        post={post}
-        others={blogPosts().filter(({ slug }) => slug !== post.slug)}
-      />
+      <BlogPostScreen post={post} related={blogRelated(post)} />
     </>
   )
 }

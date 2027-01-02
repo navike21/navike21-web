@@ -1,13 +1,19 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 
+import { BLOG_CATEGORIES } from '../domain/post'
 import { BLOG_POSTS } from '../domain/posts'
+import { BlogCategoryScreen } from './BlogCategoryScreen'
 import { BlogIndexScreen } from './BlogIndexScreen'
 import {
+  blogCategory,
+  blogCategoryPosts,
   blogHrefs,
   blogMetadata,
   blogPost,
   blogPosts,
+  blogRelated,
   blogServicePages,
+  categoryMetadata,
   postMetadata,
 } from './blogPages'
 import { BlogPostScreen } from './BlogPostScreen'
@@ -26,7 +32,7 @@ afterEach(() => {
 })
 
 describe('BlogIndexScreen', () => {
-  it('links every guide with its topic and never ties the blog to TikTok', () => {
+  it('opens on the latest guide, then lists the rest and never ties the blog to TikTok', () => {
     // Arrange
     const posts = blogPosts()
 
@@ -34,23 +40,105 @@ describe('BlogIndexScreen', () => {
     render(<BlogIndexScreen posts={posts} />)
 
     // Assert
-    const list = screen.getByRole('list')
-    const links = within(list).getAllByRole('link')
-    expect(links).toHaveLength(6)
+    expect(screen.getByText('Lo más reciente').closest('a')).toHaveAttribute(
+      'href',
+      '/blog/mide-la-velocidad-de-tu-web',
+    )
+    const guides = screen.getByRole('region', { name: 'Guías' })
+    const links = within(guides)
+      .getAllByRole('link')
+      .filter((link) => link.closest('li'))
+    expect(links).toHaveLength(5)
     expect(links[0]).toHaveAttribute(
       'href',
       '/blog/3-senales-de-que-tu-negocio-necesita-un-sistema',
     )
-    expect(
-      within(list).getByText('Guías · WhatsApp Business'),
-    ).toBeInTheDocument()
+    expect(within(guides).getByText('WhatsApp Business')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/tiktok/i)
+  })
+
+  it('moves between all the entries and each category', () => {
+    // Arrange
+    const posts = blogPosts()
+
+    // Act
+    render(<BlogIndexScreen posts={posts} />)
+
+    // Assert
+    const chips = screen.getByRole('navigation', {
+      name: 'Categorías del blog',
+    })
+    expect(within(chips).getByRole('link', { name: 'Todo' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(chips).getByRole('link', { name: 'Guías' })).toHaveAttribute(
+      'href',
+      '/blog/guias',
+    )
+  })
+})
+
+describe('BlogCategoryScreen', () => {
+  const category = BLOG_CATEGORIES[0]
+
+  it('shows the category with its path back, its count and every entry', () => {
+    // Arrange
+    const posts = blogCategoryPosts(category)
+
+    // Act
+    render(<BlogCategoryScreen category={category} posts={posts} />)
+
+    // Assert
+    const path = screen.getByRole('navigation', { name: 'Ruta' })
+    expect(within(path).getByRole('link', { name: 'Blog' })).toHaveAttribute(
+      'href',
+      '/blog',
+    )
+    expect(within(path).getByText('Guías')).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByText('6 guías')).toBeInTheDocument()
+    const grid = within(
+      screen.getByRole('region', { name: 'Guías' }),
+    ).getByRole('list')
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(6)
+  })
+
+  it('keeps only the guides of the topic picked, and brings them all back', () => {
+    // Arrange
+    render(
+      <BlogCategoryScreen
+        category={category}
+        posts={blogCategoryPosts(category)}
+      />,
+    )
+    const filter = screen.getByRole('group', { name: 'Filtrar por tema' })
+
+    // Act
+    fireEvent.click(
+      within(filter).getByRole('button', { name: 'Velocidad web' }),
+    )
+
+    // Assert
+    const grid = within(
+      screen.getByRole('region', { name: 'Guías' }),
+    ).getByRole('list')
+    const items = within(grid).getAllByRole('listitem', {
+      hidden: true,
+    })
+    expect(items.filter((item) => !item.hidden)).toHaveLength(1)
+    fireEvent.click(
+      within(filter).getByRole('button', { name: 'Todos los temas' }),
+    )
+    expect(items.filter((item) => !item.hidden)).toHaveLength(6)
   })
 })
 
 describe('BlogPostScreen', () => {
   const post = BLOG_POSTS[2]!
-  const others = BLOG_POSTS.filter(({ slug }) => slug !== post.slug)
+  const others = blogRelated(post)
 
   it('shows the guide with its steps, scores, PDF and the way to Conversemos', () => {
     // Arrange
@@ -58,13 +146,29 @@ describe('BlogPostScreen', () => {
       ...post,
       pdfUrl: '/blog/pdf/mide-la-velocidad-de-tu-web.pdf',
     }
-    const view = <BlogPostScreen post={withPdf} others={others} />
+    const view = <BlogPostScreen post={withPdf} related={others} />
 
     // Act
     render(view)
 
     // Assert
-    expect(screen.getByText('Guía · Velocidad web')).toBeInTheDocument()
+    const path = screen.getByRole('navigation', { name: 'Ruta' })
+    expect(within(path).getByRole('link', { name: 'Guías' })).toHaveAttribute(
+      'href',
+      '/blog/guias',
+    )
+    expect(within(path).getByText(post.title)).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByText('Velocidad web')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('article')).getByText('2 min de lectura'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1 ene 2027')).toHaveAttribute(
+      'datetime',
+      '2027-01-01T00:00:00-05:00',
+    )
     expect(
       screen.getByRole('heading', { level: 1, name: post.title }),
     ).toBeInTheDocument()
@@ -79,22 +183,43 @@ describe('BlogPostScreen', () => {
       'href',
       '#conversemos',
     )
-    expect(screen.getByRole('link', { name: 'Blog' })).toHaveAttribute(
-      'href',
-      '/blog',
-    )
   })
 
-  it('offers the other five guides to keep reading', () => {
+  it('lists its parts to jump to, and marks the one being read', () => {
     // Arrange
-    const view = <BlogPostScreen post={post} others={others} />
+    const view = <BlogPostScreen post={post} related={others} />
 
     // Act
     render(view)
 
     // Assert
-    const more = screen.getByRole('region', { name: 'Más guías' })
-    expect(within(more).getAllByRole('link')).toHaveLength(5)
+    const toc = screen.getByRole('navigation', { name: 'En esta guía' })
+    const parts = within(toc).getAllByRole('link')
+    expect(parts[0]).toHaveAttribute('href', '#paso-1-mide')
+    expect(parts[0]).toHaveAttribute('aria-current', 'location')
+    expect(document.getElementById('paso-1-mide')).not.toBeNull()
+  })
+
+  it('offers three more guides of the same category', () => {
+    // Arrange
+    const view = <BlogPostScreen post={post} related={others} />
+
+    // Act
+    render(view)
+
+    // Assert
+    const more = screen.getByRole('region', { name: 'Más en Guías' })
+    const cards = within(more)
+      .getAllByRole('link')
+      .filter((link) => link.closest('li'))
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+      '/blog/whatsapp-o-tienda-en-linea',
+      '/blog/revisa-tu-negocio-en-google-maps',
+      '/blog/3-senales-de-que-tu-negocio-necesita-un-sistema',
+    ])
+    expect(
+      within(more).getByRole('link', { name: 'Ver todas las guías' }),
+    ).toHaveAttribute('href', '/blog/guias')
   })
 
   it('leaves out the PDF button and the list when there is nothing to show', () => {
@@ -102,13 +227,13 @@ describe('BlogPostScreen', () => {
     const bare = { ...post, pdfUrl: undefined }
 
     // Act
-    render(<BlogPostScreen post={bare} others={[]} />)
+    render(<BlogPostScreen post={bare} related={[]} />)
 
     // Assert
     expect(
       screen.queryByRole('link', { name: 'Descargar la guía en PDF' }),
     ).not.toBeInTheDocument()
-    expect(screen.queryByText('Más guías')).not.toBeInTheDocument()
+    expect(screen.queryByText('Más en Guías')).not.toBeInTheDocument()
   })
 })
 
@@ -121,8 +246,8 @@ describe('blog pages', () => {
     const hrefs = build()
 
     // Assert
-    expect(hrefs).toHaveLength(7)
-    expect(hrefs[0]).toBe('/blog')
+    expect(hrefs).toHaveLength(8)
+    expect(hrefs.slice(0, 2)).toEqual(['/blog', '/blog/guias'])
   })
 
   it('picks the service of each entry in the Conversemos form', () => {
@@ -184,12 +309,31 @@ describe('blog pages', () => {
   })
 })
 
+describe('category pages', () => {
+  it('finds a category by its address and gives it its own title', () => {
+    // Arrange
+    const category = blogCategory('guias')!
+
+    // Act
+    const metadata = categoryMetadata(category)
+
+    // Assert
+    expect(blogCategory('no-existe')).toBeUndefined()
+    expect(metadata.alternates?.canonical).toBe('/blog/guias')
+    expect(metadata.title).toBe('Guías para tu negocio')
+  })
+})
+
 describe('PostBlockView', () => {
   it('shows list lines without a bold lead and plain paragraphs', () => {
     // Arrange
     const blocks = [
       { kind: 'steps', items: [{ text: 'Paso sin título.' }] },
       { kind: 'terms', items: [{ text: 'Sin etiqueta.' }] },
+      {
+        kind: 'terms',
+        items: [{ lead: '0 a 49:', text: 'Lenta.', tone: 'poor' }],
+      },
       { kind: 'text', text: 'Un párrafo.' },
     ] as const
 
@@ -197,7 +341,7 @@ describe('PostBlockView', () => {
     render(
       <>
         {blocks.map((block) => (
-          <PostBlockView key={block.kind} block={block} />
+          <PostBlockView key={JSON.stringify(block)} block={block} />
         ))}
       </>,
     )
@@ -208,6 +352,9 @@ describe('PostBlockView', () => {
     ).toBeNull()
     expect(screen.getByText('Sin etiqueta.')).toBeInTheDocument()
     expect(screen.getByText('Un párrafo.').tagName).toBe('P')
+    expect(
+      screen.getByText('0 a 49:').querySelector('.bg-status-error'),
+    ).not.toBeNull()
   })
 })
 
@@ -226,7 +373,7 @@ describe('blog events in GA4', () => {
 
   it('sends the opened entry with its slug, topic and offer', () => {
     // Arrange
-    const view = <BlogPostScreen post={post} others={others} />
+    const view = <BlogPostScreen post={post} related={others} />
 
     // Act
     render(view)
@@ -241,7 +388,7 @@ describe('blog events in GA4', () => {
 
   it('sends the click to Conversemos with the entry and its offer', () => {
     // Arrange
-    render(<BlogPostScreen post={post} others={others} />)
+    render(<BlogPostScreen post={post} related={others} />)
 
     // Act
     fireEvent.click(screen.getByRole('link', { name: 'Escríbenos' }))
@@ -255,7 +402,7 @@ describe('blog events in GA4', () => {
 
   it('sends the PDF download with the entry', () => {
     // Arrange
-    render(<BlogPostScreen post={post} others={others} />)
+    render(<BlogPostScreen post={post} related={others} />)
 
     // Act
     fireEvent.click(
@@ -271,15 +418,22 @@ describe('blog events in GA4', () => {
   it('sends which guide was chosen and from which list', () => {
     // Arrange
     render(<BlogIndexScreen posts={blogPosts()} />)
-    const [first] = within(screen.getByRole('list')).getAllByRole('link')
+    const [first] = within(
+      screen.getByRole('region', { name: 'Guías' }),
+    ).getAllByRole('link', { name: /necesita un sistema/ })
 
     // Act
     fireEvent.click(first!)
+    fireEvent.click(screen.getByText('Lo más reciente'))
 
     // Assert
     expect(gtag).toHaveBeenCalledWith('event', 'blog_post_select', {
       post_slug: '3-senales-de-que-tu-negocio-necesita-un-sistema',
       list: 'blog_index',
+    })
+    expect(gtag).toHaveBeenCalledWith('event', 'blog_post_select', {
+      post_slug: 'mide-la-velocidad-de-tu-web',
+      list: 'blog_featured',
     })
   })
 })

@@ -1,10 +1,16 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { findPost, postHref, POST_OFFERS, serviceKeyOfOffer } from './post'
+import {
+  BLOG_CATEGORIES,
+  findPost,
+  postHref,
+  POST_OFFERS,
+  serviceKeyOfOffer,
+} from './post'
 import { parsePostBody } from './postBody'
 import { BLOG_POSTS } from './posts'
-import { blogJsonLd, postJsonLd } from './seo'
+import { blogJsonLd, categoryJsonLd, postJsonLd } from './seo'
 
 const SITE = new URL('https://navike21.com')
 const publicFile = (url: string): string => join(process.cwd(), 'public', url)
@@ -145,8 +151,40 @@ describe('blog data for Google', () => {
       itemListElement: [
         { position: 1, name: 'Inicio', item: 'https://navike21.com/' },
         { position: 2, name: 'Blog', item: 'https://navike21.com/blog' },
-        { position: 3, name: post.title },
+        {
+          position: 3,
+          name: 'Guías',
+          item: 'https://navike21.com/blog/guias',
+        },
+        { position: 4, name: post.title },
       ],
     })
+  })
+
+  it('describes a category as a collection with its path from Inicio', () => {
+    // Arrange
+    const [category] = BLOG_CATEGORIES
+
+    // Act
+    const data = categoryJsonLd(SITE, category, BLOG_POSTS)
+
+    // Assert
+    expect(data).toMatchObject([
+      {
+        '@type': 'CollectionPage',
+        url: 'https://navike21.com/blog/guias',
+        hasPart: expect.arrayContaining([
+          expect.objectContaining({ headline: BLOG_POSTS[0]!.title }),
+        ]),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { position: 1 },
+          { position: 2 },
+          { position: 3, name: 'Guías' },
+        ],
+      },
+    ])
   })
 })
