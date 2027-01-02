@@ -8,6 +8,7 @@ const NOW = Date.parse('2026-12-20T01:00:00Z')
 const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn<(path: string) => void>(),
   join: vi.fn<UseCases['joinWaitlist']>(),
+  isBot: vi.fn<() => Promise<boolean>>(async () => false),
 }))
 
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }))
@@ -15,6 +16,9 @@ vi.mock('next/headers', () => ({
   headers: async () => ({
     get: (name: string) => (name === 'x-real-ip' ? '203.0.113.7' : null),
   }),
+}))
+vi.mock('@shared/infrastructure/security', () => ({
+  isBotRequest: mocks.isBot,
 }))
 vi.mock('../application/subscriberUseCases', () => ({
   joinWaitlist: mocks.join,
@@ -66,6 +70,18 @@ describe('join waitlist action', () => {
       status: 'success',
       message: 'Listo, te avisaremos el viernes 1 de enero.',
     })
+  })
+
+  it('pretends to join and saves nothing when BotID sees a bot', async () => {
+    // Arrange
+    mocks.isBot.mockResolvedValueOnce(true)
+
+    // Act
+    const state = await submit({ email: 'ana@gmail.com' })
+
+    // Assert
+    expect(state.status).toBe('success')
+    expect(mocks.join).not.toHaveBeenCalled()
   })
 
   it('tells a repeated email that it is already on the list', async () => {
