@@ -37,6 +37,18 @@ describe('buttonStyles', () => {
     expect(classes).toContain('h-9')
   })
 
+  it('keeps the secondary border visible, with no transparent border over it', () => {
+    // Arrange
+    const options = { variant: 'secondary' } as const
+
+    // Act
+    const classes = buttonStyles(options).split(' ')
+
+    // Assert
+    expect(classes).toContain('border-line-strong')
+    expect(classes).not.toContain('border-transparent')
+  })
+
   it('draws the keyboard focus inside the button', () => {
     // Arrange
     const options = { variant: 'secondary' } as const
